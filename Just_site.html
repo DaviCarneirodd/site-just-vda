@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Just VDA — A Comunidade de Just Volleyball</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,700;0,800;0,900;1,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="Just_site.css?v=20261202" />
+</head>
+<body>
+
+  <!-- BARRA DE AVISO NO TOPO -->
+  <div class="top-announcement-bar">
+    <span>🏐 JUST VDA — CAMPEONATOS DE JUST VOLLEYBALL (MD3 • AUTOMAÇÃO DISCORD)!</span>
+  </div>
+
+  <!-- NAVBAR SUPERIOR RESPONSIVA COM 3 PONTINHOS NO MOBILE -->
+  <header class="navbar">
+    <div class="nav-container">
+      <a href="#inicio" class="brand" data-nav="inicio">
+        <div class="brand-logo-box">🏐</div>
+        <span class="brand-name">JUST <span class="c-yellow">VDA</span></span>
+      </a>
+
+      <!-- Menu Desktop -->
+      <nav class="nav-links" id="navLinks">
+        <a href="#inicio" class="nav-item active" data-nav="inicio">Início</a>
+        <a href="#campeonato" class="nav-item" data-nav="campeonato">Campeonato</a>
+        <a href="#agenda" class="nav-item" data-nav="agenda">Agenda</a>
+        <a href="#aovivo" class="nav-item" data-nav="aovivo"><span class="live-pulse"></span>Ao vivo</a>
+        <a href="#duplas" class="nav-item" data-nav="duplas" id="navEquipesLabel">Equipes</a>
+        <a href="#ranking" class="nav-item" data-nav="ranking">Ranking</a>
+        <a href="#regulamento" class="nav-item" data-nav="regulamento">Regulamento</a>
+        <a href="#inscrever" class="nav-item nav-cta-inscrever" data-nav="inscrever">Inscrever-se</a>
+      </nav>
+
+      <!-- Botão Discord + Botão 3 Pontinhos (Mobile) -->
+      <div class="nav-right-actions">
+        <a href="https://discord.gg/aR6Rff5yGM" target="_blank" rel="noopener noreferrer" class="btn-discord-nav discord-invite-link">
+          <svg width="18" height="14" viewBox="0 0 127.14 96.36" fill="currentColor" aria-hidden="true">
+            <path d="M107.7,8.07A105.15,105.15,0,0,0,81.47,0a72.06,72.06,0,0,0-3.36,6.83A97.68,97.68,0,0,0,49,6.83,72.37,72.37,0,0,0,45.64,0,105.89,105.89,0,0,0,19.39,8.09C2.79,32.65-1.71,56.6.54,80.21h0A105.73,105.73,0,0,0,32.71,96.36,77.7,77.7,0,0,0,39.6,85.25a68.42,68.42,0,0,1-10.85-5.18c.91-.66,1.8-1.34,2.66-2a75.57,75.57,0,0,0,64.32,0c.87.71,1.76,1.39,2.66,2a68.68,68.68,0,0,1-10.87,5.19,77,77,0,0,0,6.89,11.1A105.25,105.25,0,0,0,126.6,80.22h0C129.24,52.84,122.09,29.11,107.7,8.07ZM42.45,65.69C36.18,65.69,31,60,31,53s5-12.74,11.43-12.74S54,46,53.89,53,48.84,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.25,60,73.25,53s5-12.74,11.44-12.74S96.23,46,96.12,53,91.08,65.69,84.69,65.69Z"/>
+          </svg>
+          <span>Discord</span>
+        </a>
+
+        <button
+          type="button"
+          class="mobile-dots-btn"
+          id="mobileDotsBtn"
+          aria-label="Abrir menu"
+          aria-expanded="false"
+        >
+          ⋮
+        </button>
+      </div>
+    </div>
+
+    <!-- Menu Flutuante Mobile -->
+    <div class="mobile-dropdown" id="mobileDropdown">
+      <a href="#inicio" class="mobile-nav-item active" data-nav="inicio">🏠 Início</a>
+      <a href="#campeonato" class="mobile-nav-item" data-nav="campeonato">🏆 Campeonato</a>
+      <a href="#agenda" class="mobile-nav-item" data-nav="agenda">📅 Agenda</a>
+      <a href="#aovivo" class="mobile-nav-item" data-nav="aovivo"><span class="live-pulse"></span>Ao vivo</a>
+      <a href="#duplas" class="mobile-nav-item" data-nav="duplas" id="mobileEquipesLabel">👥 Equipes</a>
+      <a href="#ranking" class="mobile-nav-item" data-nav="ranking">🥇 Ranking</a>
+      <a href="#regulamento" class="mobile-nav-item" data-nav="regulamento">📜 Regulamento</a>
+      <div class="mobile-dropdown-sep"></div>
+      <a href="#inscrever" class="mobile-nav-item mobile-nav-cta" data-nav="inscrever">⚡ Inscrever-se</a>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       ABA 1: INÍCIO
+  ========================================================== -->
+  <section id="sec-inicio" class="page-section active">
+    <div class="hero-video-wrapper">
+      <video class="hero-bg-video" autoplay muted loop playsinline>
+        <source src="video_fundo.mp4" type="video/mp4" />
+      </video>
+      <div class="hero-bg-overlay"></div>
+
+      <div class="container hero-grid">
+        <div class="hero-poster-card">
+          <div class="poster-inner">
+            <span class="poster-tag">TEMPORADA 2026</span>
+            <div class="poster-emblem">🏐</div>
+            <h2 class="poster-logo-text">JUST<span>VDA</span></h2>
+            <p class="poster-sub">JUST VOLLEY COMPETITIVO</p>
+            <div class="poster-pills hidden" id="heroPillsContainer">
+              <span class="p-red" id="heroVagasPill"></span>
+              <span class="p-green" id="heroFormatoPill">MD3</span>
+              <span class="p-yellow" id="heroValorPill"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-content">
+          <h1 class="hero-headline">
+            A comunidade de <span class="c-yellow">Just Volleyball</span> que joga junto.
+          </h1>
+          <p class="hero-description">
+            Campeonatos com prêmio, amistosos toda semana, gente pra fazer equipe e muito clipe.
+            Tudo acontece no nosso Discord com automação em tempo real.
+          </p>
+
+          <div class="hero-buttons">
+            <button type="button" class="btn-vibrant-yellow" id="heroCtaInscrever" onclick="navegarPara('inscrever')">
+              ⚡ Ver Inscrições
+            </button>
+            <a href="https://discord.gg/aR6Rff5yGM" target="_blank" rel="noopener noreferrer" class="btn-vibrant-blue discord-invite-link">
+              Entrar no Discord
+            </a>
+            <button type="button" class="btn-ghost-dark" onclick="navegarPara('campeonato')">
+              Ver formato →
+            </button>
+          </div>
+
+          <div class="hero-online-status">
+            <span class="green-dot"></span>
+            <span><strong class="c-green" id="heroOnlineCount">0</strong> online agora</span>
+            <span class="sep">•</span>
+            <span><strong id="heroMembrosCount">0</strong> membros no servidor</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="marquee-bar">
+      <div class="marquee-track">
+        <span>🏐 JUST VDA VOLLEYBALL <strong>Comunidade Oficial</strong></span>
+        <span>•</span>
+        <span>🔥 FORMATO COMPETITIVO <strong>Mata-mata MD3</strong></span>
+        <span>•</span>
+        <span>⚡ CALLS PRIVADAS <strong>Liberadas automaticamente no Discord</strong></span>
+        <span>•</span>
+        <span>🏆 HALL DA FAMA <strong>Dispute o topo do ranking</strong></span>
+        <span>•</span>
+        <span>🏐 JUST VDA VOLLEYBALL <strong>Comunidade Oficial</strong></span>
+        <span>•</span>
+        <span>🔥 FORMATO COMPETITIVO <strong>Mata-mata MD3</strong></span>
+        <span>•</span>
+        <span>⚡ CALLS PRIVADAS <strong>Liberadas automaticamente no Discord</strong></span>
+        <span>•</span>
+        <span>🏆 HALL DA FAMA <strong>Dispute o topo do ranking</strong></span>
+      </div>
+    </div>
+
+    <div class="container home-block">
+      <div class="block-header-split">
+        <h2 class="section-heading">O QUE TÁ <span class="c-yellow">ROLANDO</span></h2>
+        <p class="section-side-note">
+          Amistoso, campeonato ou votação: se é da Just VDA, aparece aqui primeiro e sai no Discord na hora.
+        </p>
+      </div>
+
+      <div class="rolando-cards" id="rolandoCardsContainer">
+        <div class="info-panel panel-blue empty-full-panel">
+          <h3>🏐 Nenhum evento ativo no momento</h3>
+          <p>Fique ligado no nosso Discord! Assim que abrirmos inscrições ou votações, elas aparecerão aqui automaticamente.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="container home-block">
+      <div class="block-header-split">
+        <h2 class="section-heading">MAIS QUE UM <span class="c-blue">CAMPEONATO</span></h2>
+        <p class="section-side-note">
+          A Just VDA nasceu pra juntar quem joga Just Volleyball. Vem pelo camp, fica pela galera.
+        </p>
+      </div>
+
+      <div class="four-cards-grid">
+        <div class="feature-card feat-red">
+          <div class="feat-icon">🏆</div>
+          <h3>CAMPEONATOS COM PRÊMIO</h3>
+          <p>Camps oficiais com inscrição no Pix e prêmio de verdade pra equipe campeã. Chaveamento organizado.</p>
+        </div>
+        <div class="feature-card feat-yellow">
+          <div class="feat-icon">🏐</div>
+          <h3>AMISTOSOS TODA SEMANA</h3>
+          <p>Partidas e treinos pra quem tá no servidor, com resenha nas calls e preparação pros torneios.</p>
+        </div>
+        <div class="feature-card feat-green">
+          <div class="feat-icon">🤝</div>
+          <h3>ACHE SUA EQUIPE</h3>
+          <p>Tá sem parceiro? Tem canal exclusivo no Discord só pra procurar parceiros, treinar e marcar jogos com a galera.</p>
+        </div>
+        <div class="feature-card feat-blue">
+          <div class="feat-icon">🎬</div>
+          <h3>CLIPES E RESENHA</h3>
+          <p>Aquela cortada absurda, o saque que ninguém pegou, os memes. Manda no servidor que a galera vê.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="container home-block">
+      <div class="metrics-strip">
+        <div class="metric-item">
+          <strong class="c-white" id="metricMembros">0</strong>
+          <span>membros no Discord</span>
+        </div>
+        <div class="metric-item">
+          <strong class="c-green" id="metricOnline">0</strong>
+          <span>online agora</span>
+        </div>
+        <div class="metric-item">
+          <strong class="c-blue" id="metricDuplas">0</strong>
+          <span id="metricEquipesLabel">vagas ocupadas</span>
+        </div>
+        <div class="metric-item">
+          <strong class="c-yellow" id="metricValor">--</strong>
+          <span>por jogador</span>
+        </div>
+      </div>
+
+      <div class="redes-grid">
+        <div class="redes-info">
+          <h2 class="section-heading">A JUST VDA <span class="c-red">NAS REDES</span></h2>
+          <p class="hero-description redes-desc">
+            Os melhores lances, cortadas e momentos dos campeonatos de Just Volleyball. Segue a gente para não perder nada!
+          </p>
+          <div class="redes-buttons">
+            <a href="https://discord.gg/aR6Rff5yGM" target="_blank" rel="noopener noreferrer" class="btn-vibrant-red discord-invite-link">TikTok</a>
+            <a href="https://discord.gg/aR6Rff5yGM" target="_blank" rel="noopener noreferrer" class="btn-ghost-dark discord-invite-link">Instagram</a>
+          </div>
+        </div>
+
+        <div class="phones-showcase">
+          <div class="phone-mockup phone-1">
+            <div class="phone-screen">
+              <span class="phone-pill">JUST VOLLEYBALL</span>
+              <div class="phone-court">🏐🔥</div>
+              <strong>O CAMPEONATO</strong>
+            </div>
+          </div>
+          <div class="phone-mockup phone-2">
+            <div class="phone-screen">
+              <span class="phone-pill bg-green-pill">VALENDO TÍTULO</span>
+              <div class="phone-court">⚡🏆</div>
+              <strong>COPA JUST VDA</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="container home-block">
+      <div class="block-header-split">
+        <h2 class="section-heading">HALL DA <span class="c-yellow">FAMA</span></h2>
+        <p class="section-side-note">
+          Quem levantou taça na Just VDA fica aqui para sempre. O ranking soma os resultados oficiais.
+        </p>
+      </div>
+
+      <div class="hall-list" id="hallDaFamaContainer">
+        <div class="info-panel panel-yellow empty-hall-panel">
+          <h3>🏆 Hall da Fama Vazio</h3>
+          <p>Ainda não há campeões registrados. Os vencedores da próxima Copa Just VDA aparecerão eternizados aqui!</p>
+        </div>
+      </div>
+
+      <div class="center-action-row">
+        <button type="button" class="btn-ghost-dark" onclick="navegarPara('ranking')">Ver ranking completo →</button>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="cta-banner-blue">
+        <div>
+          <h2>ENTRA PRO TIME</h2>
+          <p>Chamadas dos jogos, resultados, procurar equipe, clipes e suporte. <strong id="bannerOnlineText">0 pessoas online agora.</strong></p>
+        </div>
+        <a href="https://discord.gg/aR6Rff5yGM" target="_blank" rel="noopener noreferrer" class="btn-white-discord discord-invite-link">
+          Entrar no Discord
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       ABA 2: CAMPEONATO
+  ========================================================== -->
+  <section id="sec-campeonato" class="page-section">
+    <div class="container page-padding">
+      <h1 class="page-big-title">FORMATO DO <span class="c-blue">CAMPEONATO</span></h1>
+      <p class="page-subtitle">Todas as informações técnicas da Copa Just VDA.</p>
+
+      <div class="three-cards-grid">
+        <div class="info-panel panel-blue">
+          <h3 id="campFormatoTitulo">🏐 Modalidade Competitiva</h3>
+          <p>Chaveamento organizado com calls privadas exclusivas para cada equipe no Discord.</p>
+        </div>
+        <div class="info-panel panel-yellow">
+          <h3>⚔️ Confrontos MD3</h3>
+          <p>Todas as fases em Melhor de 3 sets (MD3). Quem fechar 2 sets avança na chave até a Grande Final.</p>
+        </div>
+        <div class="info-panel panel-green">
+          <h3 id="campValorTitulo">💸 Pagamento via Pix</h3>
+          <p>Pagamento rápido via Pix com confirmação e liberação automática de cargo e call no servidor.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       ABA 3: AGENDA
+  ========================================================== -->
+  <section id="sec-agenda" class="page-section">
+    <div class="container page-padding">
+      <h1 class="page-big-title">AGENDA DE <span class="c-green">JOGOS</span></h1>
+      <p class="page-subtitle">Cronograma oficial das rodadas (atualizado pela organização conforme o fechamento das chaves).</p>
+
+      <div id="agendaEventosLista" class="three-cards-grid">
+        <div class="info-panel panel-green">
+          <h3>📅 Cronograma em Atualização</h3>
+          <p>Assim que as equipes forem confirmadas, os horários detalhados de cada confronto serão publicados aqui e anunciados no Discord.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       ABA 4: AO VIVO
+  ========================================================== -->
+  <section id="sec-aovivo" class="page-section">
+    <div class="container page-padding">
+      <h1 class="page-big-title">TRANSMISSÃO <span class="c-red">AO VIVO</span></h1>
+      <p class="page-subtitle">Acompanhe os jogos principais e o chaveamento em tempo real.</p>
+
+      <div class="info-panel panel-red live-box-center">
+        <span class="live-badge-big">● AGUARDANDO INÍCIO DA RODADA</span>
+        <h3>Nenhuma partida em andamento neste momento</h3>
+        <p>Quando o campeonato começar, o player da transmissão ao vivo e os placares MD3 aparecerão aqui.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       ABA 5: EQUIPES INSCRITAS
+  ========================================================== -->
+  <section id="sec-duplas" class="page-section">
+    <div class="container page-padding">
+      <h1 class="page-big-title" id="tituloAbaEquipes">EQUIPES <span class="c-yellow">INSCRITAS</span></h1>
+      <p class="page-subtitle" id="subtituloAbaEquipes">Lista oficial das equipes confirmadas na Copa Just VDA.</p>
+      <div id="listaDuplasGrid" class="three-cards-grid"></div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       ABA 6: RANKING
+  ========================================================== -->
+  <section id="sec-ranking" class="page-section">
+    <div class="container page-padding">
+      <h1 class="page-big-title">RANKING <span class="c-blue">OFICIAL</span></h1>
+      <p class="page-subtitle">Classificação geral de vitórias, saldo de sets e títulos na Just VDA.</p>
+      <div class="info-panel panel-blue">
+        <p>🏆 O ranking será inaugurado com os resultados oficiais da primeira edição da Copa Just VDA.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       ABA 7: REGULAMENTO
+  ========================================================== -->
+  <section id="sec-regulamento" class="page-section">
+    <div class="container page-padding">
+      <h1 class="page-big-title">REGULA<span class="c-yellow">MENTO</span></h1>
+      <p class="page-subtitle">Leia atentamente as regras abaixo. Ao participar do campeonato, todos os jogadores concordam com as condições estabelecidas pela organização.</p>
+
+      <div class="reg-layout">
+        <aside class="reg-sidebar" id="regSidebar">
+          <a href="#reg-1" class="reg-link active" data-target="reg-1">1. Sobre o Campeonato</a>
+          <a href="#reg-2" class="reg-link" data-target="reg-2">2. Participação e Inscrição</a>
+          <a href="#reg-3" class="reg-link" data-target="reg-3">3. Taxas e Premiação</a>
+          <a href="#reg-4" class="reg-link" data-target="reg-4">4. Sistema de Competição</a>
+          <a href="#reg-5" class="reg-link" data-target="reg-5">5. Horários, Ausências e Resultados</a>
+          <a href="#reg-6" class="reg-link" data-target="reg-6">6. Conduta e Fair Play</a>
+          <a href="#reg-7" class="reg-link" data-target="reg-7">7. Eventos e Atividades Extras</a>
+          <a href="#reg-8" class="reg-link" data-target="reg-8">8. Administração e Disposições Finais</a>
+        </aside>
+
+        <div class="reg-content">
+          <div id="reg-1" class="reg-block">
+            <h2>1. SOBRE O CAMPEONATO</h2>
+            <ol>
+              <li>O campeonato será realizado dentro do jogo Just Volleyball, na modalidade <strong id="regModalidadeTexto">competitiva</strong>.</li>
+              <li>A competição é independente e organizada pela equipe <strong>VDA</strong>.</li>
+              <li>Todos os comunicados oficiais serão publicados nos canais da organização.</li>
+              <li>Os participantes deverão acompanhar os avisos e atualizações durante toda a competição.</li>
+            </ol>
+          </div>
+
+          <div id="reg-2" class="reg-block">
+            <h2>2. PARTICIPAÇÃO E INSCRIÇÃO</h2>
+            <ol>
+              <li>As inscrições serão realizadas exclusivamente pelo site oficial.</li>
+              <li>Todos os jogadores deverão estar presentes no <a href="https://discord.gg/aR6Rff5yGM" target="_blank" rel="noopener noreferrer" class="c-yellow discord-invite-link">servidor oficial do Discord</a>.</li>
+              <li>Cada jogador poderá participar de apenas uma equipe.</li>
+              <li>O limite será definido conforme as vagas divulgadas na abertura da inscrição (<strong id="regLimiteDuplas">em definição</strong>).</li>
+              <li>A inscrição será confirmada após o preenchimento dos dados e a identificação do pagamento, quando houver.</li>
+            </ol>
+          </div>
+
+          <div id="reg-3" class="reg-block">
+            <h2>3. TAXAS E PREMIAÇÃO</h2>
+            <ol>
+              <li>A taxa de inscrição será informada na abertura oficial (<strong id="regValorDupla">conforme categoria</strong>).</li>
+              <li>O pagamento deverá seguir as instruções disponibilizadas pela organização.</li>
+              <li>Em caso de cancelamento do campeonato pela organização, será realizado o reembolso integral.</li>
+              <li>A premiação será divulgada antes do início da competição.</li>
+              <li>Os vencedores deverão fornecer as informações necessárias para o recebimento dos prêmios.</li>
+            </ol>
+          </div>
+
+          <div id="reg-4" class="reg-block">
+            <h2>4. SISTEMA DE COMPETIÇÃO</h2>
+            <ol>
+              <li>O campeonato será disputado no formato <strong>MATA-MATA</strong>.</li>
+              <li>O chaveamento e os confrontos serão divulgados oficialmente.</li>
+              <li>As partidas seguirão as configurações estabelecidas pela organização.</li>
+              <li>Todos os jogadores deverão respeitar os horários e as orientações referentes aos confrontos.</li>
+              <li>A organização poderá ajustar o formato caso seja necessário para garantir o andamento da competição.</li>
+            </ol>
+          </div>
+
+          <div id="reg-5" class="reg-block">
+            <h2>5. HORÁRIOS, AUSÊNCIAS E RESULTADOS</h2>
+            <ol>
+              <li>Os jogadores deverão comparecer no horário marcado para cada partida.</li>
+              <li>Será concedida uma tolerância de <strong>15 minutos</strong> para atrasos.</li>
+              <li>A ausência de uma equipe poderá resultar em derrota por W.O.</li>
+              <li>Os resultados deverão ser enviados à organização após cada confronto.</li>
+              <li>Poderão ser solicitadas capturas de tela para comprovação dos placares.</li>
+              <li>Qualquer divergência deverá ser comunicada imediatamente, acompanhada de provas.</li>
+            </ol>
+          </div>
+
+          <div id="reg-6" class="reg-block">
+            <h2>6. CONDUTA E FAIR PLAY</h2>
+            <ol>
+              <li>Todos os participantes deverão manter uma postura respeitosa com jogadores, árbitros e organizadores.</li>
+              <li>Ofensas, preconceito, ameaças e comportamentos antidesportivos não serão tolerados.</li>
+              <li>É proibido utilizar hacks, cheats, scripts ou ferramentas que proporcionem vantagens indevidas.</li>
+              <li>Também são proibidos o uso de jogadores não inscritos, a manipulação de resultados e a exploração intencional de falhas do jogo.</li>
+              <li>O descumprimento dessas regras poderá resultar em advertência ou desclassificação.</li>
+            </ol>
+          </div>
+
+          <div id="reg-7" class="reg-block">
+            <h2>7. EVENTOS E ATIVIDADES EXTRAS</h2>
+            <ol>
+              <li>A organização poderá promover partidas amistosas, eventos especiais e atividades paralelas.</li>
+              <li>A participação será opcional, salvo comunicado específico.</li>
+              <li>As condições e regras de cada atividade serão divulgadas separadamente.</li>
+            </ol>
+          </div>
+
+          <div id="reg-8" class="reg-block">
+            <h2>8. ADMINISTRAÇÃO E DISPOSIÇÕES FINAIS</h2>
+            <ol>
+              <li>A organização será responsável por administrar o campeonato e avaliar possíveis irregularidades.</li>
+              <li>Situações não previstas neste regulamento serão analisadas pela equipe organizadora.</li>
+              <li>A organização poderá realizar ajustes nas regras, desde que os participantes sejam informados.</li>
+              <li>As decisões serão tomadas visando à justiça, à transparência e ao bom andamento da competição.</li>
+              <li>A inscrição representa a concordância integral com este regulamento.</li>
+            </ol>
+          </div>
+
+          <div class="info-panel panel-yellow reg-final-banner">
+            <p class="c-yellow">Boa sorte a todos! Que vença a melhor equipe! 🏆</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       ABA 8: INSCREVER-SE
+  ========================================================== -->
+  <section id="sec-inscrever" class="page-section">
+    <div class="container page-padding">
+      <!-- Estado padrão zerado antes de qualquer inscrição ser criada no /inscricao -->
+      <div id="estadoSemInscricaoBox" class="info-panel panel-yellow empty-full-panel">
+        <h2 style="font-family: 'Montserrat', sans-serif; margin-bottom: 10px;">📭 No momento, sem inscrições disponíveis</h2>
+        <p>Ainda não há nenhum campeonato com inscrições abertas. Assim que a organização abrir as vagas no Discord, o formulário aparecerá aqui automaticamente!</p>
+        <div style="margin-top: 22px;">
+          <a href="https://discord.gg/aR6Rff5yGM" target="_blank" rel="noopener noreferrer" class="btn-vibrant-blue discord-invite-link">
+            Entrar no Discord
+          </a>
+        </div>
+      </div>
+
+      <!-- Conteúdo exibido quando existe uma inscrição criada -->
+      <div id="conteudoInscricaoAtiva" class="hidden">
+        <!-- Banner no topo quando as vagas fecharem/lotarem -->
+        <div id="avisoInscricoesEncerradas" class="closed-banner-top hidden">
+          <div class="closed-banner-icon">🔒</div>
+          <div>
+            <h3 id="tituloAvisoEncerrado">Vagas já foram fechadas!</h3>
+            <p id="textoAvisoEncerrado">Vagas já foram fechadas, espere até o próximo campeonato.</p>
+          </div>
+        </div>
+
+        <div class="inscricao-top-header">
+          <div>
+            <h1 class="page-big-title" id="inscreverTituloPrincipal"></h1>
+            <p class="page-subtitle" id="inscreverSubtituloPrincipal" style="margin-bottom: 16px;">
+              Todos os jogadores precisam estar no
+              <a href="https://discord.gg/aR6Rff5yGM" target="_blank" rel="noopener noreferrer" class="c-yellow discord-invite-link">servidor do Discord</a>
+              antes. Preencha, toque em pagar e faça o Pix de <strong id="subTotalDuplaText"></strong> (<span id="subValorPessoaText"></span> cada). Só isso.
+            </p>
+          </div>
+        </div>
+
+        <form id="formInscricao" class="inscricao-grid">
+          <div class="form-column">
+            <div class="form-card border-top-blue">
+              <div class="form-card-head">
+                <span class="badge-icon bg-blue">🏐</span>
+                <h2 id="cardEquipeHeading"></h2>
+              </div>
+
+              <div class="field-group">
+                <label for="nomeDupla" id="labelNomeEquipe"></label>
+                <input type="text" id="nomeDupla" placeholder="Nome da equipe" required />
+              </div>
+
+              <div class="field-group">
+                <label id="labelLogoEquipe">Logo da dupla <span class="muted">(dimensão recomendada: 500x500 px)</span></label>
+                <div class="logo-row">
+                  <div class="logo-box" id="logoPreview">🖼️</div>
+                  <div>
+                    <label for="logoInput" class="btn-file">Escolher imagem</label>
+                    <input type="file" id="logoInput" accept="image/png, image/jpeg" hidden />
+                    <small class="hint-block">PNG ou JPG • Dimensão recomendada: <strong>500×500 px</strong> (1:1).</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="jogadoresDinamicosGrid" class="players-dynamic-grid"></div>
+
+            <p class="helper-note">
+              O usuário do Discord é o nome único, sem espaços e em minúsculas (no Discord: clique na sua foto → aparece embaixo do seu nome). Não é o apelido.
+            </p>
+
+            <div class="form-card border-top-red">
+              <div class="form-card-head">
+                <span class="badge-icon bg-red">❖</span>
+                <h2>QUEM VAI PAGAR O PIX</h2>
+              </div>
+
+              <div class="field-group">
+                <label for="pagadorNome">Nome completo</label>
+                <input type="text" id="pagadorNome" placeholder="Nome completo" required />
+              </div>
+
+              <div class="two-cols">
+                <div class="field-group">
+                  <label for="pagadorCelular">Celular (com DDD)</label>
+                  <input type="tel" id="pagadorCelular" placeholder="(11) 99999-9999" required />
+                </div>
+                <div class="field-group">
+                  <label for="pagadorEmail">E-mail</label>
+                  <input type="email" id="pagadorEmail" placeholder="voce@email.com" required />
+                </div>
+              </div>
+
+              <label class="check-line">
+                <input type="checkbox" id="aceiteRegulamento" required />
+                <span>
+                  Aceito o <a href="#regulamento" onclick="navegarPara('regulamento'); return false;" class="c-yellow">regulamento</a>
+                  (sem reembolso em desistência/W.O.) e quem paga é maior de 18 ou tem autorização.
+                </span>
+              </label>
+            </div>
+
+            <button type="submit" class="btn-submit-pix" id="btnAbrirModalPix">
+              Pagar no Pix →
+            </button>
+          </div>
+
+          <!-- RESUMO LATERAL COM 0/32 LOGO ABAIXO DO VALOR TOTAL -->
+          <aside class="summary-aside">
+            <div class="form-card border-top-yellow sticky-summary">
+              <div class="summary-header">
+                <h2>RESUMO</h2>
+                <span class="pix-tag">❖ PIX</span>
+              </div>
+
+              <div id="resumoJogadoresLista" class="resumo-players-list"></div>
+
+              <hr class="sum-line" />
+              <div class="sum-total" style="margin-bottom: 10px;">
+                <span id="sumTotalLabel">Total</span>
+                <strong class="c-yellow" id="sumTotalValor"></strong>
+              </div>
+
+              <div class="vagas-resumo-box">
+                <span class="vagas-resumo-label">Vagas preenchidas</span>
+                <strong class="vagas-resumo-count" id="contadorVagasResumo">0/0</strong>
+              </div>
+
+              <ol class="sum-steps">
+                <li><span class="c-green">1.</span> Toque em <strong id="stepBtnLabel">Pagar no Pix</strong></li>
+                <li><span class="c-green">2.</span> Pague com o QR Code ou copia-e-cola</li>
+                <li><span class="c-green">3.</span> Não feche a janela — ela fecha sozinha após o pagamento</li>
+              </ol>
+            </div>
+          </aside>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODAL 1: QR CODE PIX (SEM BOTÃO DE CONFIRMAÇÃO MANUAL) -->
+  <div id="modalPix" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <button type="button" class="modal-x" onclick="tentarCancelarModalPix()" title="Cancelar inscrição e liberar vaga">✕</button>
+      <span class="pix-tag" id="modalPixBadge">❖ PAGAMENTO PIX</span>
+      <h2 id="modalDuplaTitulo">Equipe: —</h2>
+
+      <div class="qr-wrapper" style="margin-top: 16px;">
+        <img id="qrCodeImg" src="" alt="QR Code Pix" />
+      </div>
+
+      <p class="pix-key-hint">Chave Pix destino: <strong id="modalChavePixDestino" class="c-yellow"></strong></p>
+
+      <div class="copy-row">
+        <input type="text" id="pixCopiaCola" readonly />
+        <button type="button" onclick="copiarCodigoPix()">Copiar</button>
+      </div>
+
+      <div class="pix-auto-wait-box">
+        <div class="pix-spinner-row">
+          <span class="pix-spinner"></span>
+          <strong>Não feche essa janela.</strong>
+        </div>
+        <p>Essa janela será fechada automaticamente após o pagamento.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: POP-UP DE PAGAMENTO REALIZADO (ABRE SOZINHO APÓS CONFIRMAR O PIX) -->
+  <div id="modalSucessoPix" class="modal-backdrop hidden">
+    <div class="modal-box modal-box-success">
+      <div class="success-pop-badge">✅ PAGAMENTO REALIZADO</div>
+      <h2 id="sucessoPopTitulo">Pagamento realizado!</h2>
+      <p id="sucessoPopMensagem" class="success-pop-text">
+        Pronto! No servidor do Discord o(a) senhor(a) já está disponível com o cargo <strong>@Inscritos</strong> e sua call privada liberada. Aproveite o campeonato! 🏆
+      </p>
+      <div class="success-pop-actions">
+        <a href="https://discord.gg/aR6Rff5yGM" target="_blank" rel="noopener noreferrer" class="btn-vibrant-blue discord-invite-link" style="width: 100%; text-align: center;">
+          Ir para o Discord
+        </a>
+        <button type="button" class="btn-confirm-pix" onclick="fecharModalSucessoPix()">
+          Concluir
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="Just_site.js?v=20261202"></script>
+</body>
+</html>
