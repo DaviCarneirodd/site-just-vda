@@ -1,878 +1,1735 @@
-const BOT_BASE_URL = "https://just-vda-bot.onrender.com";
+:root {
+  --bg-dark: #050708;
+  --bg-card: #0c1013;
+  --bg-input: #070a0c;
+  --border-light: rgba(255, 255, 255, 0.1);
 
-const CATEGORIAS_MAP = {
-  2: { singular: "Dupla", plural: "Duplas", artigo: "A DUPLA", prep: "da dupla", sua: "SUA DUPLA", min: "dupla", mod: "2v2" },
-  3: { singular: "Trio", plural: "Trios", artigo: "O TRIO", prep: "do trio", sua: "SEU TRIO", min: "trio", mod: "3v3" },
-  4: { singular: "Quarteto", plural: "Quartetos", artigo: "O QUARTETO", prep: "do quarteto", sua: "SEU QUARTETO", min: "quarteto", mod: "4v4" },
-  5: { singular: "Quinteto", plural: "Quintetos", artigo: "O QUINTETO", prep: "do quinteto", sua: "SEU QUINTETO", min: "quinteto", mod: "5v5" },
-};
+  --red: #e11d1d;
+  --green: #16c638;
+  --gold: #facc15;
+  --white: #ffffff;
 
-const CORES_JOGADORES = ["border-top-green", "border-top-red", "border-top-gold", "border-top-green", "border-top-red"];
-const BADGES_JOGADORES = ["bg-green", "bg-red", "bg-gold", "bg-green", "bg-red"];
-
-let inscricaoAtual = null;
-let pagamentoConfirmadoAtual = false;
-let intervaloPollingPagamento = null;
-let intervaloTimerPix = null;
-let segundosRestantesPix = 15 * 60;
-let logoBase64 = null;
-let ultimoTamanhoRenderizado = 0;
-let ultimoValorRenderizado = -1;
-
-let estadoSite = {
-  membros_total: 0,
-  online_agora: 0,
-  convite_url: "https://discord.gg/aR6Rff5yGM",
-  inscricao_criada: false,
-  inscricoes_abertas: false,
-  motivo_fechamento: "sem_inscricao",
-  data_lancamento: "",
-  dia_campeonato: "",
-  tamanho_equipe: 2,
-  valor_por_pessoa: 0.0,
-  valor_total_equipe: 0.0,
-  duplas_camp: 0,
-  vagas_totais: 0,
-  eventos_rolando: [],
-  duplas_inscritas: [],
-  hall_da_fama: []
-};
-
-function formatarReaisJS(valor) {
-  return Number(valor || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  --text: #ffffff;
+  --muted: #9ca3af;
 }
 
-function modalPixEstaAberto() {
-  const modal = document.getElementById("modalPix");
-  return modal && !modal.classList.contains("hidden") && Boolean(inscricaoAtual) && !pagamentoConfirmadoAtual;
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
-// ============================================================================
-// MENU DE 3 PONTINHOS (MOBILE) E NAVEGAÇÃO ENTRE ABAS
-// ============================================================================
-const mobileDotsBtn = document.getElementById("mobileDotsBtn");
-const mobileDropdown = document.getElementById("mobileDropdown");
-
-function fecharMenuMobile() {
-  if (!mobileDropdown || !mobileDotsBtn) return;
-  mobileDropdown.classList.remove("open");
-  mobileDotsBtn.setAttribute("aria-expanded", "false");
+html {
+  scroll-behavior: smooth;
+  font-size: 16.5px;
 }
 
-if (mobileDotsBtn && mobileDropdown) {
-  mobileDotsBtn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    const aberto = mobileDropdown.classList.toggle("open");
-    mobileDotsBtn.setAttribute("aria-expanded", aberto ? "true" : "false");
-  });
-
-  document.addEventListener("click", (e) => {
-    if (!mobileDropdown.contains(e.target) && !mobileDotsBtn.contains(e.target)) {
-      fecharMenuMobile();
-    }
-  });
+body {
+  background-color: var(--bg-dark);
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  overflow-x: hidden;
+  line-height: 1.6;
 }
 
-function navegarPara(secaoId) {
-  if (!secaoId) return;
-  document.querySelectorAll(".page-section").forEach((sec) => sec.classList.remove("active"));
-  document.querySelectorAll(".nav-item, .mobile-nav-item").forEach((item) => item.classList.remove("active"));
-
-  const alvo = document.getElementById(`sec-${secaoId}`);
-  const navAlvo = document.querySelector(`.nav-item[data-nav="${secaoId}"]`);
-  const mobileAlvo = document.querySelector(`.mobile-nav-item[data-nav="${secaoId}"]`);
-
-  if (alvo) alvo.classList.add("active");
-  if (navAlvo) navAlvo.classList.add("active");
-  if (mobileAlvo) mobileAlvo.classList.add("active");
-
-  fecharMenuMobile();
-
-  if (secaoId === "duplas") renderizarDuplas();
-  window.scrollTo({ top: 0, behavior: "smooth" });
+.hidden {
+  display: none !important;
 }
 
-document.querySelectorAll(".nav-item, .mobile-nav-item, .brand").forEach((link) => {
-  link.addEventListener("click", (e) => {
-    e.preventDefault();
-    navegarPara(link.dataset.nav);
-  });
-});
+.c-gold { color: var(--gold); }
+.c-yellow { color: var(--gold); }
+.c-green { color: var(--green); }
+.c-red { color: var(--red); }
+.c-white { color: #ffffff; }
 
-// ============================================================================
-// NAVEGAÇÃO LINKADA DO MENU LATERAL DO REGULAMENTO (1 A 8)
-// ============================================================================
-const regLinks = document.querySelectorAll(".reg-link");
-const regBlocks = document.querySelectorAll(".reg-block");
+.container {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 0 36px;
+}
 
-regLinks.forEach((link) => {
-  link.addEventListener("click", (e) => {
-    e.preventDefault();
-    const targetId = link.getAttribute("href").replace("#", "");
-    const targetEl = document.getElementById(targetId);
+/* NAVBAR */
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(5, 7, 8, 0.95);
+  backdrop-filter: blur(12px);
+  border-bottom: 2px solid rgba(225, 29, 29, 0.35);
+}
 
-    regLinks.forEach((l) => l.classList.remove("active"));
-    link.classList.add("active");
+.nav-container {
+  max-width: 1420px;
+  margin: 0 auto;
+  padding: 14px 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
 
-    if (targetEl) {
-      targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  });
-});
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: #fff;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 900;
+  font-size: 1.4rem;
+  flex-shrink: 0;
+}
 
-window.addEventListener("scroll", () => {
-  const secReg = document.getElementById("sec-regulamento");
-  if (!secReg || !secReg.classList.contains("active")) return;
+.brand-logo-box {
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+  background: radial-gradient(circle, rgba(22, 198, 56, 0.2), rgba(225, 29, 29, 0.25));
+  border: 1.5px solid rgba(250, 204, 21, 0.5);
+  display: grid;
+  place-items: center;
+  padding: 3px;
+  overflow: hidden;
+}
 
-  let currentId = "reg-1";
-  regBlocks.forEach((block) => {
-    const rect = block.getBoundingClientRect();
-    if (rect.top <= 160) {
-      currentId = block.id;
-    }
-  });
+.brand-shield-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
 
-  regLinks.forEach((l) => {
-    l.classList.toggle("active", l.getAttribute("href") === `#${currentId}`);
-  });
-});
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
 
-// ============================================================================
-// RENDERIZAÇÃO DINÂMICA DO SITE E DA ABA INSCREVER-SE
-// ============================================================================
-function atualizarFormularioInscricaoDinamico() {
-  const semInscricaoBox = document.getElementById("estadoSemInscricaoBox");
-  const conteudoAtivoBox = document.getElementById("conteudoInscricaoAtiva");
-  const heroPillsContainer = document.getElementById("heroPillsContainer");
+.nav-item {
+  color: #d1d5db;
+  text-decoration: none;
+  font-size: 0.94rem;
+  font-weight: 700;
+  padding: 9px 14px;
+  border-radius: 9px;
+  transition: 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
 
-  const setTxt = (id, val) => {
-    const el = document.getElementById(id);
-    if (el) el.textContent = val;
-  };
+.nav-item:hover, .nav-item.active {
+  color: #ffffff;
+  background: rgba(22, 198, 56, 0.14);
+  border-bottom: 2px solid var(--green);
+}
 
-  if (!estadoSite.inscricao_criada) {
-    if (semInscricaoBox) semInscricaoBox.classList.remove("hidden");
-    if (conteudoAtivoBox) conteudoAtivoBox.classList.add("hidden");
-    if (heroPillsContainer) heroPillsContainer.classList.add("hidden");
+.nav-cta-inscrever {
+  color: var(--gold);
+  border: 1px solid rgba(250, 204, 21, 0.45);
+}
 
-    setTxt("heroVagasPill", "");
-    setTxt("heroValorPill", "");
-    setTxt("navEquipesLabel", "Equipes");
-    setTxt("mobileEquipesLabel", "👥 Equipes");
-    setTxt("heroCtaInscrever", "⚡ Ver Inscrições");
-    setTxt("heroDataCampMini", "Confira na agenda oficial");
-    setTxt("heroStatusInscMini", "Sem inscrições no momento");
-    setTxt("metricDuplas", "0");
-    setTxt("metricEquipesLabel", "vagas ocupadas");
-    setTxt("metricValor", "--");
-    setTxt("campFormatoTitulo", "🏐 Modalidade Competitiva");
-    setTxt("campValorTitulo", "💸 Pagamento via Pix");
-    setTxt("regModalidadeTexto", "competitiva");
-    setTxt("regLimiteDuplas", "em definição");
-    setTxt("regValorDupla", "conforme categoria");
+.nav-cta-inscrever:hover, .nav-cta-inscrever.active {
+  background: var(--red);
+  border-color: var(--red);
+  color: #ffffff;
+}
 
-    const gridJogadores = document.getElementById("jogadoresDinamicosGrid");
-    const resumoLista = document.getElementById("resumoJogadoresLista");
-    if (gridJogadores) gridJogadores.innerHTML = "";
-    if (resumoLista) resumoLista.innerHTML = "";
-    ultimoTamanhoRenderizado = 0;
-    ultimoValorRenderizado = -1;
-    return;
+.live-pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 8px var(--red);
+  display: inline-block;
+}
+
+.nav-right-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.btn-discord-nav {
+  background: var(--red);
+  color: #fff;
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 0.92rem;
+  padding: 10px 18px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 4px 16px rgba(225, 29, 29, 0.45);
+  transition: 0.2s;
+}
+
+.btn-discord-nav:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.1);
+}
+
+/* BOTÃO 3 PONTINHOS MOBILE */
+.mobile-dots-btn {
+  display: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border-light);
+  color: #ffffff;
+  font-size: 1.45rem;
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  transition: 0.2s;
+}
+
+.mobile-dots-btn:hover,
+.mobile-dots-btn[aria-expanded="true"] {
+  background: rgba(22, 198, 56, 0.16);
+  border-color: var(--green);
+  color: var(--green);
+}
+
+/* MENU FLUTUANTE MOBILE */
+.mobile-dropdown {
+  display: none;
+  position: absolute;
+  top: 68px;
+  right: 16px;
+  width: 240px;
+  background: #0c1013;
+  border: 1px solid rgba(22, 198, 56, 0.45);
+  border-radius: 14px;
+  padding: 10px;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.85);
+  flex-direction: column;
+  gap: 4px;
+  z-index: 250;
+}
+
+.mobile-dropdown.open {
+  display: flex;
+  animation: popMenuIn 0.18s ease-out;
+}
+
+@keyframes popMenuIn {
+  from { opacity: 0; transform: translateY(-8px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.mobile-nav-item {
+  color: #e2e8f0;
+  text-decoration: none;
+  font-size: 0.94rem;
+  font-weight: 700;
+  padding: 10px 12px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: 0.15s;
+}
+
+.mobile-nav-item:hover,
+.mobile-nav-item.active {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--green);
+}
+
+.mobile-dropdown-sep {
+  height: 1px;
+  background: var(--border-light);
+  margin: 4px 0;
+}
+
+.mobile-nav-cta {
+  background: var(--red);
+  color: #ffffff !important;
+  justify-content: center;
+  font-weight: 900;
+}
+
+/* ABAS */
+.page-section {
+  display: none;
+}
+
+.page-section.active {
+  display: block;
+}
+
+.page-padding {
+  padding-top: 56px;
+  padding-bottom: 96px;
+}
+
+/* HERO ARENA */
+.hero-video-wrapper {
+  position: relative;
+  min-height: 610px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  border-bottom: 2px solid rgba(22, 198, 56, 0.35);
+  background:
+    radial-gradient(circle at 18% 30%, rgba(225, 29, 29, 0.35), transparent 50%),
+    radial-gradient(circle at 82% 28%, rgba(22, 198, 56, 0.28), transparent 50%),
+    #050708;
+}
+
+.hero-bg-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+  opacity: 0.32;
+}
+
+.hero-bg-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(5, 7, 8, 0.6) 0%, rgba(5, 7, 8, 0.94) 100%);
+  z-index: 1;
+}
+
+.arena-stripe-bg {
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    -35deg,
+    rgba(225, 29, 29, 0.06) 0px,
+    rgba(225, 29, 29, 0.06) 18px,
+    transparent 18px,
+    transparent 38px,
+    rgba(22, 198, 56, 0.05) 38px,
+    rgba(22, 198, 56, 0.05) 56px,
+    transparent 56px,
+    transparent 84px
+  );
+  z-index: 1;
+  pointer-events: none;
+}
+
+.hero-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  gap: 54px;
+  align-items: center;
+  padding: 68px 36px;
+}
+
+.hero-poster-card {
+  background: linear-gradient(145deg, var(--red), #121814, var(--green));
+  border: 2px solid rgba(250, 204, 21, 0.55);
+  border-radius: 24px;
+  padding: 4px;
+  box-shadow: 0 22px 55px rgba(225, 29, 29, 0.32);
+}
+
+.poster-inner {
+  background: radial-gradient(circle at top, #131916, #07090b);
+  border-radius: 20px;
+  padding: 34px 24px;
+  text-align: center;
+}
+
+.poster-tag {
+  background: var(--red);
+  color: #fff;
+  font-size: 0.74rem;
+  font-weight: 900;
+  letter-spacing: 1px;
+  padding: 5px 14px;
+  border-radius: 999px;
+}
+
+.poster-emblem {
+  margin: 18px auto 12px;
+  width: 155px;
+  height: 155px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.poster-shield-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.85));
+}
+
+.poster-logo-text {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 900;
+  font-style: italic;
+  font-size: 2.5rem;
+  letter-spacing: -1px;
+}
+
+.poster-sub {
+  color: var(--gold);
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+  margin-bottom: 18px;
+}
+
+.poster-pills {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.poster-pills span {
+  font-size: 0.76rem;
+  font-weight: 800;
+  padding: 5px 10px;
+  border-radius: 6px;
+}
+
+.p-red { background: var(--red); color: #fff; }
+.p-green { background: var(--green); color: #050708; }
+.p-gold { background: var(--gold); color: #050708; }
+
+.hero-kicker {
+  display: inline-block;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 900;
+  font-size: 0.82rem;
+  letter-spacing: 2.2px;
+  color: var(--gold);
+  margin-bottom: 10px;
+}
+
+.hero-headline {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 900;
+  font-size: clamp(2.2rem, 4.2vw, 3.6rem);
+  line-height: 1.08;
+  margin-bottom: 18px;
+  text-transform: uppercase;
+}
+
+.hero-description {
+  color: #d1d5db;
+  font-size: 1.1rem;
+  line-height: 1.6;
+  max-width: 650px;
+  margin-bottom: 26px;
+}
+
+.redes-desc {
+  margin: 14px 0 24px;
+}
+
+.hero-buttons {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.btn-vibrant-red {
+  background: var(--red);
+  color: #ffffff;
+  border: none;
+  text-decoration: none;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 900;
+  font-size: 0.98rem;
+  padding: 14px 24px;
+  border-radius: 11px;
+  cursor: pointer;
+  box-shadow: 0 6px 22px rgba(225, 29, 29, 0.4);
+  transition: 0.2s;
+  display: inline-block;
+}
+
+.btn-vibrant-red:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+
+.btn-vibrant-green {
+  background: var(--green);
+  color: #050708;
+  border: none;
+  text-decoration: none;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 900;
+  font-size: 0.98rem;
+  padding: 14px 24px;
+  border-radius: 11px;
+  cursor: pointer;
+  box-shadow: 0 6px 22px rgba(22, 198, 56, 0.35);
+  transition: 0.2s;
+  display: inline-block;
+}
+
+.btn-vibrant-green:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+
+.btn-ghost-dark {
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.95rem;
+  padding: 13px 22px;
+  border-radius: 11px;
+  cursor: pointer;
+}
+
+.btn-ghost-dark:hover {
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.hero-online-status {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.92rem;
+  color: var(--muted);
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.green-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+  display: inline-block;
+}
+
+.quick-arena-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.quick-tile {
+  background: rgba(12, 16, 19, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 13px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.quick-tile:hover {
+  border-color: var(--green);
+  transform: translateY(-2px);
+}
+
+.qt-icon {
+  font-size: 1.45rem;
+  flex-shrink: 0;
+}
+
+.quick-tile strong {
+  display: block;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+}
+
+.quick-tile small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.3;
+}
+
+/* FAIXA MARQUEE */
+.marquee-bar {
+  background: linear-gradient(90deg, var(--red), #111613, var(--green));
+  color: #ffffff;
+  padding: 12px 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 800;
+  font-size: 0.88rem;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.marquee-track {
+  display: inline-flex;
+  gap: 26px;
+  animation: scrollMarquee 26s linear infinite;
+}
+
+@keyframes scrollMarquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* BLOCOS DA HOME */
+.home-block {
+  padding-top: 76px;
+  padding-bottom: 24px;
+}
+
+.block-header-split {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 28px;
+  flex-wrap: wrap;
+  margin-bottom: 38px;
+}
+
+.section-heading, .page-big-title {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 900;
+  font-size: clamp(2rem, 3.8vw, 2.9rem);
+  text-transform: uppercase;
+}
+
+.page-subtitle {
+  color: var(--muted);
+  margin: 10px 0 38px;
+  font-size: 1.08rem;
+  max-width: 820px;
+}
+
+.section-side-note {
+  color: var(--muted);
+  max-width: 450px;
+  font-size: 0.98rem;
+  line-height: 1.55;
+}
+
+/* CARDS DE O QUE TÁ ROLANDO */
+.rolando-cards {
+  display: flex;
+  justify-content: center;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+
+.empty-full-panel {
+  width: 100%;
+  text-align: center;
+  padding: 48px 24px;
+}
+
+.event-card {
+  background: var(--bg-card);
+  border: 1.5px solid var(--border-light);
+  border-radius: 22px;
+  padding: 32px;
+  width: 420px;
+  max-width: 100%;
+  transition: 0.25s;
+  cursor: pointer;
+}
+
+.event-card:hover {
+  transform: translateY(-4px);
+}
+
+.card-status-open {
+  border: 2px solid rgba(22, 198, 56, 0.55);
+  box-shadow: 0 12px 35px rgba(22, 198, 56, 0.14);
+  background: linear-gradient(180deg, rgba(22, 198, 56, 0.08), var(--bg-card));
+}
+
+.card-status-open:hover {
+  border-color: var(--green);
+}
+
+.card-status-closed {
+  border: 2px solid rgba(225, 29, 29, 0.55);
+  box-shadow: 0 12px 35px rgba(225, 29, 29, 0.14);
+  background: linear-gradient(180deg, rgba(225, 29, 29, 0.08), var(--bg-card));
+}
+
+.card-status-closed:hover {
+  border-color: var(--red);
+}
+
+.card-accent-yellow { border-top: 4px solid var(--gold); }
+.card-accent-red { border-top: 4px solid var(--red); }
+
+.event-badge {
+  display: inline-block;
+  font-size: 0.76rem;
+  font-weight: 800;
+  padding: 6px 12px;
+  border-radius: 6px;
+  margin-bottom: 14px;
+}
+
+.badge-green { background: rgba(22, 198, 56, 0.18); color: var(--green); }
+.badge-blue { background: rgba(250, 204, 21, 0.2); color: var(--gold); }
+.badge-red { background: rgba(225, 29, 29, 0.22); color: #ff6b66; }
+
+.event-title {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 900;
+  font-size: 1.45rem;
+  margin-bottom: 10px;
+}
+
+.event-text {
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.55;
+  margin: 10px 0 16px;
+}
+
+.event-meta-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 18px;
+  font-size: 0.9rem;
+}
+
+.event-meta-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--muted);
+}
+
+.event-meta-row strong {
+  color: #ffffff;
+  text-align: right;
+}
+
+.bg-yellow-btn {
+  display: block;
+  text-align: center;
+  background: var(--gold);
+  color: #050708;
+  text-decoration: none;
+  font-weight: 900;
+  padding: 13px;
+  border-radius: 10px;
+}
+
+.bg-green-btn {
+  display: block;
+  text-align: center;
+  background: var(--green);
+  color: #050708;
+  text-decoration: none;
+  font-weight: 900;
+  padding: 13px;
+  border-radius: 10px;
+}
+
+.bg-closed-btn {
+  display: block;
+  text-align: center;
+  background: rgba(225, 29, 29, 0.16);
+  color: #ff7b76;
+  border: 1px solid rgba(225, 29, 29, 0.45);
+  font-weight: 800;
+  padding: 13px;
+  border-radius: 10px;
+}
+
+.event-counter {
+  margin-top: 14px;
+  margin-bottom: 14px;
+}
+
+.event-counter strong {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 1.35rem;
+  font-weight: 900;
+  color: var(--gold);
+}
+
+/* 4 CARDS VERTICAIS */
+.four-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 22px;
+}
+
+.feature-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: 20px;
+  padding: 30px 26px;
+  min-height: 260px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.feat-red { background: linear-gradient(180deg, rgba(225, 29, 29, 0.16), var(--bg-card)); border-top: 3px solid var(--red); }
+.feat-green { background: linear-gradient(180deg, rgba(22, 198, 56, 0.15), var(--bg-card)); border-top: 3px solid var(--green); }
+.feat-gold { background: linear-gradient(180deg, rgba(250, 204, 21, 0.14), var(--bg-card)); border-top: 3px solid var(--gold); }
+.feat-white { background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), var(--bg-card)); border-top: 3px solid #ffffff; }
+
+.feat-icon {
+  font-size: 2.3rem;
+  margin-bottom: auto;
+}
+
+.feature-card h3 {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 900;
+  font-size: 1.1rem;
+  margin-bottom: 10px;
+}
+
+.feature-card p {
+  color: var(--muted);
+  font-size: 0.94rem;
+  line-height: 1.55;
+}
+
+/* MÉTRICAS + CAIXA PRETA RESERVADA */
+.metrics-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  text-align: center;
+  padding: 40px 0;
+  border-top: 1px solid var(--border-light);
+  border-bottom: 1px solid var(--border-light);
+  margin-bottom: 64px;
+}
+
+.metric-item strong {
+  display: block;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 900;
+  font-size: 2.6rem;
+}
+
+.metric-item span {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.discord-preview-grid {
+  display: grid;
+  grid-template-columns: 1.45fr 0.85fr;
+  gap: 36px;
+  align-items: center;
+}
+
+/* Quadrado com tela preta reservado para utilização futura */
+.black-reserved-box {
+  background-color: #000000;
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+  border-radius: 22px;
+  min-height: 360px;
+  width: 100%;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+}
+
+.redes-buttons {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+/* HALL DA FAMA */
+.hall-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.empty-hall-panel {
+  text-align: center;
+  padding: 38px 24px;
+}
+
+.center-action-row {
+  text-align: center;
+  margin-top: 26px;
+}
+
+.hall-row {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: 14px;
+  padding: 18px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.hall-row.rank-1 {
+  border-color: rgba(250, 204, 21, 0.55);
+  background: linear-gradient(90deg, rgba(250, 204, 21, 0.1), var(--bg-card));
+}
+
+.hall-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.hall-left small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.rank-pos {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 900;
+  width: 24px;
+}
+
+.hall-score {
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 0.94rem;
+}
+
+/* BANNER FINAL ARENA */
+.cta-banner-arena {
+  margin: 72px 0 90px;
+  background: linear-gradient(135deg, rgba(225, 29, 29, 0.9), #111613 55%, rgba(22, 198, 56, 0.85));
+  border: 1.5px solid rgba(250, 204, 21, 0.45);
+  border-radius: 24px;
+  padding: 46px 44px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+
+.cta-banner-arena h2 {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 900;
+  font-size: 2.2rem;
+  margin-bottom: 8px;
+}
+
+.cta-banner-arena p {
+  color: #f3f4f6;
+  font-size: 1.05rem;
+}
+
+/* PAINÉIS GERAIS */
+.three-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 24px;
+}
+
+.info-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: 18px;
+  padding: 28px;
+}
+
+.panel-gold { border-top: 3px solid var(--gold); }
+.panel-green { border-top: 3px solid var(--green); }
+.panel-red { border-top: 3px solid var(--red); }
+
+.info-panel h3 {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 1.2rem;
+  margin-bottom: 12px;
+}
+
+.info-panel p {
+  color: var(--muted);
+  font-size: 0.98rem;
+  line-height: 1.6;
+}
+
+.live-box-center {
+  text-align: center;
+  padding: 56px 28px;
+}
+
+.live-badge-big {
+  display: inline-block;
+  background: rgba(225, 29, 29, 0.2);
+  color: #ff6660;
+  font-weight: 800;
+  font-size: 0.82rem;
+  padding: 7px 16px;
+  border-radius: 999px;
+  margin-bottom: 16px;
+}
+
+/* REGULAMENTO */
+.reg-layout {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 64px;
+  align-items: start;
+}
+
+.reg-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: sticky;
+  top: 96px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: 16px;
+  padding: 18px 14px;
+}
+
+.reg-link {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.96rem;
+  font-weight: 600;
+  padding: 11px 14px;
+  border-left: 3px solid transparent;
+  border-radius: 0 10px 10px 0;
+  transition: 0.2s;
+  line-height: 1.35;
+}
+
+.reg-link.active, .reg-link:hover {
+  color: #ffffff;
+  background: rgba(22, 198, 56, 0.1);
+  border-left-color: var(--green);
+}
+
+.reg-link.active {
+  color: var(--green);
+  font-weight: 700;
+}
+
+.reg-content {
+  max-width: 860px;
+}
+
+.reg-block {
+  margin-bottom: 42px;
+  scroll-margin-top: 100px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: 18px;
+  padding: 30px 34px;
+}
+
+.reg-block h2 {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 900;
+  font-size: 1.55rem;
+  color: var(--green);
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-light);
+  margin-bottom: 18px;
+}
+
+.reg-block ol {
+  padding-left: 24px;
+  color: #e2e8f0;
+  font-size: 1.08rem;
+  line-height: 1.85;
+}
+
+.reg-block ol li {
+  margin-bottom: 8px;
+}
+
+.reg-final-banner {
+  margin-top: 28px;
+  text-align: center;
+}
+
+.reg-final-banner p {
+  color: var(--green);
+  font-weight: 800;
+  font-size: 1.15rem;
+}
+
+/* BANNERS NO TOPO DA ABA INSCREVER-SE */
+.closed-banner-top {
+  background: linear-gradient(135deg, rgba(225, 29, 29, 0.24), rgba(12, 16, 19, 0.95));
+  border: 2px solid var(--red);
+  border-radius: 18px;
+  padding: 22px 26px;
+  margin-bottom: 28px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  box-shadow: 0 12px 35px rgba(225, 29, 29, 0.25);
+}
+
+.closed-banner-icon {
+  font-size: 2.2rem;
+  flex-shrink: 0;
+}
+
+.closed-banner-top h3 {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 900;
+  font-size: 1.25rem;
+  color: #ff6b66;
+  margin-bottom: 4px;
+}
+
+.closed-banner-top p {
+  color: #f8fafc;
+  font-size: 0.98rem;
+}
+
+/* CAIXA DE VAGAS ABAIXO DO VALOR TOTAL NO RESUMO */
+.vagas-resumo-box {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(225, 29, 29, 0.4);
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin-bottom: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.vagas-resumo-label {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.vagas-resumo-count {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 900;
+  font-size: 1.25rem;
+  color: var(--red);
+}
+
+/* FORMULÁRIO INSCREVER-SE */
+.inscricao-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(320px, 0.95fr);
+  gap: 36px;
+  align-items: start;
+}
+
+.form-column {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.players-dynamic-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.form-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: 18px;
+  padding: 28px;
+}
+
+.border-top-green { border-top: 3px solid var(--green); }
+.border-top-gold { border-top: 3px solid var(--gold); }
+.border-top-red { border-top: 3px solid var(--red); }
+
+.form-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.form-card-head h2 {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.badge-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+
+.bg-green { background: var(--green); color: #050708; }
+.bg-gold { background: var(--gold); color: #050708; }
+.bg-red { background: var(--red); color: #fff; }
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 16px;
+}
+
+.field-group label {
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.muted {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+input[type="text"],
+input[type="tel"],
+input[type="email"] {
+  background: var(--bg-input);
+  border: 1px solid var(--border-light);
+  color: #fff;
+  padding: 14px 16px;
+  border-radius: 11px;
+  font-size: 0.98rem;
+  width: 100%;
+  outline: none;
+}
+
+input:focus {
+  border-color: var(--green);
+}
+
+input:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px var(--bg-input) inset !important;
+  -webkit-text-fill-color: #ffffff !important;
+  caret-color: #ffffff !important;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+.at-input input:-webkit-autofill,
+.at-input input:-webkit-autofill:hover,
+.at-input input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px var(--bg-input) inset !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+.at-input {
+  display: flex;
+  align-items: center;
+  background: var(--bg-input);
+  border: 1px solid var(--border-light);
+  border-radius: 11px;
+  padding-left: 14px;
+}
+
+.at-input input {
+  border: none;
+  background: transparent;
+}
+
+.logo-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.logo-box {
+  width: 62px;
+  height: 62px;
+  border-radius: 12px;
+  background: var(--bg-input);
+  border: 1px dashed rgba(255, 255, 255, 0.25);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  font-size: 1.5rem;
+}
+
+.logo-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.btn-file {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hint-block {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8rem;
+  margin-top: 4px;
+}
+
+.two-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.helper-note {
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.check-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.88rem;
+  color: var(--muted);
+  margin-top: 8px;
+  cursor: pointer;
+}
+
+.check-line input[type="checkbox"] {
+  margin-top: 4px;
+  width: 17px;
+  height: 17px;
+  accent-color: var(--green);
+  flex-shrink: 0;
+}
+
+.btn-submit-pix {
+  background: var(--green);
+  color: #050708;
+  border: none;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 900;
+  font-size: 1.06rem;
+  padding: 18px;
+  border-radius: 12px;
+  cursor: pointer;
+  box-shadow: 0 6px 22px rgba(22, 198, 56, 0.32);
+  transition: 0.2s;
+}
+
+.btn-submit-pix:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+}
+
+.btn-submit-pix:disabled {
+  background: #334155;
+  color: #94a3b8;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.summary-aside {
+  width: 100%;
+}
+
+.sticky-summary {
+  position: sticky;
+  top: 96px;
+  width: 100%;
+}
+
+.summary-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.pix-tag {
+  background: rgba(22, 198, 56, 0.16);
+  color: var(--green);
+  border: 1px solid rgba(22, 198, 56, 0.45);
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+
+.resumo-players-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sum-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--muted);
+  font-size: 0.98rem;
+}
+
+.sum-row strong {
+  color: #fff;
+}
+
+.sum-line {
+  border: none;
+  border-top: 1px solid var(--border-light);
+  margin: 16px 0;
+}
+
+.sum-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.sum-total strong {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 1.9rem;
+  font-weight: 900;
+}
+
+.sum-steps {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+/* MODAIS */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.86);
+  backdrop-filter: blur(6px);
+  display: grid;
+  place-items: center;
+  z-index: 999;
+  padding: 20px;
+}
+
+.modal-box {
+  background: var(--bg-card);
+  border: 1.5px solid var(--green);
+  border-radius: 22px;
+  padding: 30px;
+  max-width: 480px;
+  width: 100%;
+  text-align: center;
+  position: relative;
+  animation: popModalIn 0.22s ease-out;
+}
+
+@keyframes popModalIn {
+  from { opacity: 0; transform: scale(0.94); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.pix-timer-bar {
+  background: rgba(225, 29, 29, 0.14);
+  border: 1px solid rgba(225, 29, 29, 0.45);
+  border-radius: 10px;
+  padding: 8px 14px;
+  margin: 12px auto 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: #f8fafc;
+}
+
+.pix-timer-bar strong {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 900;
+  font-size: 1.08rem;
+  color: var(--gold);
+}
+
+.modal-box-success {
+  border: 2px solid var(--green);
+  box-shadow: 0 24px 60px rgba(22, 198, 56, 0.28);
+}
+
+.success-pop-badge {
+  display: inline-block;
+  background: rgba(22, 198, 56, 0.16);
+  color: var(--green);
+  border: 1px solid rgba(22, 198, 56, 0.45);
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 6px 14px;
+  border-radius: 999px;
+  margin-bottom: 14px;
+}
+
+.modal-box-success h2 {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 900;
+  font-size: 1.65rem;
+  color: var(--green);
+  margin-bottom: 12px;
+}
+
+.success-pop-text {
+  color: #f8fafc;
+  font-size: 1rem;
+  line-height: 1.6;
+  margin-bottom: 24px;
+}
+
+.success-pop-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.btn-confirm-pix {
+  width: 100%;
+  background: var(--green);
+  color: #050708;
+  border: none;
+  font-weight: 900;
+  font-size: 0.98rem;
+  padding: 15px;
+  border-radius: 11px;
+  cursor: pointer;
+}
+
+.modal-x {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  background: rgba(255, 255, 255, 0.06);
+  border: none;
+  color: var(--muted);
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  font-size: 1.15rem;
+  cursor: pointer;
+}
+
+.modal-x:hover {
+  color: #fff;
+  background: rgba(225, 29, 29, 0.45);
+}
+
+.qr-wrapper {
+  background: #fff;
+  padding: 12px;
+  border-radius: 14px;
+  width: 210px;
+  height: 210px;
+  margin: 0 auto 14px;
+}
+
+.qr-wrapper img {
+  width: 100%;
+  height: 100%;
+}
+
+.copy-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.copy-row button {
+  background: var(--red);
+  color: #fff;
+  border: none;
+  padding: 0 16px;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pix-auto-wait-box {
+  background: rgba(250, 204, 21, 0.09);
+  border: 1.5px solid rgba(250, 204, 21, 0.45);
+  border-radius: 14px;
+  padding: 16px 18px;
+  text-align: center;
+}
+
+.pix-spinner-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 6px;
+  color: var(--gold);
+  font-size: 1rem;
+}
+
+.pix-auto-wait-box p {
+  color: #f8fafc;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.pix-spinner {
+  width: 18px;
+  height: 18px;
+  border: 2.5px solid rgba(250, 204, 21, 0.25);
+  border-top-color: var(--gold);
+  border-radius: 50%;
+  animation: spinPix 0.85s linear infinite;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+@keyframes spinPix {
+  to { transform: rotate(360deg); }
+}
+
+/* RESPONSIVIDADE */
+@media (max-width: 1040px) {
+  html {
+    font-size: 16px;
   }
 
-  if (semInscricaoBox) semInscricaoBox.classList.add("hidden");
-  if (conteudoAtivoBox) conteudoAtivoBox.classList.remove("hidden");
-  if (heroPillsContainer) heroPillsContainer.classList.remove("hidden");
-
-  const tam = [2, 3, 4, 5].includes(Number(estadoSite.tamanho_equipe)) ? Number(estadoSite.tamanho_equipe) : 2;
-  const valPessoa = Number(estadoSite.valor_por_pessoa ?? 0.0);
-  const valTotal = Math.round(valPessoa * tam * 100) / 100;
-  const cat = CATEGORIAS_MAP[tam];
-
-  const valPessoaFmt = formatarReaisJS(valPessoa);
-  const valTotalFmt = formatarReaisJS(valTotal);
-
-  const ocupadas = Number(estadoSite.duplas_camp ?? 0);
-  const totais = Number(estadoSite.vagas_totais ?? 0);
-  const lotado = totais > 0 && ocupadas >= totais;
-  const abertas = Boolean(estadoSite.inscricoes_abertas) && !lotado;
-
-  setTxt("heroVagasPill", `${totais} ${cat.plural.toUpperCase()}`);
-  setTxt("heroValorPill", `PIX ${valPessoaFmt.toUpperCase()}`);
-
-  setTxt("navEquipesLabel", cat.plural);
-  setTxt("mobileEquipesLabel", `👥 ${cat.plural}`);
-  setTxt("heroCtaInscrever", abertas ? `⚡ Inscrever ${cat.sua.toLowerCase()} →` : (lotado ? "🔒 Vagas Esgotadas" : "📅 Ver Campeonato"));
-  setTxt("heroDataCampMini", estadoSite.dia_campeonato || "Confira na agenda");
-  setTxt("heroStatusInscMini", abertas ? `Abertas (${ocupadas}/${totais})` : (lotado ? "Vagas esgotadas" : `Abre em ${estadoSite.data_lancamento || "breve"}`));
-
-  setTxt("metricDuplas", `${ocupadas}/${totais}`);
-  setTxt("metricEquipesLabel", `${cat.plural.toLowerCase()} inscritas`);
-  setTxt("metricValor", valPessoaFmt);
-
-  setTxt("campFormatoTitulo", `🏐 ${totais} ${cat.plural} (${cat.mod})`);
-  setTxt("campValorTitulo", `💸 Inscrição ${valPessoaFmt} / jogador`);
-  setTxt("tituloAbaEquipes", `${cat.plural.toUpperCase()} INSCRITAS`);
-  setTxt("subtituloAbaEquipes", `Lista oficial das equipes confirmadas (${ocupadas}/${totais} vagas ocupadas).`);
-  setTxt("regModalidadeTexto", cat.mod);
-  setTxt("regLimiteDuplas", `${totais} ${cat.plural.toLowerCase()}`);
-  setTxt("regValorDupla", `${valTotalFmt} por ${cat.min}`);
-
-  const contadorResumoEl = document.getElementById("contadorVagasResumo");
-  if (contadorResumoEl) {
-    contadorResumoEl.textContent = `${ocupadas}/${totais}`;
-    contadorResumoEl.style.color = lotado ? "#e11d1d" : "#16c638";
+  .nav-links {
+    display: none;
   }
 
-  const tituloPrincipal = document.getElementById("inscreverTituloPrincipal");
-  if (tituloPrincipal) {
-    tituloPrincipal.innerHTML = `INSCREVA <span class="c-green">${cat.sua}</span>`;
+  .mobile-dots-btn {
+    display: inline-flex;
   }
 
-  setTxt("subTotalDuplaText", valTotalFmt);
-  setTxt("subValorPessoaText", valPessoaFmt);
-  setTxt("cardEquipeHeading", cat.artigo);
-  setTxt("labelNomeEquipe", `Nome ${cat.prep}`);
-
-  const labelLogo = document.getElementById("labelLogoEquipe");
-  if (labelLogo) {
-    labelLogo.innerHTML = `Logo ${cat.prep} <span class="muted">(dimensão recomendada: 500x500 px)</span>`;
+  .nav-container {
+    padding: 10px 16px;
   }
 
-  setTxt("sumTotalLabel", `Total ${cat.prep}`);
-  setTxt("sumTotalValor", valTotalFmt);
-  setTxt("stepBtnLabel", `Pagar ${valTotalFmt} no Pix`);
-
-  const avisoFechado = document.getElementById("avisoInscricoesEncerradas");
-  const btnPagar = document.getElementById("btnAbrirModalPix");
-  if (avisoFechado) {
-    if (!abertas) {
-      avisoFechado.classList.remove("hidden");
-      if (lotado) {
-        setTxt("tituloAvisoEncerrado", "🔒 Vagas já foram fechadas!");
-        setTxt("textoAvisoEncerrado", "Vagas já foram fechadas, espere até o próximo campeonato.");
-      } else {
-        const dtLanc = estadoSite.data_lancamento ? `em ${estadoSite.data_lancamento}` : "em breve";
-        setTxt("tituloAvisoEncerrado", "📅 Inscrições ainda não abertas!");
-        setTxt("textoAvisoEncerrado", `As inscrições abrirão ${dtLanc}. Dia do campeonato: ${estadoSite.dia_campeonato || "a confirmar"}.`);
-      }
-    } else {
-      avisoFechado.classList.add("hidden");
-    }
+  .hero-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    padding: 40px 20px;
+    text-align: center;
   }
 
-  if (btnPagar) {
-    btnPagar.disabled = !abertas;
-    if (abertas) {
-      btnPagar.textContent = `Pagar ${valTotalFmt} no Pix →`;
-    } else if (lotado) {
-      btnPagar.textContent = "🔒 Vagas Fechadas — Aguarde o Próximo Campeonato";
-    } else {
-      btnPagar.textContent = `📅 Abertura das Inscrições: ${estadoSite.data_lancamento || "Em breve"}`;
-    }
+  .hero-poster-card {
+    max-width: 320px;
+    margin: 0 auto;
+    width: 100%;
   }
 
-  if (ultimoTamanhoRenderizado !== tam) {
-    const gridJogadores = document.getElementById("jogadoresDinamicosGrid");
-    if (gridJogadores) {
-      let htmlCards = "";
-      for (let i = 1; i <= tam; i++) {
-        const corCard = CORES_JOGADORES[(i - 1) % CORES_JOGADORES.length];
-        const corBadge = BADGES_JOGADORES[(i - 1) % BADGES_JOGADORES.length];
-        htmlCards += `
-          <div class="form-card ${corCard}">
-            <div class="form-card-head">
-              <span class="badge-icon ${corBadge}">${i}</span>
-              <h2>JOGADOR ${i}</h2>
-            </div>
-            <div class="field-group">
-              <label for="nick_${i}">Nick no jogo</label>
-              <input type="text" id="nick_${i}" placeholder="Nick do Jogador ${i}" required />
-            </div>
-            <div class="field-group">
-              <label for="discord_${i}">Usuário do Discord</label>
-              <div class="at-input">
-                <span>@</span>
-                <input type="text" id="discord_${i}" placeholder="nome_de_usuario" required />
-              </div>
-            </div>
-          </div>
-        `;
-      }
-      gridJogadores.innerHTML = htmlCards;
-    }
-    ultimoTamanhoRenderizado = tam;
+  .hero-description {
+    margin-left: auto;
+    margin-right: auto;
   }
 
-  if (ultimoValorRenderizado !== valPessoa || document.getElementById("resumoJogadoresLista")?.children.length !== tam) {
-    const resumoLista = document.getElementById("resumoJogadoresLista");
-    if (resumoLista) {
-      let htmlResumo = "";
-      for (let i = 1; i <= tam; i++) {
-        htmlResumo += `<div class="sum-row"><span>Jogador ${i}</span><strong>${valPessoaFmt}</strong></div>`;
-      }
-      resumoLista.innerHTML = htmlResumo;
-    }
-    ultimoValorRenderizado = valPessoa;
+  .hero-buttons,
+  .hero-online-status {
+    justify-content: center;
+  }
+
+  .quick-arena-tiles,
+  .discord-preview-grid,
+  .inscricao-grid,
+  .players-dynamic-grid,
+  .two-cols,
+  .reg-layout {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .black-reserved-box {
+    min-height: 240px;
+  }
+
+  .sticky-summary {
+    position: static;
+  }
+
+  .reg-sidebar {
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+    padding: 12px;
+  }
+
+  .reg-link {
+    border-left: none;
+    border-bottom: 2px solid transparent;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 0.86rem;
+  }
+
+  .reg-link.active, .reg-link:hover {
+    border-left-color: transparent;
+    border-bottom-color: var(--green);
+  }
+
+  .reg-block {
+    padding: 22px 20px;
+  }
+
+  .reg-block ol {
+    font-size: 0.98rem;
+  }
+
+  .metrics-strip {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 
-// ============================================================================
-// SINCRONIZAÇÃO EM TEMPO REAL COM O BOT DO DISCORD (SEM CACHE)
-// ============================================================================
-async function sincronizarComBot() {
-  try {
-    const resp = await fetch(`${BOT_BASE_URL}/api/status?t=${Date.now()}`, {
-      cache: "no-store"
-    });
-    if (!resp.ok) return;
-    const raw = await resp.json();
-
-    const membrosTotal = raw.membros_total ?? raw.membros_totais ?? 0;
-    const onlineAgora = raw.online_agora ?? raw.membros_online ?? 0;
-    const conviteUrl = raw.convite_url || raw.convite_discord || estadoSite.convite_url;
-    const inscricaoCriada = Boolean(raw.inscricao_criada);
-    const duplasCamp = Number(raw.duplas_camp ?? raw.vagas_ocupadas ?? 0);
-    const vagasTotais = Number(raw.vagas_totais ?? 0);
-    const tamanhoEquipe = [2, 3, 4, 5].includes(Number(raw.tamanho_equipe)) ? Number(raw.tamanho_equipe) : 2;
-    const valorPorPessoa = raw.valor_por_pessoa !== undefined ? Number(raw.valor_por_pessoa) : 0.0;
-    const valorTotalEquipe = raw.valor_total_equipe !== undefined ? Number(raw.valor_total_equipe) : Math.round(valorPorPessoa * tamanhoEquipe * 100) / 100;
-    const eventosLista = raw.eventos_rolando || raw.eventos || [];
-
-    estadoSite = {
-      ...estadoSite,
-      membros_total: membrosTotal,
-      online_agora: onlineAgora,
-      convite_url: conviteUrl,
-      inscricao_criada: inscricaoCriada,
-      inscricoes_abertas: Boolean(raw.inscricoes_abertas),
-      motivo_fechamento: raw.motivo_fechamento || "sem_inscricao",
-      data_lancamento: raw.data_lancamento || "",
-      dia_campeonato: raw.dia_campeonato || "",
-      tamanho_equipe: tamanhoEquipe,
-      valor_por_pessoa: valorPorPessoa,
-      valor_total_equipe: valorTotalEquipe,
-      duplas_camp: duplasCamp,
-      vagas_totais: vagasTotais,
-      eventos_rolando: eventosLista,
-      duplas_inscritas: raw.duplas_inscritas || [],
-      hall_da_fama: raw.hall_da_fama || []
-    };
-
-    const setTxt = (id, val) => {
-      const el = document.getElementById(id);
-      if (el) el.textContent = val;
-    };
-
-    setTxt("heroOnlineCount", onlineAgora);
-    setTxt("heroMembrosCount", membrosTotal);
-    setTxt("metricMembros", membrosTotal);
-    setTxt("metricOnline", onlineAgora);
-    setTxt("discordCardOnline", onlineAgora);
-    setTxt("bannerOnlineText", `${onlineAgora} pessoas online agora.`);
-
-    if (conviteUrl) {
-      document.querySelectorAll(".discord-invite-link").forEach((a) => {
-        a.href = conviteUrl;
-      });
-    }
-
-    atualizarFormularioInscricaoDinamico();
-    renderizarEventosRolando();
-    renderizarHallDaFama();
-  } catch (err) {
-    atualizarFormularioInscricaoDinamico();
-  }
-}
-
-// ============================================================================
-// RENDERIZAÇÃO DE "O QUE TÁ ROLANDO" (BORDA VERDE = SIM, BORDA VERMELHA = NÃO)
-// ============================================================================
-function renderizarEventosRolando() {
-  const container = document.getElementById("rolandoCardsContainer");
-  const agendaContainer = document.getElementById("agendaEventosLista");
-  const listaExtras = estadoSite.eventos_rolando || [];
-
-  let cardsHtml = "";
-
-  if (estadoSite.inscricao_criada) {
-    const tam = [2, 3, 4, 5].includes(Number(estadoSite.tamanho_equipe)) ? Number(estadoSite.tamanho_equipe) : 2;
-    const cat = CATEGORIAS_MAP[tam];
-    const valPessoaFmt = formatarReaisJS(estadoSite.valor_por_pessoa);
-    const valTotalFmt = formatarReaisJS(estadoSite.valor_total_equipe);
-    const ocupadas = Number(estadoSite.duplas_camp ?? 0);
-    const totais = Number(estadoSite.vagas_totais ?? 0);
-    const lotado = totais > 0 && ocupadas >= totais;
-    const abertas = Boolean(estadoSite.inscricoes_abertas) && !lotado;
-
-    const classeBorda = abertas ? "card-status-open" : "card-status-closed";
-    const badgeClasse = abertas ? "badge-green" : "badge-red";
-    const badgeTexto = abertas
-      ? "🟢 INSCRIÇÕES ABERTAS"
-      : (lotado ? "🔴 VAGAS ESGOTADAS" : "🔴 EM BREVE • INSCRIÇÕES FECHADAS");
-
-    const botaoCardHtml = abertas
-      ? `<span class="bg-green-btn">⚡ Inscrever-se agora →</span>`
-      : (lotado
-          ? `<span class="bg-closed-btn">🔒 Vagas já foram fechadas</span>`
-          : `<span class="bg-closed-btn">📅 Abre em ${estadoSite.data_lancamento || "breve"} • Ver detalhes →</span>`);
-
-    cardsHtml += `
-      <div class="event-card ${classeBorda}" onclick="navegarPara('inscrever')">
-        <span class="event-badge ${badgeClasse}">${badgeTexto}</span>
-        <h3 class="event-title">COPA JUST VDA • ${cat.plural.toUpperCase()} (${cat.mod})</h3>
-        <p class="event-text">
-          Campeonato oficial de Just Volleyball no formato Mata-Mata MD3 com calls privadas liberadas automaticamente no Discord.
-        </p>
-        <div class="event-meta-list">
-          <div class="event-meta-row">
-            <span>📅 Lançamento da inscrição</span>
-            <strong>${estadoSite.data_lancamento || "A definir"}</strong>
-          </div>
-          <div class="event-meta-row">
-            <span>🏆 Dia do campeonato</span>
-            <strong>${estadoSite.dia_campeonato || "A definir"}</strong>
-          </div>
-          <div class="event-meta-row">
-            <span>💵 Taxa de inscrição</span>
-            <strong>${valPessoaFmt}/jogador (${valTotalFmt})</strong>
-          </div>
-          <div class="event-meta-row">
-            <span>👥 Vagas</span>
-            <strong class="${abertas ? "c-green" : "c-red"}">${ocupadas}/${totais}</strong>
-          </div>
-        </div>
-        ${botaoCardHtml}
-      </div>
-    `;
+@media (max-width: 560px) {
+  .container {
+    padding: 0 16px;
   }
 
-  if (listaExtras.length > 0) {
-    cardsHtml += listaExtras
-      .map(
-        (ev, idx) => `
-        <div class="event-card ${idx % 2 === 0 ? "card-accent-yellow" : "card-accent-red"}" onclick="navegarPara('inscrever')">
-          <span class="event-badge ${idx % 2 === 0 ? "badge-blue" : "badge-red"}">${ev.etiqueta || "EVENTO OFICIAL"}</span>
-          <h3 class="event-title">${ev.titulo}</h3>
-          <p class="event-text">${ev.descricao || `${ev.local || ""} • Premiação: ${ev.premio || "A definir"}`}</p>
-          ${ev.destaque || ev.data ? `<div class="event-counter"><strong>${ev.destaque || ev.data}</strong></div>` : ""}
-          <span class="bg-yellow-btn">Ver detalhes →</span>
-        </div>
-      `
-      )
-      .join("");
+  .btn-discord-nav {
+    padding: 8px 12px;
+    font-size: 0.82rem;
   }
 
-  if (container) {
-    if (!cardsHtml) {
-      container.innerHTML = `
-        <div class="info-panel panel-green empty-full-panel">
-          <h3>🏆 Nenhum evento ativo no momento</h3>
-          <p>Fique ligado no nosso Discord! Assim que abrirmos inscrições ou votações, elas aparecerão aqui automaticamente.</p>
-        </div>`;
-    } else {
-      container.innerHTML = cardsHtml;
-    }
+  .hero-buttons .btn-vibrant-red,
+  .hero-buttons .btn-vibrant-green,
+  .hero-buttons .btn-ghost-dark {
+    width: 100%;
   }
 
-  if (agendaContainer) {
-    let agendaHtml = "";
-    if (estadoSite.inscricao_criada) {
-      const tam = [2, 3, 4, 5].includes(Number(estadoSite.tamanho_equipe)) ? Number(estadoSite.tamanho_equipe) : 2;
-      const cat = CATEGORIAS_MAP[tam];
-      agendaHtml += `
-        <div class="info-panel panel-green">
-          <h3>🏆 Copa Just VDA (${cat.plural} • ${cat.mod})</h3>
-          <p>📅 <strong>Lançamento das inscrições:</strong> ${estadoSite.data_lancamento || "Em breve"}</p>
-          <p>🏐 <strong>Dia do campeonato:</strong> ${estadoSite.dia_campeonato || "Em breve"}</p>
-          <p>👥 <strong>Vagas:</strong> ${estadoSite.duplas_camp}/${estadoSite.vagas_totais}</p>
-        </div>
-      `;
-    }
-    if (listaExtras.length > 0) {
-      agendaHtml += listaExtras
-        .map(
-          (ev) => `
-          <div class="info-panel panel-gold">
-            <h3>🏆 ${ev.titulo}</h3>
-            <p>📅 <strong>Data:</strong> ${ev.data || ev.destaque || "Em breve"}</p>
-            <p>📍 <strong>Local/Formato:</strong> ${ev.local || "Discord Just VDA"}</p>
-            <p>💰 <strong>Premiação:</strong> ${ev.premio || "A definir"}</p>
-          </div>
-        `
-        )
-        .join("");
-    }
-    if (agendaHtml) {
-      agendaContainer.innerHTML = agendaHtml;
-    }
-  }
-}
-
-function renderizarHallDaFama() {
-  const container = document.getElementById("hallDaFamaContainer");
-  if (!container) return;
-
-  if (!estadoSite.hall_da_fama || estadoSite.hall_da_fama.length === 0) {
-    container.innerHTML = `
-      <div class="info-panel panel-gold empty-hall-panel">
-        <h3>🏆 Hall da Fama Vazio</h3>
-        <p>Ainda não há campeões registrados. Os vencedores da próxima Copa Just VDA aparecerão eternizados aqui!</p>
-      </div>`;
-    return;
+  .event-card {
+    width: 100%;
   }
 
-  container.innerHTML = estadoSite.hall_da_fama
-    .map(
-      (item, i) => `
-      <div class="hall-row ${i === 0 ? "rank-1" : ""}">
-        <div class="hall-left">
-          <span class="rank-pos ${i === 0 ? "c-gold" : ""}">${i + 1}</span>
-          <div>
-            <strong>${item.dupla}</strong>
-            <small>${item.jogadores}</small>
-          </div>
-        </div>
-        <span class="hall-score ${i === 0 ? "c-gold" : ""}">${item.titulos}</span>
-      </div>
-    `
-    )
-    .join("");
-}
-
-function renderizarDuplas() {
-  const grid = document.getElementById("listaDuplasGrid");
-  if (!grid) return;
-
-  if (!estadoSite.inscricao_criada) {
-    grid.innerHTML = `<div class="info-panel panel-gold"><p>No momento, sem inscrições disponíveis.</p></div>`;
-    return;
-  }
-
-  const lista = estadoSite.duplas_inscritas || [];
-  if (lista.length === 0) {
-    grid.innerHTML = `<div class="info-panel panel-green"><p>Nenhuma equipe confirmada ainda (0/${estadoSite.vagas_totais} vagas). Seja a primeira a garantir vaga!</p></div>`;
-    return;
-  }
-
-  grid.innerHTML = lista
-    .map((d) => {
-      const jogadoresHtml = (d.jogadores && d.jogadores.length > 0)
-        ? d.jogadores.map((j) => `<p>👤 <strong>${j.nick}</strong> (@${j.discord})</p>`).join("")
-        : `<p>👤 <strong>${d.jogador1_nick || "-"}</strong> (@${d.jogador1_discord || "-"})</p>
-           <p>👤 <strong>${d.jogador2_nick || "-"}</strong> (@${d.jogador2_discord || "-"})</p>`;
-
-      return `
-        <div class="info-panel panel-green">
-          <h3>Equipe ${String(d.numero_equipe).padStart(2, "0")} • ${d.nome_dupla}</h3>
-          ${jogadoresHtml}
-        </div>
-      `;
-    })
-    .join("");
-}
-
-// Upload de logo
-const logoInput = document.getElementById("logoInput");
-if (logoInput) {
-  logoInput.addEventListener("change", function () {
-    const file = this.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      logoBase64 = e.target.result;
-      document.getElementById("logoPreview").innerHTML = `<img src="${logoBase64}" alt="Logo" />`;
-    };
-    reader.readAsDataURL(file);
-  });
-}
-
-// ============================================================================
-// TIMER REGRESSIVO DE 15 MINUTOS + POLLING DO PIX
-// ============================================================================
-function pararTimerRegressivoPix() {
-  if (intervaloTimerPix) {
-    clearInterval(intervaloTimerPix);
-    intervaloTimerPix = null;
+  .cta-banner-arena {
+    padding: 28px 20px;
+    text-align: center;
+    justify-content: center;
   }
 }
-
-function atualizarTextoCountdownPix() {
-  const el = document.getElementById("pixCountdownDisplay");
-  if (!el) return;
-  const min = Math.floor(Math.max(0, segundosRestantesPix) / 60);
-  const seg = Math.max(0, segundosRestantesPix) % 60;
-  el.textContent = `${String(min).padStart(2, "0")}:${String(seg).padStart(2, "0")}`;
-}
-
-function iniciarTimerRegressivoPix(segundosTotais = 15 * 60) {
-  pararTimerRegressivoPix();
-  segundosRestantesPix = segundosTotais;
-  atualizarTextoCountdownPix();
-
-  intervaloTimerPix = setInterval(async () => {
-    if (!modalPixEstaAberto()) {
-      pararTimerRegressivoPix();
-      return;
-    }
-
-    segundosRestantesPix -= 1;
-    atualizarTextoCountdownPix();
-
-    if (segundosRestantesPix <= 0) {
-      pararTimerRegressivoPix();
-      pararPollingPagamento();
-      document.getElementById("modalPix").classList.add("hidden");
-      await liberarReservaAtualSeNaoConcluida();
-      alert("⏳ Tempo esgotado (15 minutos)! Sua reserva expirou e a vaga foi liberada. Refaça a inscrição se quiser tentar novamente.");
-    }
-  }, 1000);
-}
-
-function pararPollingPagamento() {
-  if (intervaloPollingPagamento) {
-    clearInterval(intervaloPollingPagamento);
-    intervaloPollingPagamento = null;
-  }
-}
-
-function fecharModalSucessoPix() {
-  const modalOk = document.getElementById("modalSucessoPix");
-  if (modalOk) modalOk.classList.add("hidden");
-}
-
-function concluirEFecharModalPorPagamento(dadosConfirmados) {
-  pagamentoConfirmadoAtual = true;
-  pararPollingPagamento();
-  pararTimerRegressivoPix();
-
-  document.getElementById("modalPix").classList.add("hidden");
-  document.getElementById("formInscricao").reset();
-  logoBase64 = null;
-  document.getElementById("logoPreview").innerHTML = "🖼️";
-
-  const nomeEq = inscricaoAtual?.nome_dupla || "sua equipe";
-  const numEq = String(dadosConfirmados.numero_equipe || 1).padStart(2, "0");
-
-  const modalSucesso = document.getElementById("modalSucessoPix");
-  if (modalSucesso) {
-    document.getElementById("sucessoPopTitulo").textContent = "Pagamento realizado! 🎉";
-    document.getElementById("sucessoPopMensagem").innerHTML =
-      `Pronto! No servidor do Discord o(a) senhor(a) já está disponível com o cargo <strong>@Inscritos</strong> e a call privada <strong>${nomeEq} • Equipe ${numEq}</strong> liberada. Aproveite o campeonato! 🏆`;
-    modalSucesso.classList.remove("hidden");
-  }
-
-  inscricaoAtual = null;
-  sincronizarComBot();
-}
-
-function iniciarPollingPagamentoPix(pedidoId) {
-  pararPollingPagamento();
-  intervaloPollingPagamento = setInterval(async () => {
-    if (!modalPixEstaAberto()) {
-      pararPollingPagamento();
-      return;
-    }
-    try {
-      const resp = await fetch(`${BOT_BASE_URL}/api/verificar-pagamento/${encodeURIComponent(pedidoId)}?t=${Date.now()}`, {
-        cache: "no-store"
-      });
-      if (!resp.ok) return;
-      const data = await resp.json();
-      if (data.pago) {
-        concluirEFecharModalPorPagamento(data);
-      }
-    } catch (e) {
-      // Continua checando a cada 3 segundos
-    }
-  }, 3000);
-}
-
-// ============================================================================
-// RESERVA DE VAGA AO CLICAR EM PAGAR NO PIX + LIBERAÇÃO SE SAIR/ATUALIZAR
-// ============================================================================
-const formInscricao = document.getElementById("formInscricao");
-if (formInscricao) {
-  formInscricao.addEventListener("submit", async function (e) {
-    e.preventDefault();
-
-    if (!estadoSite.inscricao_criada || !estadoSite.inscricoes_abertas) {
-      alert("⚠️ As inscrições não estão abertas no momento.");
-      return;
-    }
-
-    const aceiteBox = document.getElementById("aceiteRegulamento");
-    if (!aceiteBox || !aceiteBox.checked) {
-      alert("⚠️ Você precisa marcar a caixinha aceitando o regulamento antes de prosseguir para o pagamento Pix.");
-      return;
-    }
-
-    const tam = [2, 3, 4, 5].includes(Number(estadoSite.tamanho_equipe)) ? Number(estadoSite.tamanho_equipe) : 2;
-    const cat = CATEGORIAS_MAP[tam];
-    const jogadores = [];
-
-    for (let i = 1; i <= tam; i++) {
-      const nickEl = document.getElementById(`nick_${i}`);
-      const discEl = document.getElementById(`discord_${i}`);
-      const nickVal = (nickEl?.value || "").trim();
-      const discVal = (discEl?.value || "").trim().replace(/^@/, "").toLowerCase();
-
-      if (!nickVal || !discVal) {
-        alert(`⚠️ Preencha o Nick e o Usuário do Discord do Jogador ${i}.`);
-        return;
-      }
-      jogadores.push({ numero: i, nick: nickVal, discord: discVal });
-    }
-
-    const nomeEquipe = document.getElementById("nomeDupla").value.trim();
-    const pagadorNome = document.getElementById("pagadorNome").value.trim();
-    const pagadorCelular = document.getElementById("pagadorCelular").value.trim();
-    const pagadorEmail = document.getElementById("pagadorEmail").value.trim();
-
-    const btnPagar = document.getElementById("btnAbrirModalPix");
-    const textoOriginalBtn = btnPagar.textContent;
-    btnPagar.disabled = true;
-    btnPagar.textContent = "⏳ Reservando vaga e gerando Pix...";
-
-    const valorTotalFmt = formatarReaisJS(estadoSite.valor_total_equipe);
-
-    const payloadBase = {
-      nome_dupla: nomeEquipe,
-      jogadores: jogadores,
-      jogador1_nick: jogadores[0]?.nick || "",
-      jogador1_discord: jogadores[0]?.discord || "",
-      jogador2_nick: jogadores[1]?.nick || "",
-      jogador2_discord: jogadores[1]?.discord || "",
-      pagador_nome: pagadorNome,
-      pagador_celular: pagadorCelular,
-      pagador_email: pagadorEmail
-    };
-
-    try {
-      const respPix = await fetch(`${BOT_BASE_URL}/api/gerar-pix`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payloadBase)
-      });
-
-      const dadosPix = await respPix.json().catch(() => ({}));
-      if (!respPix.ok || !dadosPix.sucesso) {
-        alert(`⚠️ ${dadosPix.erro || "Não foi possível reservar sua vaga no momento."}`);
-        btnPagar.disabled = false;
-        btnPagar.textContent = textoOriginalBtn;
-        await sincronizarComBot();
-        return;
-      }
-
-      const pedidoId = dadosPix.pedido_id;
-      const codigoPixFinal = dadosPix.pix_copia_e_cola;
-      const qrImgSrc = dadosPix.qr_code_base64
-        ? `data:image/png;base64,${dadosPix.qr_code_base64}`
-        : `https://api.qrserver.com/v1/create-qr-code/?size=210x210&data=${encodeURIComponent(codigoPixFinal)}`;
-
-      if (dadosPix.vagas_ocupadas !== undefined) {
-        estadoSite.duplas_camp = Number(dadosPix.vagas_ocupadas);
-        atualizarFormularioInscricaoDinamico();
-      }
-
-      pagamentoConfirmadoAtual = false;
-      inscricaoAtual = {
-        ...payloadBase,
-        pedido_id: pedidoId,
-        logo: logoBase64
-      };
-
-      document.getElementById("modalPixBadge").textContent = `❖ PAGAMENTO PIX • ${valorTotalFmt}`;
-      document.getElementById("modalDuplaTitulo").textContent = `${cat.singular}: ${nomeEquipe}`;
-      document.getElementById("pixCopiaCola").value = codigoPixFinal;
-      document.getElementById("qrCodeImg").src = qrImgSrc;
-      document.getElementById("modalPix").classList.remove("hidden");
-
-      iniciarTimerRegressivoPix(Number(dadosPix.expira_em_segundos || 15 * 60));
-      iniciarPollingPagamentoPix(pedidoId);
-    } catch (err) {
-      alert("⚠️ Erro de conexão com o servidor. Tente novamente em alguns segundos.");
-    }
-
-    btnPagar.disabled = false;
-    btnPagar.textContent = textoOriginalBtn;
-  });
-}
-
-async function liberarReservaAtualSeNaoConcluida() {
-  pararPollingPagamento();
-  pararTimerRegressivoPix();
-  if (!inscricaoAtual || pagamentoConfirmadoAtual) return;
-  const pid = inscricaoAtual.pedido_id;
-  inscricaoAtual = null;
-
-  try {
-    await fetch(`${BOT_BASE_URL}/api/liberar-reserva`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ pedido_id: pid }),
-      keepalive: true
-    });
-    await sincronizarComBot();
-  } catch (e) {
-    // Expira automaticamente no backend
-  }
-}
-
-async function tentarCancelarModalPix() {
-  if (modalPixEstaAberto()) {
-    const querSair = confirm(
-      "⚠️ Se você fechar essa janela antes do pagamento, sua inscrição NÃO será confirmada e sua vaga reservada será descontada.\n\nTem certeza que deseja cancelar?"
-    );
-    if (!querSair) return;
-  }
-  document.getElementById("modalPix").classList.add("hidden");
-  await liberarReservaAtualSeNaoConcluida();
-}
-
-window.addEventListener("beforeunload", (e) => {
-  if (modalPixEstaAberto()) {
-    const msg = "Se você atualizar ou fechar esta página agora, sua inscrição será cancelada e sua vaga será descontada. Tem certeza disso?";
-    e.preventDefault();
-    e.returnValue = msg;
-    return msg;
-  }
-});
-
-window.addEventListener("pagehide", () => {
-  if (inscricaoAtual && !pagamentoConfirmadoAtual) {
-    pararPollingPagamento();
-    pararTimerRegressivoPix();
-    const pid = inscricaoAtual.pedido_id;
-    inscricaoAtual = null;
-    if (navigator.sendBeacon) {
-      const blob = new Blob([JSON.stringify({ pedido_id: pid })], { type: "application/json" });
-      navigator.sendBeacon(`${BOT_BASE_URL}/api/liberar-reserva`, blob);
-    } else {
-      fetch(`${BOT_BASE_URL}/api/liberar-reserva`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ pedido_id: pid }),
-        keepalive: true
-      }).catch(() => {});
-    }
-  }
-});
-
-function copiarCodigoPix() {
-  const input = document.getElementById("pixCopiaCola");
-  input.select();
-  navigator.clipboard.writeText(input.value);
-  alert("✅ Código Pix Copia-e-Cola copiado!");
-}
-
-// Sincronização em tempo real a cada 3 segundos + ao retornar para a aba
-atualizarFormularioInscricaoDinamico();
-sincronizarComBot();
-setInterval(sincronizarComBot, 3000);
-
-document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible") {
-    sincronizarComBot();
-  }
-});
