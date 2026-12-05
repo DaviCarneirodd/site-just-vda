@@ -1,4 +1,4 @@
-const BOT_BASE_URL = "https://just-vda-bot.onrender.com";
+const BOT_BASE_URL = "[https://just-vda-bot.onrender.com](https://just-vda-bot.onrender.com)";
 
 const CATEGORIAS_MAP = {
   2: { singular: "Dupla", plural: "Duplas", artigo: "A DUPLA", prep: "da dupla", sua: "SUA DUPLA", min: "dupla", mod: "2v2" },
@@ -9,6 +9,9 @@ const CATEGORIAS_MAP = {
 
 const CORES_JOGADORES = ["border-top-green", "border-top-red", "border-top-gold", "border-top-green", "border-top-red"];
 const BADGES_JOGADORES = ["bg-green", "bg-red", "bg-gold", "bg-green", "bg-red"];
+
+// Playlist padrão caso nenhuma música seja enviada em #clipes-do-inicio
+const MUSICAS_PADRAO_GITHUB = ["musica1.mp3", "musica2.mp3", "musica3.mp3"];
 
 let inscricaoAtual = null;
 let pagamentoConfirmadoAtual = false;
@@ -21,16 +24,24 @@ let ultimoValorRenderizado = -1;
 let botConectadoComSucesso = false;
 let campeonatoSelecionadoId = "";
 
-// Controle do Player de Clipes (#clipes-e-prints)
+// Controle do Player de Clipes (#clipes-do-inicio) e Músicas em Loop
 let listaClipesAtuais = [];
 let indiceClipeAtual = 0;
 let assinaturaClipesAnterior = "";
+let listaMusicasAtuais = [];
+let indiceMusicaAtual = 0;
+let somClipeAtivo = false;
+
+// Categorias selecionadas no Ranking (Home Top 5 e Aba Ranking Top 10)
+let categoriaRankingHome = "2";
+let categoriaRankingPage = "2";
 
 let estadoSite = {
   membros_total: 0,
   online_agora: 0,
-  convite_url: "https://discord.gg/aR6Rff5yGM",
+  convite_url: "[https://discord.gg/aR6Rff5yGM](https://discord.gg/aR6Rff5yGM)",
   clipes_videos: [],
+  clipes_musicas: [],
   inscricao_criada: false,
   campeonato_ativo_id: "",
   campeonatos: [],
@@ -45,7 +56,7 @@ let estadoSite = {
   vagas_totais: 0,
   eventos_rolando: [],
   duplas_inscritas: [],
-  hall_da_fama: []
+  ranking_categorias: { "2": [], "3": [], "4": [], "5": [] }
 };
 
 function formatarReaisJS(valor) {
@@ -66,8 +77,39 @@ function modalPixEstaAberto() {
 }
 
 // ============================================================================
-// PLAYER EM LOOP DOS VÍDEOS DO CANAL #CLIPES-E-PRINTS
+// PLAYER EM LOOP DOS VÍDEOS DE #CLIPES-DO-INICIO + PLAYLIST DE MÚSICAS
 // ============================================================================
+function tocarMusicaPorIndice(idx) {
+  const audioEl = document.getElementById("clipesMusicaPlayer");
+  if (!audioEl) return;
+
+  const playlist = (listaMusicasAtuais && listaMusicasAtuais.length > 0)
+    ? listaMusicasAtuais.map((m) => m.url)
+    : MUSICAS_PADRAO_GITHUB;
+
+  if (!playlist || playlist.length === 0) return;
+
+  indiceMusicaAtual = idx % playlist.length;
+  audioEl.src = playlist[indiceMusicaAtual];
+  audioEl.volume = 0.45;
+
+  if (somClipeAtivo) {
+    audioEl.play().catch(() => {});
+  }
+}
+
+const audioClipesEl = document.getElementById("clipesMusicaPlayer");
+if (audioClipesEl) {
+  audioClipesEl.addEventListener("ended", () => {
+    tocarMusicaPorIndice(indiceMusicaAtual + 1);
+  });
+  audioClipesEl.addEventListener("error", () => {
+    if (listaMusicasAtuais.length > 1) {
+      tocarMusicaPorIndice(indiceMusicaAtual + 1);
+    }
+  });
+}
+
 function tocarClipePorIndice(idx) {
   const videoEl = document.getElementById("clipesLoopPlayer");
   const overlayEl = document.getElementById("clipesPlayerOverlay");
@@ -80,6 +122,7 @@ function tocarClipePorIndice(idx) {
     videoEl.removeAttribute("src");
     videoEl.classList.add("hidden");
     overlayEl.classList.add("hidden");
+    if (audioClipesEl) audioClipesEl.pause();
     return;
   }
 
@@ -92,32 +135,42 @@ function tocarClipePorIndice(idx) {
     autorEl.textContent = `🎬 Clipe por ${clipe.autor || "Jogador"} (${indiceClipeAtual + 1}/${listaClipesAtuais.length})`;
   }
 
+  // O vídeo do jogo sempre roda sem o som original; o som vem da música de fundo quando ativado
+  videoEl.muted = true;
   videoEl.src = clipe.url;
   videoEl.loop = (listaClipesAtuais.length === 1);
   videoEl.play().catch(() => {});
 }
 
-function sincronizarPlayerClipes(novosClipes) {
+function sincronizarPlayerClipes(novosClipes, novasMusicas) {
   const lista = Array.isArray(novosClipes) ? novosClipes : [];
-  const assinaturaNova = lista.map((c) => c.id || c.url).join("|");
+  listaMusicasAtuais = Array.isArray(novasMusicas) ? novasMusicas : [];
 
+  const assinaturaNova = lista.map((c) => c.id || c.url).join("|");
   if (assinaturaNova === assinaturaClipesAnterior) return;
+
   assinaturaClipesAnterior = assinaturaNova;
   listaClipesAtuais = lista;
-
-  if (lista.length === 0) {
-    tocarClipePorIndice(0);
-  } else {
-    tocarClipePorIndice(0);
-  }
+  tocarClipePorIndice(0);
 }
 
 function alternarSomClipe() {
-  const videoEl = document.getElementById("clipesLoopPlayer");
+  const audioEl = document.getElementById("clipesMusicaPlayer");
   const btnSom = document.getElementById("btnToggleSomClipe");
-  if (!videoEl || !btnSom) return;
-  videoEl.muted = !videoEl.muted;
-  btnSom.textContent = videoEl.muted ? "🔇 Ativar som" : "🔊 Som ligado";
+  if (!audioEl || !btnSom) return;
+
+  somClipeAtivo = !somClipeAtivo;
+  if (somClipeAtivo) {
+    btnSom.textContent = "🔊 Som ligado";
+    if (!audioEl.src) {
+      tocarMusicaPorIndice(indiceMusicaAtual);
+    } else {
+      audioEl.play().catch(() => {});
+    }
+  } else {
+    btnSom.textContent = "🔇 Ativar som";
+    audioEl.pause();
+  }
 }
 
 window.alternarSomClipe = alternarSomClipe;
@@ -164,6 +217,7 @@ function navegarPara(secaoId, atualizarHash = true) {
   fecharMenuMobile();
 
   if (limpa === "duplas") renderizarDuplas();
+  if (limpa === "ranking") renderizarPaginaRanking();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -218,7 +272,7 @@ function inicializarNavegacao() {
 }
 
 // ============================================================================
-// NAVEGAÇÃO LINKADA DO MENU LATERAL DO REGULAMENTO (1 A 8)
+// NAVEGAÇÃO LINKADA DO MENU LATERAL DO REGULAMENTO (1 A 13)
 // ============================================================================
 const regLinks = document.querySelectorAll(".reg-link");
 const regBlocks = document.querySelectorAll(".reg-block");
@@ -480,6 +534,7 @@ async function sincronizarComBot() {
     const conviteUrl = raw.convite_url || raw.convite_discord || estadoSite.convite_url;
     const campeonatosLista = Array.isArray(raw.campeonatos) ? raw.campeonatos : [];
     const clipesLista = Array.isArray(raw.clipes_videos) ? raw.clipes_videos : [];
+    const musicasLista = Array.isArray(raw.clipes_musicas) ? raw.clipes_musicas : [];
 
     estadoSite = {
       ...estadoSite,
@@ -487,6 +542,7 @@ async function sincronizarComBot() {
       online_agora: onlineAgora,
       convite_url: conviteUrl,
       clipes_videos: clipesLista,
+      clipes_musicas: musicasLista,
       inscricao_criada: campeonatosLista.length > 0,
       campeonato_ativo_id: raw.campeonato_ativo_id || (campeonatosLista[0]?.id || ""),
       campeonatos: campeonatosLista,
@@ -501,7 +557,7 @@ async function sincronizarComBot() {
       vagas_totais: raw.vagas_totais || 0,
       eventos_rolando: raw.eventos_rolando || raw.eventos || [],
       duplas_inscritas: raw.duplas_inscritas || [],
-      hall_da_fama: raw.hall_da_fama || []
+      ranking_categorias: raw.ranking_categorias || { "2": [], "3": [], "4": [], "5": [] }
     };
 
     const setTxt = (id, val) => {
@@ -521,14 +577,18 @@ async function sincronizarComBot() {
       });
     }
 
-    sincronizarPlayerClipes(clipesLista);
+    sincronizarPlayerClipes(clipesLista, musicasLista);
     atualizarFormularioInscricaoDinamico();
     renderizarEventosRolando();
-    renderizarHallDaFama();
+    renderizarRankingHome();
 
     const secDuplas = document.getElementById("sec-duplas");
     if (secDuplas && secDuplas.classList.contains("active")) {
       renderizarDuplas();
+    }
+    const secRanking = document.getElementById("sec-ranking");
+    if (secRanking && secRanking.classList.contains("active")) {
+      renderizarPaginaRanking();
     }
   } catch (err) {
     atualizarFormularioInscricaoDinamico();
@@ -677,39 +737,8 @@ function renderizarEventosRolando() {
   }
 }
 
-function renderizarHallDaFama() {
-  const container = document.getElementById("hallDaFamaContainer");
-  if (!container) return;
-
-  if (!estadoSite.hall_da_fama || estadoSite.hall_da_fama.length === 0) {
-    container.innerHTML = `
-      <div class="info-panel panel-gold empty-hall-panel">
-        <h3>🏆 Hall da Fama Vazio</h3>
-        <p>Ainda não há campeões registrados. Os vencedores da próxima Copa Just VDA aparecerão eternizados aqui!</p>
-      </div>`;
-    return;
-  }
-
-  container.innerHTML = estadoSite.hall_da_fama
-    .map(
-      (item, i) => `
-      <div class="hall-row ${i === 0 ? "rank-1" : ""}">
-        <div class="hall-left">
-          <span class="rank-pos ${i === 0 ? "c-gold" : ""}">${i + 1}</span>
-          <div>
-            <strong>${escaparHtml(item.dupla)}</strong>
-            <small>${escaparHtml(item.jogadores)}</small>
-          </div>
-        </div>
-        <span class="hall-score ${i === 0 ? "c-gold" : ""}">${escaparHtml(item.titulos)}</span>
-      </div>
-    `
-    )
-    .join("");
-}
-
 // ============================================================================
-// ABA DUPLAS / EQUIPES CONFIRMADAS (ARENA JERSEY CARDS)
+// RANKING DA COMPETIÇÃO (HOME TOP 5 + ABA RANKING PÓDIO TOP 3 E TOP 10)
 // ============================================================================
 function obterIniciaisEquipe(nome) {
   const palavras = String(nome || "EQ").trim().split(/\s+/);
@@ -719,6 +748,181 @@ function obterIniciaisEquipe(nome) {
   return String(nome || "EQ").slice(0, 2).toUpperCase();
 }
 
+function renderizarLogoHtml(logoUrl, nomeEquipe) {
+  const url = String(logoUrl || "").trim();
+  const valida = url.startsWith("data:image") || url.startsWith("http://") || url.startsWith("https://");
+  if (valida) {
+    return `<img src="${escaparHtml(url)}" alt="${escaparHtml(nomeEquipe)}" />`;
+  }
+  return `<span>${escaparHtml(obterIniciaisEquipe(nomeEquipe))}</span>`;
+}
+
+function selecionarCategoriaRankingHome(catKey) {
+  categoriaRankingHome = String(catKey);
+  document.querySelectorAll("#homeRankingTabs .rm-tab").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.cat === categoriaRankingHome);
+  });
+  renderizarRankingHome();
+}
+
+window.selecionarCategoriaRankingHome = selecionarCategoriaRankingHome;
+
+function renderizarRankingHome() {
+  const container = document.getElementById("hallDaFamaContainer");
+  if (!container) return;
+
+  const rMap = estadoSite.ranking_categorias || {};
+  const lista = Array.isArray(rMap[categoriaRankingHome]) ? rMap[categoriaRankingHome] : [];
+  const catInfo = CATEGORIAS_MAP[Number(categoriaRankingHome)] || CATEGORIAS_MAP[2];
+
+  if (lista.length === 0) {
+    container.innerHTML = `
+      <div class="info-panel panel-gold empty-hall-panel">
+        <h3>🏆 Sem registros em ${catInfo.plural}</h3>
+        <p>No momento ainda não teve competição registrada na modalidade <strong>${catInfo.singular} (${catInfo.mod})</strong>.</p>
+      </div>`;
+    return;
+  }
+
+  container.innerHTML = lista
+    .slice(0, 5)
+    .map((item, i) => {
+      const jogadoresStr = (item.nicks || []).join(" & ") || "-";
+      return `
+        <div class="hall-row ${i === 0 ? "rank-1" : ""}">
+          <div class="hall-row-left-group">
+            <span class="rank-pos ${i === 0 ? "c-gold" : ""}">${i + 1}º</span>
+            <div class="rk-mini-logo">${renderizarLogoHtml(item.logo, item.nome_equipe)}</div>
+            <div>
+              <strong>${escaparHtml(item.nome_equipe)}</strong>
+              <small>${escaparHtml(jogadoresStr)}</small>
+            </div>
+          </div>
+          <span class="hall-score ${i === 0 ? "c-gold" : ""}">
+            ${item.titulos || 0} título(s) • ${item.vitorias || 0}V / ${item.derrotas || 0}D • ${item.eventos || 1} evento(s)
+          </span>
+        </div>
+      `;
+    })
+    .join("");
+}
+
+function selecionarCategoriaRankingPage(catKey) {
+  categoriaRankingPage = String(catKey);
+  document.querySelectorAll("#pageRankingTabs .rm-tab").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.cat === categoriaRankingPage);
+  });
+  renderizarPaginaRanking();
+}
+
+window.selecionarCategoriaRankingPage = selecionarCategoriaRankingPage;
+
+function renderizarPaginaRanking() {
+  const container = document.getElementById("rankingPageContainer");
+  if (!container) return;
+
+  const rMap = estadoSite.ranking_categorias || {};
+  const lista = Array.isArray(rMap[categoriaRankingPage]) ? rMap[categoriaRankingPage].slice(0, 10) : [];
+  const catInfo = CATEGORIAS_MAP[Number(categoriaRankingPage)] || CATEGORIAS_MAP[2];
+
+  if (lista.length === 0) {
+    container.innerHTML = `
+      <div class="info-panel panel-gold">
+        <p>👑 Ainda não houve campeonato registrado na modalidade <strong>${catInfo.singular} (${catInfo.mod})</strong>. Assim que a primeira edição encerrar, o Top 10 aparecerá aqui!</p>
+      </div>`;
+    return;
+  }
+
+  // Pódio Top 3 na ordem visual: 2º (esquerda), 1º (centro em destaque dourado), 3º (direita)
+  const top1 = lista[0];
+  const top2 = lista[1];
+  const top3 = lista[2];
+
+  const montarCardPodio = (eq, pos) => {
+    if (!eq) {
+      return `
+        <div class="podium-card podium-${pos}" style="opacity: 0.45;">
+          <div class="podium-rank-num">${pos}º</div>
+          <div class="podium-logo"><span>--</span></div>
+          <div class="podium-team-title">Em aberto</div>
+          <div class="podium-players-sub">Aguardando próxima edição</div>
+        </div>
+      `;
+    }
+    const jogs = (eq.nicks || []).join(" & ") || "-";
+    return `
+      <div class="podium-card podium-${pos}">
+        <div class="podium-rank-num">${pos}º</div>
+        <div class="podium-logo">${renderizarLogoHtml(eq.logo, eq.nome_equipe)}</div>
+        <div class="podium-team-title">${escaparHtml(eq.nome_equipe)}</div>
+        <div class="podium-players-sub">${escaparHtml(jogs)}</div>
+        <div class="podium-stats-line">
+          <span>${eq.titulos || 0} títulos</span>
+          <span>${eq.vitorias || 0} vitórias</span>
+          <span>${eq.eventos || 1} ev.</span>
+        </div>
+      </div>
+    `;
+  };
+
+  const linhasTabela = lista
+    .map((eq, idx) => {
+      const pos = idx + 1;
+      const jogs = (eq.nicks || []).join(" & ") || "-";
+      const corPos = pos === 1 ? "c-gold" : (pos <= 3 ? "c-green" : "");
+      return `
+        <tr>
+          <td><strong class="${corPos}">${pos}</strong></td>
+          <td>
+            <div class="rk-team-cell">
+              <div class="rk-mini-logo">${renderizarLogoHtml(eq.logo, eq.nome_equipe)}</div>
+              <div>
+                <strong>${escaparHtml(eq.nome_equipe)}</strong>
+                <small>${escaparHtml(jogs)}</small>
+              </div>
+            </div>
+          </td>
+          <td><strong class="c-gold">${eq.titulos || 0}</strong></td>
+          <td>${eq.jogos || 0}</td>
+          <td><strong class="c-green">${eq.vitorias || 0}</strong></td>
+          <td>${eq.derrotas || 0}</td>
+          <td><strong>${eq.eventos || 1}</strong></td>
+        </tr>
+      `;
+    })
+    .join("");
+
+  container.innerHTML = `
+    <div class="podium-three-grid">
+      ${montarCardPodio(top2, 2)}
+      ${montarCardPodio(top1, 1)}
+      ${montarCardPodio(top3, 3)}
+    </div>
+
+    <div class="ranking-table-wrapper">
+      <table class="ranking-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>${catInfo.singular}</th>
+            <th>Títulos</th>
+            <th>J</th>
+            <th>V</th>
+            <th>D</th>
+            <th>EV.</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${linhasTabela}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+// ============================================================================
+// ABA DUPLAS / EQUIPES CONFIRMADAS (ARENA JERSEY CARDS)
+// ============================================================================
 function renderizarDuplas() {
   const grid = document.getElementById("listaDuplasGrid");
   const atualEl = document.getElementById("duplasVagasAtual");
@@ -792,20 +996,13 @@ function renderizarDuplas() {
       const numOrdem = Number(d.numero_equipe || (idx + 1));
       const chaveLabel = numOrdem <= 16 ? "CHAVE A" : "CHAVE B";
 
-      const logoUrl = String(d.logo || "").trim();
-      const temLogo = logoUrl.startsWith("data:image") || logoUrl.startsWith("http://") || logoUrl.startsWith("https://");
-
-      const logoHtml = temLogo
-        ? `<img src="${escaparHtml(logoUrl)}" alt="${escaparHtml(d.nome_dupla)}" />`
-        : `<span>${escaparHtml(obterIniciaisEquipe(d.nome_dupla))}</span>`;
-
       return `
         <div class="arena-roster-card">
           <div class="arc-top-bar"></div>
           <div class="arc-body">
             <div class="arc-header-row">
               <div class="arc-emblem">
-                ${logoHtml}
+                ${renderizarLogoHtml(d.logo, d.nome_dupla)}
               </div>
               <div class="arc-details">
                 <div class="arc-badges-row">
@@ -1048,7 +1245,7 @@ if (formInscricao) {
       const codigoPixFinal = dadosPix.pix_copia_e_cola;
       const qrImgSrc = dadosPix.qr_code_base64
         ? `data:image/png;base64,${dadosPix.qr_code_base64}`
-        : `https://api.qrserver.com/v1/create-qr-code/?size=210x210&data=${encodeURIComponent(codigoPixFinal)}`;
+        : `[https://api.qrserver.com/v1/create-qr-code/?size=210x210&data=$](https://api.qrserver.com/v1/create-qr-code/?size=210x210&data=$){encodeURIComponent(codigoPixFinal)}`;
 
       if (dadosPix.vagas_ocupadas !== undefined) {
         camp.vagas_ocupadas = Number(dadosPix.vagas_ocupadas);
