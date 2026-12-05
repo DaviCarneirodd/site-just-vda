@@ -13,6 +13,8 @@ const BADGES_JOGADORES = ["bg-green", "bg-yellow", "bg-blue", "bg-red", "bg-gree
 let inscricaoAtual = null;
 let pagamentoConfirmadoAtual = false;
 let intervaloPollingPagamento = null;
+let intervaloTimerPix = null;
+let segundosRestantesPix = 15 * 60;
 let logoBase64 = null;
 let ultimoTamanhoRenderizado = 0;
 let ultimoValorRenderizado = -1;
@@ -24,11 +26,11 @@ let estadoSite = {
   inscricao_criada: false,
   inscricoes_abertas: false,
   motivo_fechamento: "sem_inscricao",
+  data_lancamento: "",
+  dia_campeonato: "",
   tamanho_equipe: 2,
   valor_por_pessoa: 0.0,
   valor_total_equipe: 0.0,
-  chave_pix: "",
-  pix_copia_e_cola: "",
   duplas_camp: 0,
   vagas_totais: 0,
   eventos_rolando: [],
@@ -198,7 +200,7 @@ function atualizarFormularioInscricaoDinamico() {
 
   setTxt("navEquipesLabel", cat.plural);
   setTxt("mobileEquipesLabel", `👥 ${cat.plural}`);
-  setTxt("heroCtaInscrever", abertas ? `⚡ Inscrever ${cat.sua.toLowerCase()}` : "🔒 Vagas Fechadas");
+  setTxt("heroCtaInscrever", abertas ? `⚡ Inscrever ${cat.sua.toLowerCase()}` : (lotado ? "🔒 Vagas Esgotadas" : "📅 Ver Campeonato"));
   setTxt("metricDuplas", `${ocupadas}/${totais}`);
   setTxt("metricEquipesLabel", `${cat.plural.toLowerCase()} inscritas`);
   setTxt("metricValor", valPessoaFmt);
@@ -241,8 +243,14 @@ function atualizarFormularioInscricaoDinamico() {
   if (avisoFechado) {
     if (!abertas) {
       avisoFechado.classList.remove("hidden");
-      setTxt("tituloAvisoEncerrado", "🔒 Vagas já foram fechadas!");
-      setTxt("textoAvisoEncerrado", "Vagas já foram fechadas, espere até o próximo campeonato.");
+      if (lotado) {
+        setTxt("tituloAvisoEncerrado", "🔒 Vagas já foram fechadas!");
+        setTxt("textoAvisoEncerrado", "Vagas já foram fechadas, espere até o próximo campeonato.");
+      } else {
+        const dtLanc = estadoSite.data_lancamento ? `em ${estadoSite.data_lancamento}` : "em breve";
+        setTxt("tituloAvisoEncerrado", "📅 Inscrições ainda não abertas!");
+        setTxt("textoAvisoEncerrado", `As inscrições abrirão ${dtLanc}. Dia do campeonato: ${estadoSite.dia_campeonato || "a confirmar"}.`);
+      }
     } else {
       avisoFechado.classList.add("hidden");
     }
@@ -250,7 +258,13 @@ function atualizarFormularioInscricaoDinamico() {
 
   if (btnPagar) {
     btnPagar.disabled = !abertas;
-    btnPagar.textContent = abertas ? `Pagar ${valTotalFmt} no Pix →` : "🔒 Vagas Fechadas — Aguarde o Próximo Campeonato";
+    if (abertas) {
+      btnPagar.textContent = `Pagar ${valTotalFmt} no Pix →`;
+    } else if (lotado) {
+      btnPagar.textContent = "🔒 Vagas Fechadas — Aguarde o Próximo Campeonato";
+    } else {
+      btnPagar.textContent = `📅 Abertura das Inscrições: ${estadoSite.data_lancamento || "Em breve"}`;
+    }
   }
 
   if (ultimoTamanhoRenderizado !== tam) {
@@ -318,8 +332,6 @@ async function sincronizarComBot() {
     const tamanhoEquipe = [2, 3, 4, 5].includes(Number(raw.tamanho_equipe)) ? Number(raw.tamanho_equipe) : 2;
     const valorPorPessoa = raw.valor_por_pessoa !== undefined ? Number(raw.valor_por_pessoa) : 0.0;
     const valorTotalEquipe = raw.valor_total_equipe !== undefined ? Number(raw.valor_total_equipe) : Math.round(valorPorPessoa * tamanhoEquipe * 100) / 100;
-    const chavePix = raw.chave_pix || "";
-    const pixCopiaECola = raw.pix_copia_e_cola || chavePix;
     const eventosLista = raw.eventos_rolando || raw.eventos || [];
 
     estadoSite = {
@@ -330,11 +342,11 @@ async function sincronizarComBot() {
       inscricao_criada: inscricaoCriada,
       inscricoes_abertas: Boolean(raw.inscricoes_abertas),
       motivo_fechamento: raw.motivo_fechamento || "sem_inscricao",
+      data_lancamento: raw.data_lancamento || "",
+      dia_campeonato: raw.dia_campeonato || "",
       tamanho_equipe: tamanhoEquipe,
       valor_por_pessoa: valorPorPessoa,
       valor_total_equipe: valorTotalEquipe,
-      chave_pix: chavePix,
-      pix_copia_e_cola: pixCopiaECola,
       duplas_camp: duplasCamp,
       vagas_totais: vagasTotais,
       eventos_rolando: eventosLista,
@@ -367,50 +379,129 @@ async function sincronizarComBot() {
   }
 }
 
+// ============================================================================
+// RENDERIZAÇÃO DE "O QUE TÁ ROLANDO" (BORDA VERDE = SIM, BORDA VERMELHA = NÃO)
+// ============================================================================
 function renderizarEventosRolando() {
   const container = document.getElementById("rolandoCardsContainer");
   const agendaContainer = document.getElementById("agendaEventosLista");
-  const lista = estadoSite.eventos_rolando || [];
+  const listaExtras = estadoSite.eventos_rolando || [];
+
+  let cardsHtml = "";
+
+  // Card principal do campeonato criado pelo /inscricao
+  if (estadoSite.inscricao_criada) {
+    const tam = [2, 3, 4, 5].includes(Number(estadoSite.tamanho_equipe)) ? Number(estadoSite.tamanho_equipe) : 2;
+    const cat = CATEGORIAS_MAP[tam];
+    const valPessoaFmt = formatarReaisJS(estadoSite.valor_por_pessoa);
+    const valTotalFmt = formatarReaisJS(estadoSite.valor_total_equipe);
+    const ocupadas = Number(estadoSite.duplas_camp ?? 0);
+    const totais = Number(estadoSite.vagas_totais ?? 0);
+    const lotado = totais > 0 && ocupadas >= totais;
+    const abertas = Boolean(estadoSite.inscricoes_abertas) && !lotado;
+
+    const classeBorda = abertas ? "card-status-open" : "card-status-closed";
+    const badgeClasse = abertas ? "badge-green" : "badge-red";
+    const badgeTexto = abertas
+      ? "🟢 INSCRIÇÕES ABERTAS"
+      : (lotado ? "🔴 VAGAS ESGOTADAS" : "🔴 EM BREVE • INSCRIÇÕES FECHADAS");
+
+    const botaoCardHtml = abertas
+      ? `<span class="bg-green-btn">⚡ Inscrever-se agora →</span>`
+      : (lotado
+          ? `<span class="bg-closed-btn">🔒 Vagas já foram fechadas</span>`
+          : `<span class="bg-closed-btn">📅 Abre em ${estadoSite.data_lancamento || "breve"} • Ver detalhes →</span>`);
+
+    cardsHtml += `
+      <div class="event-card ${classeBorda}" onclick="navegarPara('inscrever')">
+        <span class="event-badge ${badgeClasse}">${badgeTexto}</span>
+        <h3 class="event-title">COPA JUST VDA • ${cat.plural.toUpperCase()} (${cat.mod})</h3>
+        <p class="event-text">
+          Campeonato oficial de Just Volleyball no formato Mata-Mata MD3 com calls privadas liberadas automaticamente no Discord.
+        </p>
+        <div class="event-meta-list">
+          <div class="event-meta-row">
+            <span>📅 Lançamento da inscrição</span>
+            <strong>${estadoSite.data_lancamento || "A definir"}</strong>
+          </div>
+          <div class="event-meta-row">
+            <span>🏆 Dia do campeonato</span>
+            <strong>${estadoSite.dia_campeonato || "A definir"}</strong>
+          </div>
+          <div class="event-meta-row">
+            <span>💵 Taxa de inscrição</span>
+            <strong>${valPessoaFmt}/jogador (${valTotalFmt})</strong>
+          </div>
+          <div class="event-meta-row">
+            <span>👥 Vagas</span>
+            <strong class="${abertas ? "c-green" : "c-red"}">${ocupadas}/${totais}</strong>
+          </div>
+        </div>
+        ${botaoCardHtml}
+      </div>
+    `;
+  }
+
+  // Cards extras publicados pelo /publicar-evento-site
+  if (listaExtras.length > 0) {
+    cardsHtml += listaExtras
+      .map(
+        (ev, idx) => `
+        <div class="event-card ${idx % 2 === 0 ? "card-accent-yellow" : "card-accent-red"}" onclick="navegarPara('inscrever')">
+          <span class="event-badge ${idx % 2 === 0 ? "badge-blue" : "badge-red"}">${ev.etiqueta || "EVENTO OFICIAL"}</span>
+          <h3 class="event-title">${ev.titulo}</h3>
+          <p class="event-text">${ev.descricao || `${ev.local || ""} • Premiação: ${ev.premio || "A definir"}`}</p>
+          ${ev.destaque || ev.data ? `<div class="event-counter"><strong>${ev.destaque || ev.data}</strong></div>` : ""}
+          <span class="bg-yellow-btn">Ver detalhes →</span>
+        </div>
+      `
+      )
+      .join("");
+  }
 
   if (container) {
-    if (lista.length === 0) {
+    if (!cardsHtml) {
       container.innerHTML = `
         <div class="info-panel panel-blue empty-full-panel">
           <h3>🏐 Nenhum evento ativo no momento</h3>
           <p>Fique ligado no nosso Discord! Assim que abrirmos inscrições ou votações, elas aparecerão aqui automaticamente.</p>
         </div>`;
     } else {
-      container.innerHTML = lista
+      container.innerHTML = cardsHtml;
+    }
+  }
+
+  if (agendaContainer) {
+    let agendaHtml = "";
+    if (estadoSite.inscricao_criada) {
+      const tam = [2, 3, 4, 5].includes(Number(estadoSite.tamanho_equipe)) ? Number(estadoSite.tamanho_equipe) : 2;
+      const cat = CATEGORIAS_MAP[tam];
+      agendaHtml += `
+        <div class="info-panel panel-green">
+          <h3>🏆 Copa Just VDA (${cat.plural} • ${cat.mod})</h3>
+          <p>📅 <strong>Lançamento das inscrições:</strong> ${estadoSite.data_lancamento || "Em breve"}</p>
+          <p>🏐 <strong>Dia do campeonato:</strong> ${estadoSite.dia_campeonato || "Em breve"}</p>
+          <p>👥 <strong>Vagas:</strong> ${estadoSite.duplas_camp}/${estadoSite.vagas_totais}</p>
+        </div>
+      `;
+    }
+    if (listaExtras.length > 0) {
+      agendaHtml += listaExtras
         .map(
-          (ev, idx) => `
-          <div class="event-card ${idx % 2 === 0 ? "tilt-left card-accent-yellow" : "tilt-right card-accent-red"}">
-            <span class="event-badge ${idx % 2 === 0 ? "badge-blue" : "badge-red"}">${ev.etiqueta || "TORNEIO OFICIAL"}</span>
-            <h3 class="event-title">${ev.titulo}</h3>
-            <p class="event-text">${ev.descricao || `${ev.local || ""} • Premiação: ${ev.premio || "A definir"}`}</p>
-            ${ev.destaque || ev.data ? `<div class="event-counter"><strong>${ev.destaque || ev.data}</strong></div>` : ""}
-            <button type="button" class="btn-card-action bg-yellow-btn" style="width:100%; border:none; cursor:pointer;" onclick="navegarPara('inscrever')">
-              Inscrever-se agora →
-            </button>
+          (ev) => `
+          <div class="info-panel panel-green">
+            <h3>🏆 ${ev.titulo}</h3>
+            <p>📅 <strong>Data:</strong> ${ev.data || ev.destaque || "Em breve"}</p>
+            <p>📍 <strong>Local/Formato:</strong> ${ev.local || "Discord Just VDA"}</p>
+            <p>💰 <strong>Premiação:</strong> ${ev.premio || "A definir"}</p>
           </div>
         `
         )
         .join("");
     }
-  }
-
-  if (agendaContainer && lista.length > 0) {
-    agendaContainer.innerHTML = lista
-      .map(
-        (ev) => `
-        <div class="info-panel panel-green">
-          <h3>🏆 ${ev.titulo}</h3>
-          <p>📅 <strong>Data:</strong> ${ev.data || ev.destaque || "Em breve"}</p>
-          <p>📍 <strong>Local/Formato:</strong> ${ev.local || "Discord Just VDA"}</p>
-          <p>💰 <strong>Premiação:</strong> ${ev.premio || "A definir"}</p>
-        </div>
-      `
-      )
-      .join("");
+    if (agendaHtml) {
+      agendaContainer.innerHTML = agendaHtml;
+    }
   }
 }
 
@@ -493,8 +584,47 @@ if (logoInput) {
 }
 
 // ============================================================================
-// POLLING AUTOMÁTICO DO PIX -> FECHA MODAL PIX E ABRE POP-UP DE SUCESSO
+// TIMER REGRESSIVO DE 15 MINUTOS + POLLING DO PIX
 // ============================================================================
+function pararTimerRegressivoPix() {
+  if (intervaloTimerPix) {
+    clearInterval(intervaloTimerPix);
+    intervaloTimerPix = null;
+  }
+}
+
+function atualizarTextoCountdownPix() {
+  const el = document.getElementById("pixCountdownDisplay");
+  if (!el) return;
+  const min = Math.floor(Math.max(0, segundosRestantesPix) / 60);
+  const seg = Math.max(0, segundosRestantesPix) % 60;
+  el.textContent = `${String(min).padStart(2, "0")}:${String(seg).padStart(2, "0")}`;
+}
+
+function iniciarTimerRegressivoPix(segundosTotais = 15 * 60) {
+  pararTimerRegressivoPix();
+  segundosRestantesPix = segundosTotais;
+  atualizarTextoCountdownPix();
+
+  intervaloTimerPix = setInterval(async () => {
+    if (!modalPixEstaAberto()) {
+      pararTimerRegressivoPix();
+      return;
+    }
+
+    segundosRestantesPix -= 1;
+    atualizarTextoCountdownPix();
+
+    if (segundosRestantesPix <= 0) {
+      pararTimerRegressivoPix();
+      pararPollingPagamento();
+      document.getElementById("modalPix").classList.add("hidden");
+      await liberarReservaAtualSeNaoConcluida();
+      alert("⏳ Tempo esgotado (15 minutos)! Sua reserva expirou e a vaga foi liberada. Refaça a inscrição se quiser tentar novamente.");
+    }
+  }, 1000);
+}
+
 function pararPollingPagamento() {
   if (intervaloPollingPagamento) {
     clearInterval(intervaloPollingPagamento);
@@ -510,11 +640,9 @@ function fecharModalSucessoPix() {
 function concluirEFecharModalPorPagamento(dadosConfirmados) {
   pagamentoConfirmadoAtual = true;
   pararPollingPagamento();
+  pararTimerRegressivoPix();
 
-  // Fecha o pop-up do QR Code Pix
   document.getElementById("modalPix").classList.add("hidden");
-
-  // Limpa o formulário
   document.getElementById("formInscricao").reset();
   logoBase64 = null;
   document.getElementById("logoPreview").innerHTML = "🖼️";
@@ -522,7 +650,6 @@ function concluirEFecharModalPorPagamento(dadosConfirmados) {
   const nomeEq = inscricaoAtual?.nome_dupla || "sua equipe";
   const numEq = String(dadosConfirmados.numero_equipe || 1).padStart(2, "0");
 
-  // Abre o novo pop-up de pagamento realizado na tela
   const modalSucesso = document.getElementById("modalSucessoPix");
   if (modalSucesso) {
     document.getElementById("sucessoPopTitulo").textContent = "Pagamento realizado! 🎉";
@@ -558,7 +685,7 @@ function iniciarPollingPagamentoPix(pedidoId) {
 }
 
 // ============================================================================
-// RESERVA DE VAGA AO CLICAR EM PAGAR NO PIX + CONFIRMAÇÃO AO SAIR/ATUALIZAR
+// RESERVA DE VAGA AO CLICAR EM PAGAR NO PIX + LIBERAÇÃO SE SAIR/ATUALIZAR
 // ============================================================================
 const formInscricao = document.getElementById("formInscricao");
 if (formInscricao) {
@@ -566,7 +693,7 @@ if (formInscricao) {
     e.preventDefault();
 
     if (!estadoSite.inscricao_criada || !estadoSite.inscricoes_abertas) {
-      alert("⚠️ Vagas já foram fechadas, espere até o próximo campeonato.");
+      alert("⚠️ As inscrições não estão abertas no momento.");
       return;
     }
 
@@ -601,11 +728,8 @@ if (formInscricao) {
     const btnPagar = document.getElementById("btnAbrirModalPix");
     const textoOriginalBtn = btnPagar.textContent;
     btnPagar.disabled = true;
-    btnPagar.textContent = "⏳ Gerando QR Code Pix...";
+    btnPagar.textContent = "⏳ Reservando vaga e gerando Pix...";
 
-    let pedidoId = `VDA${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
-    let codigoPixFinal = estadoSite.pix_copia_e_cola || estadoSite.chave_pix;
-    let qrImgSrc = `https://api.qrserver.com/v1/create-qr-code/?size=210x210&data=${encodeURIComponent(codigoPixFinal)}`;
     const valorTotalFmt = formatarReaisJS(estadoSite.valor_total_equipe);
 
     const payloadBase = {
@@ -626,46 +750,45 @@ if (formInscricao) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payloadBase)
       });
-      if (respPix.ok) {
-        const dadosPix = await respPix.json();
-        if (dadosPix.pedido_id) pedidoId = dadosPix.pedido_id;
-        if (dadosPix.pix_copia_e_cola) codigoPixFinal = dadosPix.pix_copia_e_cola;
-        if (dadosPix.qr_code_base64) {
-          qrImgSrc = `data:image/png;base64,${dadosPix.qr_code_base64}`;
-        } else {
-          qrImgSrc = `https://api.qrserver.com/v1/create-qr-code/?size=210x210&data=${encodeURIComponent(codigoPixFinal)}`;
-        }
-        if (dadosPix.vagas_ocupadas !== undefined) {
-          estadoSite.duplas_camp = Number(dadosPix.vagas_ocupadas);
-          atualizarFormularioInscricaoDinamico();
-        }
-      } else {
-        const errData = await respPix.json().catch(() => ({}));
-        alert(`⚠️ ${errData.erro || "Vagas já foram fechadas, espere até o próximo campeonato."}`);
+
+      const dadosPix = await respPix.json().catch(() => ({}));
+      if (!respPix.ok || !dadosPix.sucesso) {
+        alert(`⚠️ ${dadosPix.erro || "Não foi possível reservar sua vaga no momento."}`);
         btnPagar.disabled = false;
         btnPagar.textContent = textoOriginalBtn;
         await sincronizarComBot();
         return;
       }
+
+      const pedidoId = dadosPix.pedido_id;
+      const codigoPixFinal = dadosPix.pix_copia_e_cola;
+      const qrImgSrc = dadosPix.qr_code_base64
+        ? `data:image/png;base64,${dadosPix.qr_code_base64}`
+        : `https://api.qrserver.com/v1/create-qr-code/?size=210x210&data=${encodeURIComponent(codigoPixFinal)}`;
+
+      if (dadosPix.vagas_ocupadas !== undefined) {
+        estadoSite.duplas_camp = Number(dadosPix.vagas_ocupadas);
+        atualizarFormularioInscricaoDinamico();
+      }
+
+      pagamentoConfirmadoAtual = false;
+      inscricaoAtual = {
+        ...payloadBase,
+        pedido_id: pedidoId,
+        logo: logoBase64
+      };
+
+      document.getElementById("modalPixBadge").textContent = `❖ PAGAMENTO PIX • ${valorTotalFmt}`;
+      document.getElementById("modalDuplaTitulo").textContent = `${cat.singular}: ${nomeEquipe}`;
+      document.getElementById("pixCopiaCola").value = codigoPixFinal;
+      document.getElementById("qrCodeImg").src = qrImgSrc;
+      document.getElementById("modalPix").classList.remove("hidden");
+
+      iniciarTimerRegressivoPix(Number(dadosPix.expira_em_segundos || 15 * 60));
+      iniciarPollingPagamentoPix(pedidoId);
     } catch (err) {
-      // Fallback
+      alert("⚠️ Erro de conexão com o servidor. Tente novamente em alguns segundos.");
     }
-
-    pagamentoConfirmadoAtual = false;
-    inscricaoAtual = {
-      ...payloadBase,
-      pedido_id: pedidoId,
-      logo: logoBase64
-    };
-
-    document.getElementById("modalPixBadge").textContent = `❖ PAGAMENTO PIX • ${valorTotalFmt}`;
-    document.getElementById("modalDuplaTitulo").textContent = `${cat.singular}: ${nomeEquipe}`;
-    document.getElementById("modalChavePixDestino").textContent = estadoSite.chave_pix;
-    document.getElementById("pixCopiaCola").value = codigoPixFinal;
-    document.getElementById("qrCodeImg").src = qrImgSrc;
-    document.getElementById("modalPix").classList.remove("hidden");
-
-    iniciarPollingPagamentoPix(pedidoId);
 
     btnPagar.disabled = false;
     btnPagar.textContent = textoOriginalBtn;
@@ -674,6 +797,7 @@ if (formInscricao) {
 
 async function liberarReservaAtualSeNaoConcluida() {
   pararPollingPagamento();
+  pararTimerRegressivoPix();
   if (!inscricaoAtual || pagamentoConfirmadoAtual) return;
   const pid = inscricaoAtual.pedido_id;
   inscricaoAtual = null;
@@ -694,7 +818,7 @@ async function liberarReservaAtualSeNaoConcluida() {
 async function tentarCancelarModalPix() {
   if (modalPixEstaAberto()) {
     const querSair = confirm(
-      "⚠️ Se você fechar essa janela antes do pagamento, sua inscrição NÃO será confirmada e sua vaga será cancelada.\n\nTem certeza que deseja fechar?"
+      "⚠️ Se você fechar essa janela antes do pagamento, sua inscrição NÃO será confirmada e sua vaga reservada será descontada.\n\nTem certeza que deseja cancelar?"
     );
     if (!querSair) return;
   }
@@ -704,7 +828,7 @@ async function tentarCancelarModalPix() {
 
 window.addEventListener("beforeunload", (e) => {
   if (modalPixEstaAberto()) {
-    const msg = "Se você atualizar ou fechar esta página agora, sua inscrição não será confirmada e sua vaga será cancelada. Tem certeza disso?";
+    const msg = "Se você atualizar ou fechar esta página agora, sua inscrição será cancelada e sua vaga será descontada. Tem certeza disso?";
     e.preventDefault();
     e.returnValue = msg;
     return msg;
@@ -714,6 +838,7 @@ window.addEventListener("beforeunload", (e) => {
 window.addEventListener("pagehide", () => {
   if (inscricaoAtual && !pagamentoConfirmadoAtual) {
     pararPollingPagamento();
+    pararTimerRegressivoPix();
     const pid = inscricaoAtual.pedido_id;
     inscricaoAtual = null;
     if (navigator.sendBeacon) {
