@@ -89,6 +89,7 @@ body {
   display: grid;
   place-items: center;
   padding: 3px;
+  overflow: hidden;
 }
 
 .brand-shield-img {
@@ -267,7 +268,7 @@ body {
   padding-bottom: 96px;
 }
 
-/* HERO ARENA (PRETO, VERMELHO, VERDE E DOURADO) */
+/* HERO ARENA */
 .hero-video-wrapper {
   position: relative;
   min-height: 610px;
@@ -353,8 +354,8 @@ body {
 
 .poster-emblem {
   margin: 18px auto 12px;
-  width: 145px;
-  height: 145px;
+  width: 155px;
+  height: 155px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -517,7 +518,6 @@ body {
   display: inline-block;
 }
 
-/* 3 MINI CARDS DO HERO (PREMIAÇÃO, DATA, INSCRIÇÕES) */
 .quick-arena-tiles {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -561,7 +561,7 @@ body {
   line-height: 1.3;
 }
 
-/* FAIXA MARQUEE VERMELHA E VERDE */
+/* FAIXA MARQUEE */
 .marquee-bar {
   background: linear-gradient(90deg, var(--red), #111613, var(--green));
   color: #ffffff;
@@ -621,7 +621,7 @@ body {
   line-height: 1.55;
 }
 
-/* CARDS DE O QUE TÁ ROLANDO (BORDA VERDE = SIM, BORDA VERMELHA = NÃO) */
+/* CARDS DE O QUE TÁ ROLANDO */
 .rolando-cards {
   display: flex;
   justify-content: center;
@@ -769,73 +769,6 @@ body {
   color: var(--gold);
 }
 
-/* BANNER MAIS QUE UM CAMPEONATO, UMA COMUNIDADE! + BOTÕES LATERAIS DA ARTE */
-.arena-showcase-banner {
-  background:
-    linear-gradient(125deg, rgba(225, 29, 29, 0.22), rgba(12, 16, 19, 0.96) 50%, rgba(22, 198, 56, 0.22));
-  border: 1.5px solid rgba(255, 255, 255, 0.12);
-  border-radius: 22px;
-  padding: 36px;
-  margin-bottom: 28px;
-  display: grid;
-  grid-template-columns: 1.35fr 1fr;
-  gap: 28px;
-  align-items: center;
-}
-
-.arena-banner-tag {
-  display: inline-block;
-  background: rgba(250, 204, 21, 0.16);
-  color: var(--gold);
-  border: 1px solid rgba(250, 204, 21, 0.4);
-  font-size: 0.75rem;
-  font-weight: 800;
-  padding: 4px 12px;
-  border-radius: 999px;
-  margin-bottom: 12px;
-}
-
-.arena-banner-left h2 {
-  font-family: 'Montserrat', sans-serif;
-  font-weight: 900;
-  font-style: italic;
-  font-size: clamp(1.65rem, 3vw, 2.35rem);
-  line-height: 1.15;
-  margin-bottom: 10px;
-}
-
-.arena-banner-left p {
-  color: #d1d5db;
-  font-size: 1rem;
-}
-
-.arena-banner-links {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-
-.arena-side-btn {
-  background: #070a0c;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  color: #ffffff;
-  font-family: 'Montserrat', sans-serif;
-  font-weight: 800;
-  font-size: 0.84rem;
-  padding: 14px 16px;
-  border-radius: 12px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  cursor: pointer;
-  transition: 0.2s;
-}
-
-.arena-side-btn:hover {
-  border-color: var(--green);
-  transform: translateY(-2px);
-}
-
 /* 4 CARDS VERTICAIS */
 .four-cards-grid {
   display: grid;
@@ -877,7 +810,7 @@ body {
   line-height: 1.55;
 }
 
-/* MÉTRICAS + PREVIEW DISCORD */
+/* MÉTRICAS + CAIXA PRETA RESERVADA */
 .metrics-strip {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -908,138 +841,15 @@ body {
   align-items: center;
 }
 
-.discord-mockup-card {
-  background: #0c1013;
-  border: 1.5px solid rgba(225, 29, 29, 0.45);
+/* Quadrado com tela preta reservado para utilização futura */
+.black-reserved-box {
+  background-color: #000000;
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
   border-radius: 22px;
-  overflow: hidden;
-  display: grid;
-  grid-template-columns: 230px 1fr;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+  min-height: 360px;
+  width: 100%;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
 }
-
-.dm-sidebar {
-  background: #070a0c;
-  border-right: 1px solid var(--border-light);
-  padding: 18px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.dm-server-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--border-light);
-  margin-bottom: 6px;
-}
-
-.dm-server-head img {
-  width: 36px;
-  height: 36px;
-  object-fit: contain;
-}
-
-.dm-server-head strong {
-  display: block;
-  font-size: 0.95rem;
-}
-
-.dm-server-head small {
-  color: var(--muted);
-  font-size: 0.75rem;
-}
-
-.dm-cat {
-  font-size: 0.68rem;
-  font-weight: 800;
-  color: var(--muted);
-  letter-spacing: 0.8px;
-  margin-top: 8px;
-}
-
-.dm-ch {
-  font-size: 0.84rem;
-  color: #cbd5e1;
-  padding: 5px 8px;
-  border-radius: 6px;
-}
-
-.dm-ch.active {
-  background: rgba(22, 198, 56, 0.16);
-  color: #ffffff;
-  font-weight: 700;
-}
-
-.dm-online-foot {
-  margin-top: auto;
-  padding-top: 12px;
-  border-top: 1px solid var(--border-light);
-  font-size: 0.8rem;
-  color: var(--green);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.dm-welcome-pane {
-  padding: 28px;
-  background: radial-gradient(circle at right top, rgba(22, 198, 56, 0.14), transparent 60%);
-}
-
-.dm-welcome-pill {
-  display: inline-block;
-  background: rgba(225, 29, 29, 0.2);
-  color: #ff6b66;
-  font-size: 0.72rem;
-  font-weight: 800;
-  padding: 4px 10px;
-  border-radius: 999px;
-  margin-bottom: 10px;
-}
-
-.dm-welcome-pane h3 {
-  font-family: 'Montserrat', sans-serif;
-  font-weight: 900;
-  font-size: 1.55rem;
-  margin-bottom: 10px;
-}
-
-.dm-welcome-pane p {
-  color: #d1d5db;
-  font-size: 0.94rem;
-  margin-bottom: 18px;
-}
-
-.roles-badges-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-}
-
-.role-pill {
-  background: #070a0c;
-  border: 1px solid var(--border-light);
-  border-radius: 8px;
-  padding: 6px 10px;
-  font-size: 0.78rem;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.dot-green, .dot-red, .dot-gold {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  display: inline-block;
-}
-.dot-green { background: var(--green); }
-.dot-red { background: var(--red); }
-.dot-gold { background: var(--gold); }
 
 .redes-buttons {
   display: flex;
@@ -1294,10 +1104,10 @@ body {
   font-size: 0.98rem;
 }
 
-/* CAIXA DE VAGAS 0/32 ABAIXO DO VALOR TOTAL NO RESUMO */
+/* CAIXA DE VAGAS ABAIXO DO VALOR TOTAL NO RESUMO */
 .vagas-resumo-box {
   background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(22, 198, 56, 0.35);
+  border: 1px solid rgba(225, 29, 29, 0.4);
   border-radius: 12px;
   padding: 12px 16px;
   margin-bottom: 20px;
@@ -1316,7 +1126,7 @@ body {
   font-family: 'Montserrat', sans-serif;
   font-weight: 900;
   font-size: 1.25rem;
-  color: var(--green);
+  color: var(--red);
 }
 
 /* FORMULÁRIO INSCREVER-SE */
@@ -1618,7 +1428,7 @@ input:-webkit-autofill:active {
   color: var(--muted);
 }
 
-/* MODAIS (PIX + TIMER 15 MIN + POP-UP DE PAGAMENTO REALIZADO) */
+/* MODAIS */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -1847,7 +1657,6 @@ input:-webkit-autofill:active {
   }
 
   .quick-arena-tiles,
-  .arena-showcase-banner,
   .discord-preview-grid,
   .inscricao-grid,
   .players-dynamic-grid,
@@ -1857,13 +1666,8 @@ input:-webkit-autofill:active {
     gap: 20px;
   }
 
-  .discord-mockup-card {
-    grid-template-columns: 1fr;
-  }
-
-  .dm-sidebar {
-    border-right: none;
-    border-bottom: 1px solid var(--border-light);
+  .black-reserved-box {
+    min-height: 240px;
   }
 
   .sticky-summary {
@@ -1917,11 +1721,6 @@ input:-webkit-autofill:active {
   .hero-buttons .btn-vibrant-green,
   .hero-buttons .btn-ghost-dark {
     width: 100%;
-  }
-
-  .roles-badges-grid,
-  .arena-banner-links {
-    grid-template-columns: 1fr 1fr;
   }
 
   .event-card {
