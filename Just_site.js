@@ -18,6 +18,7 @@ let segundosRestantesPix = 15 * 60;
 let logoBase64 = null;
 let ultimoTamanhoRenderizado = 0;
 let ultimoValorRenderizado = -1;
+let botConectadoComSucesso = false;
 
 let estadoSite = {
   membros_total: 0,
@@ -48,56 +49,82 @@ function modalPixEstaAberto() {
 }
 
 // ============================================================================
-// MENU DE 3 PONTINHOS (MOBILE) E NAVEGAÇÃO ENTRE ABAS
+// MENU MOBILE E NAVEGAÇÃO ENTRE ABAS (SUPORTA CLIQUE E HASH DA URL)
 // ============================================================================
-const mobileDotsBtn = document.getElementById("mobileDotsBtn");
-const mobileDropdown = document.getElementById("mobileDropdown");
-
 function fecharMenuMobile() {
+  const mobileDropdown = document.getElementById("mobileDropdown");
+  const mobileDotsBtn = document.getElementById("mobileDotsBtn");
   if (!mobileDropdown || !mobileDotsBtn) return;
   mobileDropdown.classList.remove("open");
   mobileDotsBtn.setAttribute("aria-expanded", "false");
 }
 
-if (mobileDotsBtn && mobileDropdown) {
-  mobileDotsBtn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    const aberto = mobileDropdown.classList.toggle("open");
-    mobileDotsBtn.setAttribute("aria-expanded", aberto ? "true" : "false");
-  });
+function navegarPara(secaoId, atualizarHash = true) {
+  const limpa = String(secaoId || "inicio").replace(/^#/, "").trim() || "inicio";
+  const alvo = document.getElementById(`sec-${limpa}`);
+  if (!alvo) return;
 
-  document.addEventListener("click", (e) => {
-    if (!mobileDropdown.contains(e.target) && !mobileDotsBtn.contains(e.target)) {
-      fecharMenuMobile();
-    }
-  });
-}
-
-function navegarPara(secaoId) {
-  if (!secaoId) return;
   document.querySelectorAll(".page-section").forEach((sec) => sec.classList.remove("active"));
   document.querySelectorAll(".nav-item, .mobile-nav-item").forEach((item) => item.classList.remove("active"));
 
-  const alvo = document.getElementById(`sec-${secaoId}`);
-  const navAlvo = document.querySelector(`.nav-item[data-nav="${secaoId}"]`);
-  const mobileAlvo = document.querySelector(`.mobile-nav-item[data-nav="${secaoId}"]`);
+  alvo.classList.add("active");
 
-  if (alvo) alvo.classList.add("active");
+  const navAlvo = document.querySelector(`.nav-item[data-nav="${limpa}"]`);
+  const mobileAlvo = document.querySelector(`.mobile-nav-item[data-nav="${limpa}"]`);
   if (navAlvo) navAlvo.classList.add("active");
   if (mobileAlvo) mobileAlvo.classList.add("active");
 
+  if (atualizarHash && window.location.hash !== `#${limpa}`) {
+    history.replaceState(null, "", `#${limpa}`);
+  }
+
   fecharMenuMobile();
 
-  if (secaoId === "duplas") renderizarDuplas();
+  if (limpa === "duplas") renderizarDuplas();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-document.querySelectorAll(".nav-item, .mobile-nav-item, .brand").forEach((link) => {
-  link.addEventListener("click", (e) => {
-    e.preventDefault();
-    navegarPara(link.dataset.nav);
+// Expõe globalmente para onclick inline no HTML
+window.navegarPara = navegarPara;
+
+function inicializarNavegacao() {
+  const mobileDotsBtn = document.getElementById("mobileDotsBtn");
+  const mobileDropdown = document.getElementById("mobileDropdown");
+
+  if (mobileDotsBtn && mobileDropdown) {
+    mobileDotsBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const aberto = mobileDropdown.classList.toggle("open");
+      mobileDotsBtn.setAttribute("aria-expanded", aberto ? "true" : "false");
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!mobileDropdown.contains(e.target) && !mobileDotsBtn.contains(e.target)) {
+        fecharMenuMobile();
+      }
+    });
+  }
+
+  document.querySelectorAll("[data-nav]").forEach((link) => {
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      navegarPara(link.dataset.nav, true);
+    });
   });
-});
+
+  window.addEventListener("hashchange", () => {
+    const hashAtual = window.location.hash.replace("#", "").trim();
+    if (hashAtual && document.getElementById(`sec-${hashAtual}`)) {
+      navegarPara(hashAtual, false);
+    }
+  });
+
+  // Se o usuário entrou direto com #campeonato, #inscrever, #ranking, etc., abre a aba certa
+  const hashInicial = window.location.hash.replace("#", "").trim();
+  if (hashInicial && document.getElementById(`sec-${hashInicial}`)) {
+    navegarPara(hashInicial, false);
+  }
+}
 
 // ============================================================================
 // NAVEGAÇÃO LINKADA DO MENU LATERAL DO REGULAMENTO (1 A 8)
@@ -316,15 +343,17 @@ function atualizarFormularioInscricaoDinamico() {
 }
 
 // ============================================================================
-// SINCRONIZAÇÃO EM TEMPO REAL COM O BOT DO DISCORD (SEM CACHE)
+// SINCRONIZAÇÃO EM TEMPO REAL COM O BOT DO DISCORD (RECONEXÃO AUTOMÁTICA)
 // ============================================================================
 async function sincronizarComBot() {
   try {
     const resp = await fetch(`${BOT_BASE_URL}/api/status?t=${Date.now()}`, {
       cache: "no-store"
     });
-    if (!resp.ok) return;
+    if (!resp.ok) throw new Error("Bot iniciando");
     const raw = await resp.json();
+
+    botConectadoComSucesso = true;
 
     const membrosTotal = raw.membros_total ?? raw.membros_totais ?? 0;
     const onlineAgora = raw.online_agora ?? raw.membros_online ?? 0;
@@ -379,6 +408,10 @@ async function sincronizarComBot() {
     renderizarHallDaFama();
   } catch (err) {
     atualizarFormularioInscricaoDinamico();
+    // Enquanto o Render estiver acordando do modo sleep, tenta reconectar rápido a cada 1.5s
+    if (!botConectadoComSucesso) {
+      setTimeout(sincronizarComBot, 1500);
+    }
   }
 }
 
@@ -863,7 +896,13 @@ function copiarCodigoPix() {
   alert("✅ Código Pix Copia-e-Cola copiado!");
 }
 
-// Sincronização em tempo real a cada 3 segundos + ao retornar para a aba
+// Inicialização garantida
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", inicializarNavegacao);
+} else {
+  inicializarNavegacao();
+}
+
 atualizarFormularioInscricaoDinamico();
 sincronizarComBot();
 setInterval(sincronizarComBot, 3000);
