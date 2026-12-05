@@ -653,7 +653,7 @@ function renderizarDuplas() {
     .join("");
 }
 
-// Upload de logo
+// Upload e compressão automática da logo para 500x500 px (evita estourar o limite de tamanho)
 const logoInput = document.getElementById("logoInput");
 if (logoInput) {
   logoInput.addEventListener("change", function () {
@@ -661,13 +661,34 @@ if (logoInput) {
     if (!file) return;
     const reader = new FileReader();
     reader.onload = (e) => {
-      logoBase64 = e.target.result;
-      document.getElementById("logoPreview").innerHTML = `<img src="${logoBase64}" alt="Logo" />`;
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        const maxSide = 500;
+        let w = img.width;
+        let h = img.height;
+        if (w > maxSide || h > maxSide) {
+          if (w > h) {
+            h = Math.round((h * maxSide) / w);
+            w = maxSide;
+          } else {
+            w = Math.round((w * maxSide) / h);
+            h = maxSide;
+          }
+        }
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+
+        logoBase64 = canvas.toDataURL("image/jpeg", 0.85);
+        document.getElementById("logoPreview").innerHTML = `<img src="${logoBase64}" alt="Logo" />`;
+      };
+      img.src = e.target.result;
     };
     reader.readAsDataURL(file);
   });
 }
-
 // ============================================================================
 // TIMER REGRESSIVO DE 15 MINUTOS + POLLING DO PIX
 // ============================================================================
