@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,700;0,800;0,900;1,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="Just_site.css?v=20261209" />
+  <link rel="stylesheet" href="Just_site.css?v=20261210" />
 </head>
 <body>
 
@@ -36,7 +36,7 @@
         <a href="#inscrever" class="nav-item nav-cta-inscrever" data-nav="inscrever">Inscrever-se</a>
       </nav>
 
-      <!-- Botão Entrar no Discord (Azul Discord) + Botão 3 Pontinhos (Mobile) -->
+      <!-- Botão Entrar no Discord (Desktop) + Botão 3 Pontinhos (Mobile) -->
       <div class="nav-right-actions">
         <a href="https://discord.gg/aR6Rff5yGM" target="_blank" rel="noopener noreferrer" class="btn-discord-nav discord-invite-link">
           <svg width="18" height="14" viewBox="0 0 127.14 96.36" fill="currentColor" aria-hidden="true">
@@ -57,7 +57,7 @@
       </div>
     </div>
 
-<!-- Menu Flutuante Mobile -->
+    <!-- Menu Flutuante Mobile -->
     <div class="mobile-dropdown" id="mobileDropdown">
       <a href="#inicio" class="mobile-nav-item active" data-nav="inicio">🏠 Início</a>
       <a href="#campeonato" class="mobile-nav-item" data-nav="campeonato">🏆 Campeonato</a>
@@ -70,6 +70,7 @@
       <a href="#inscrever" class="mobile-nav-item mobile-nav-cta" data-nav="inscrever">⚡ Inscrever-se</a>
       <a href="https://discord.gg/aR6Rff5yGM" target="_blank" rel="noopener noreferrer" class="mobile-nav-item mobile-nav-discord discord-invite-link">💬 Entrar no Discord</a>
     </div>
+  </header>
 
   <!-- =========================================================
        ABA 1: INÍCIO
@@ -219,7 +220,7 @@
       </div>
     </div>
 
-    <!-- BLOCO: MÉTRICAS NA ORDEM PEDIDA + CAIXA PRETA RESERVADA -->
+    <!-- BLOCO: MÉTRICAS + TELA DE CLIPES DO DISCORD (#CLIPES-E-PRINTS) -->
     <div class="container home-block">
       <div class="metrics-strip">
         <div class="metric-item">
@@ -241,12 +242,19 @@
       </div>
 
       <div class="discord-preview-grid">
-        <div class="black-reserved-box" id="espacoReservadoFuturo"></div>
+        <!-- Tela preta que toca automaticamente em loop os vídeos enviados em #clipes-e-prints -->
+        <div class="black-reserved-box" id="espacoReservadoFuturo">
+          <video id="clipesLoopPlayer" class="clipes-video-player hidden" autoplay muted playsinline></video>
+          <div id="clipesPlayerOverlay" class="clipes-overlay hidden">
+            <span class="clipes-autor-badge" id="clipesAutorTexto">🎬 Clipe da comunidade</span>
+            <button type="button" class="clipes-sound-btn" id="btnToggleSomClipe" onclick="alternarSomClipe()">🔇 Ativar som</button>
+          </div>
+        </div>
 
         <div class="redes-info">
           <h2 class="section-heading">A JUST VDA <span class="c-red">NAS REDES</span></h2>
           <p class="hero-description redes-desc">
-            Os melhores lances, cortadas e momentos dos campeonatos de Just Volleyball. Segue a gente para não perder nada!
+            Acompanhe a Just VDA nas redes sociais, como o TikTok e Instagram! Além disso, os vídeos enviados pela galera no canal <strong class="c-green">#clipes-e-prints</strong> do nosso Discord aparecem rodando aqui ao lado em tempo real — aproveite para conferir se o seu lance já está passando por aqui!
           </p>
           <div class="redes-buttons">
             <a href="https://discord.gg/aR6Rff5yGM" target="_blank" rel="noopener noreferrer" class="btn-vibrant-red discord-invite-link">TikTok</a>
@@ -350,14 +358,13 @@
   </section>
 
   <!-- =========================================================
-       ABA 5: EQUIPES / DUPLAS CONFIRMADAS (NOVO VISUAL COM PROGRESS BAR E 4 COLUNAS)
+       ABA 5: EQUIPES / DUPLAS CONFIRMADAS
   ========================================================== -->
   <section id="sec-duplas" class="page-section">
     <div class="container page-padding">
       <h1 class="page-big-title" id="tituloAbaEquipes">DUPLAS <span class="c-green">CONFIRMADAS</span></h1>
       <p class="page-subtitle" id="subtituloAbaEquipes">Só aparecem aqui as equipes com pagamento aprovado.</p>
 
-      <!-- Barra de progresso de vagas preenchidas -->
       <div class="teams-progress-card">
         <div class="teams-progress-top">
           <div class="teams-progress-numbers">
@@ -372,7 +379,6 @@
         </div>
       </div>
 
-      <!-- Barra de busca + contador à direita -->
       <div class="teams-search-row">
         <div class="teams-search-input-box">
           <span>🔍</span>
@@ -383,7 +389,6 @@
         </div>
       </div>
 
-      <!-- Grade 4 colunas com Logo + Nome + #Número + Nick1 & Nick2 -->
       <div id="listaDuplasGrid" class="teams-four-grid"></div>
     </div>
   </section>
@@ -565,7 +570,7 @@
               </div>
 
               <div class="field-group">
-                <label id="labelLogoEquipe">Logo da dupla <span class="muted">(dimensão recomendada: 500x500 px)</span></label>
+                <label id="labelLogoEquipe">Logo da dupla</label>
                 <div class="logo-row">
                   <div class="logo-box" id="logoPreview">🖼️</div>
                   <div>
@@ -701,6 +706,6 @@
     </div>
   </div>
 
-  <script src="Just_site.js?v=20261209"></script>
+  <script src="Just_site.js?v=20261210"></script>
 </body>
 </html>
