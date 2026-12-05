@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,700;0,800;0,900;1,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="Just_site.css?v=20261202" />
+  <link rel="stylesheet" href="Just_site.css?v=20261205" />
 </head>
 <body>
 
@@ -494,12 +494,12 @@
 
       <!-- Conteúdo exibido quando existe uma inscrição criada -->
       <div id="conteudoInscricaoAtiva" class="hidden">
-        <!-- Banner no topo quando as vagas fecharem/lotarem -->
+        <!-- Banner no topo quando as vagas ainda não abriram ou já fecharam -->
         <div id="avisoInscricoesEncerradas" class="closed-banner-top hidden">
           <div class="closed-banner-icon">🔒</div>
           <div>
-            <h3 id="tituloAvisoEncerrado">Vagas já foram fechadas!</h3>
-            <p id="textoAvisoEncerrado">Vagas já foram fechadas, espere até o próximo campeonato.</p>
+            <h3 id="tituloAvisoEncerrado">Inscrições ainda não abertas!</h3>
+            <p id="textoAvisoEncerrado">Aguarde a data de lançamento para realizar sua inscrição.</p>
           </div>
         </div>
 
@@ -605,7 +605,7 @@
 
               <ol class="sum-steps">
                 <li><span class="c-green">1.</span> Toque em <strong id="stepBtnLabel">Pagar no Pix</strong></li>
-                <li><span class="c-green">2.</span> Pague com o QR Code ou copia-e-cola</li>
+                <li><span class="c-green">2.</span> Pague dentro de <strong>15 minutos</strong> no QR Code ou copia-e-cola</li>
                 <li><span class="c-green">3.</span> Não feche a janela — ela fecha sozinha após o pagamento</li>
               </ol>
             </div>
@@ -615,18 +615,22 @@
     </div>
   </section>
 
-  <!-- MODAL 1: QR CODE PIX (SEM BOTÃO DE CONFIRMAÇÃO MANUAL) -->
+  <!-- MODAL 1: QR CODE PIX COM TIMER REGRESSIVO DE 15 MINUTOS -->
   <div id="modalPix" class="modal-backdrop hidden">
     <div class="modal-box">
       <button type="button" class="modal-x" onclick="tentarCancelarModalPix()" title="Cancelar inscrição e liberar vaga">✕</button>
       <span class="pix-tag" id="modalPixBadge">❖ PAGAMENTO PIX</span>
-      <h2 id="modalDuplaTitulo">Equipe: —</h2>
+      <h2 id="modalDuplaTitulo" style="margin-top: 8px;">Equipe: —</h2>
 
-      <div class="qr-wrapper" style="margin-top: 16px;">
-        <img id="qrCodeImg" src="" alt="QR Code Pix" />
+      <!-- Timer Regressivo de 15:00 -->
+      <div class="pix-timer-bar" id="pixTimerBar">
+        <span>⏱️ Tempo restante para pagar:</span>
+        <strong id="pixCountdownDisplay">15:00</strong>
       </div>
 
-      <p class="pix-key-hint">Chave Pix destino: <strong id="modalChavePixDestino" class="c-yellow"></strong></p>
+      <div class="qr-wrapper">
+        <img id="qrCodeImg" src="" alt="QR Code Pix" />
+      </div>
 
       <div class="copy-row">
         <input type="text" id="pixCopiaCola" readonly />
@@ -662,6 +666,6 @@
     </div>
   </div>
 
-  <script src="Just_site.js?v=20261202"></script>
+  <script src="Just_site.js?v=20261205"></script>
 </body>
 </html>
