@@ -26,6 +26,8 @@ let estadoSite = {
   convite_url: "https://discord.gg/aR6Rff5yGM",
   inscricao_criada: false,
   inscricoes_abertas: false,
+  lotado_definitivo: false,
+  lotado_temporario: false,
   motivo_fechamento: "sem_inscricao",
   data_lancamento: "",
   dia_campeonato: "",
@@ -84,7 +86,6 @@ function navegarPara(secaoId, atualizarHash = true) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-// Expõe globalmente para onclick inline no HTML
 window.navegarPara = navegarPara;
 
 function inicializarNavegacao() {
@@ -119,7 +120,6 @@ function inicializarNavegacao() {
     }
   });
 
-  // Se o usuário entrou direto com #campeonato, #inscrever, #ranking, etc., abre a aba certa
   const hashInicial = window.location.hash.replace("#", "").trim();
   if (hashInicial && document.getElementById(`sec-${hashInicial}`)) {
     navegarPara(hashInicial, false);
@@ -220,17 +220,24 @@ function atualizarFormularioInscricaoDinamico() {
 
   const ocupadas = Number(estadoSite.duplas_camp ?? 0);
   const totais = Number(estadoSite.vagas_totais ?? 0);
-  const lotado = totais > 0 && ocupadas >= totais;
-  const abertas = Boolean(estadoSite.inscricoes_abertas) && !lotado;
+  const lotadoDef = Boolean(estadoSite.lotado_definitivo);
+  const lotadoTemp = Boolean(estadoSite.lotado_temporario);
+  const abertas = Boolean(estadoSite.inscricoes_abertas) && !lotadoDef && !lotadoTemp;
 
   setTxt("heroVagasPill", `${totais} ${cat.plural.toUpperCase()}`);
   setTxt("heroValorPill", `PIX ${valPessoaFmt.toUpperCase()}`);
 
   setTxt("navEquipesLabel", cat.plural);
   setTxt("mobileEquipesLabel", `👥 ${cat.plural}`);
-  setTxt("heroCtaInscrever", abertas ? `⚡ Inscrever ${cat.sua.toLowerCase()} →` : (lotado ? "🔒 Vagas Esgotadas" : "📅 Ver Campeonato"));
+  setTxt(
+    "heroCtaInscrever",
+    abertas ? `⚡ Inscrever ${cat.sua.toLowerCase()} →` : (lotadoTemp ? "⏳ Última Vaga em Pagamento" : (lotadoDef ? "🔒 Vagas Esgotadas" : "📅 Ver Campeonato"))
+  );
   setTxt("heroDataCampMini", estadoSite.dia_campeonato || "Confira na agenda");
-  setTxt("heroStatusInscMini", abertas ? `Abertas (${ocupadas}/${totais})` : (lotado ? "Vagas esgotadas" : `Abre em ${estadoSite.data_lancamento || "breve"}`));
+  setTxt(
+    "heroStatusInscMini",
+    abertas ? `Abertas (${ocupadas}/${totais})` : (lotadoTemp ? "Última vaga em pagamento..." : (lotadoDef ? "Vagas esgotadas" : `Abre em ${estadoSite.data_lancamento || "breve"}`))
+  );
 
   setTxt("metricDuplas", `${ocupadas}/${totais}`);
   setTxt("metricValor", valPessoaFmt);
@@ -246,7 +253,7 @@ function atualizarFormularioInscricaoDinamico() {
   const contadorResumoEl = document.getElementById("contadorVagasResumo");
   if (contadorResumoEl) {
     contadorResumoEl.textContent = `${ocupadas}/${totais}`;
-    contadorResumoEl.style.color = "#e11d1d";
+    contadorResumoEl.style.color = abertas ? "#16c638" : "#e11d1d";
   }
 
   const tituloPrincipal = document.getElementById("inscreverTituloPrincipal");
@@ -273,7 +280,10 @@ function atualizarFormularioInscricaoDinamico() {
   if (avisoFechado) {
     if (!abertas) {
       avisoFechado.classList.remove("hidden");
-      if (lotado) {
+      if (lotadoTemp) {
+        setTxt("tituloAvisoEncerrado", "⏳ Última vaga reservada em pagamento!");
+        setTxt("textoAvisoEncerrado", "Uma equipe está finalizando o Pix agora. Se ela cancelar ou fechar a aba, a vaga volta automaticamente para você!");
+      } else if (lotadoDef) {
         setTxt("tituloAvisoEncerrado", "🔒 Vagas já foram fechadas!");
         setTxt("textoAvisoEncerrado", "Vagas já foram fechadas, espere até o próximo campeonato.");
       } else {
@@ -290,7 +300,9 @@ function atualizarFormularioInscricaoDinamico() {
     btnPagar.disabled = !abertas;
     if (abertas) {
       btnPagar.textContent = `Pagar ${valTotalFmt} no Pix →`;
-    } else if (lotado) {
+    } else if (lotadoTemp) {
+      btnPagar.textContent = "⏳ Aguardando Pagamento da Última Vaga...";
+    } else if (lotadoDef) {
       btnPagar.textContent = "🔒 Vagas Fechadas — Aguarde o Próximo Campeonato";
     } else {
       btnPagar.textContent = `📅 Abertura das Inscrições: ${estadoSite.data_lancamento || "Em breve"}`;
@@ -373,6 +385,8 @@ async function sincronizarComBot() {
       convite_url: conviteUrl,
       inscricao_criada: inscricaoCriada,
       inscricoes_abertas: Boolean(raw.inscricoes_abertas),
+      lotado_definitivo: Boolean(raw.lotado_definitivo),
+      lotado_temporario: Boolean(raw.lotado_temporario),
       motivo_fechamento: raw.motivo_fechamento || "sem_inscricao",
       data_lancamento: raw.data_lancamento || "",
       dia_campeonato: raw.dia_campeonato || "",
@@ -408,7 +422,6 @@ async function sincronizarComBot() {
     renderizarHallDaFama();
   } catch (err) {
     atualizarFormularioInscricaoDinamico();
-    // Enquanto o Render estiver acordando do modo sleep, tenta reconectar rápido a cada 1.5s
     if (!botConectadoComSucesso) {
       setTimeout(sincronizarComBot, 1500);
     }
@@ -416,7 +429,7 @@ async function sincronizarComBot() {
 }
 
 // ============================================================================
-// RENDERIZAÇÃO DE "O QUE TÁ ROLANDO" (BORDA VERDE = SIM, BORDA VERMELHA = NÃO)
+// RENDERIZAÇÃO DE "O QUE TÁ ROLANDO"
 // ============================================================================
 function renderizarEventosRolando() {
   const container = document.getElementById("rolandoCardsContainer");
@@ -432,20 +445,23 @@ function renderizarEventosRolando() {
     const valTotalFmt = formatarReaisJS(estadoSite.valor_total_equipe);
     const ocupadas = Number(estadoSite.duplas_camp ?? 0);
     const totais = Number(estadoSite.vagas_totais ?? 0);
-    const lotado = totais > 0 && ocupadas >= totais;
-    const abertas = Boolean(estadoSite.inscricoes_abertas) && !lotado;
+    const lotadoDef = Boolean(estadoSite.lotado_definitivo);
+    const lotadoTemp = Boolean(estadoSite.lotado_temporario);
+    const abertas = Boolean(estadoSite.inscricoes_abertas) && !lotadoDef && !lotadoTemp;
 
     const classeBorda = abertas ? "card-status-open" : "card-status-closed";
     const badgeClasse = abertas ? "badge-green" : "badge-red";
     const badgeTexto = abertas
       ? "🟢 INSCRIÇÕES ABERTAS"
-      : (lotado ? "🔴 VAGAS ESGOTADAS" : "🔴 EM BREVE • INSCRIÇÕES FECHADAS");
+      : (lotadoTemp ? "⏳ ÚLTIMA VAGA EM PAGAMENTO" : (lotadoDef ? "🔴 VAGAS ESGOTADAS" : "🔴 EM BREVE • INSCRIÇÕES FECHADAS"));
 
     const botaoCardHtml = abertas
       ? `<span class="bg-green-btn">⚡ Inscrever-se agora →</span>`
-      : (lotado
-          ? `<span class="bg-closed-btn">🔒 Vagas já foram fechadas</span>`
-          : `<span class="bg-closed-btn">📅 Abre em ${estadoSite.data_lancamento || "breve"} • Ver detalhes →</span>`);
+      : (lotadoTemp
+          ? `<span class="bg-closed-btn">⏳ Última vaga em pagamento (pode reabrir)</span>`
+          : (lotadoDef
+              ? `<span class="bg-closed-btn">🔒 Vagas já foram fechadas</span>`
+              : `<span class="bg-closed-btn">📅 Abre em ${estadoSite.data_lancamento || "breve"} • Ver detalhes →</span>`));
 
     cardsHtml += `
       <div class="event-card ${classeBorda}" onclick="navegarPara('inscrever')">
@@ -719,7 +735,7 @@ function iniciarPollingPagamentoPix(pedidoId) {
 }
 
 // ============================================================================
-// RESERVA DE VAGA AO CLICAR EM PAGAR NO PIX + LIBERAÇÃO SE SAIR/ATUALIZAR
+// RESERVA DE VAGA AO CLICAR EM PAGAR NO PIX + LIBERAÇÃO IMEDIATA AO SAIR
 // ============================================================================
 const formInscricao = document.getElementById("formInscricao");
 if (formInscricao) {
@@ -829,6 +845,30 @@ if (formInscricao) {
   });
 }
 
+function dispararLiberacaoDeVagaNoFechamento(pid) {
+  if (!pid) return;
+  const payloadTexto = JSON.stringify({ pedido_id: pid });
+  const url = `${BOT_BASE_URL}/api/liberar-reserva?pedido_id=${encodeURIComponent(pid)}`;
+
+  // 1. sendBeacon como text/plain (não sofre bloqueio de preflight CORS ao fechar aba)
+  if (navigator.sendBeacon) {
+    try {
+      const blob = new Blob([payloadTexto], { type: "text/plain;charset=UTF-8" });
+      navigator.sendBeacon(url, blob);
+    } catch (e) {}
+  }
+
+  // 2. fetch keepalive como redundância garantida
+  try {
+    fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=UTF-8" },
+      body: payloadTexto,
+      keepalive: true
+    }).catch(() => {});
+  } catch (e) {}
+}
+
 async function liberarReservaAtualSeNaoConcluida() {
   pararPollingPagamento();
   pararTimerRegressivoPix();
@@ -836,17 +876,8 @@ async function liberarReservaAtualSeNaoConcluida() {
   const pid = inscricaoAtual.pedido_id;
   inscricaoAtual = null;
 
-  try {
-    await fetch(`${BOT_BASE_URL}/api/liberar-reserva`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ pedido_id: pid }),
-      keepalive: true
-    });
-    await sincronizarComBot();
-  } catch (e) {
-    // Expira automaticamente no backend
-  }
+  dispararLiberacaoDeVagaNoFechamento(pid);
+  setTimeout(sincronizarComBot, 400);
 }
 
 async function tentarCancelarModalPix() {
@@ -875,17 +906,7 @@ window.addEventListener("pagehide", () => {
     pararTimerRegressivoPix();
     const pid = inscricaoAtual.pedido_id;
     inscricaoAtual = null;
-    if (navigator.sendBeacon) {
-      const blob = new Blob([JSON.stringify({ pedido_id: pid })], { type: "application/json" });
-      navigator.sendBeacon(`${BOT_BASE_URL}/api/liberar-reserva`, blob);
-    } else {
-      fetch(`${BOT_BASE_URL}/api/liberar-reserva`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ pedido_id: pid }),
-        keepalive: true
-      }).catch(() => {});
-    }
+    dispararLiberacaoDeVagaNoFechamento(pid);
   }
 });
 
@@ -896,7 +917,6 @@ function copiarCodigoPix() {
   alert("✅ Código Pix Copia-e-Cola copiado!");
 }
 
-// Inicialização garantida
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", inicializarNavegacao);
 } else {
