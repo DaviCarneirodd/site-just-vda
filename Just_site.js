@@ -21,10 +21,16 @@ let ultimoValorRenderizado = -1;
 let botConectadoComSucesso = false;
 let campeonatoSelecionadoId = "";
 
+// Controle do Player de Clipes (#clipes-e-prints)
+let listaClipesAtuais = [];
+let indiceClipeAtual = 0;
+let assinaturaClipesAnterior = "";
+
 let estadoSite = {
   membros_total: 0,
   online_agora: 0,
   convite_url: "https://discord.gg/aR6Rff5yGM",
+  clipes_videos: [],
   inscricao_criada: false,
   campeonato_ativo_id: "",
   campeonatos: [],
@@ -57,6 +63,72 @@ function escaparHtml(str) {
 function modalPixEstaAberto() {
   const modal = document.getElementById("modalPix");
   return modal && !modal.classList.contains("hidden") && Boolean(inscricaoAtual) && !pagamentoConfirmadoAtual;
+}
+
+// ============================================================================
+// PLAYER EM LOOP DOS VÍDEOS DO CANAL #CLIPES-E-PRINTS
+// ============================================================================
+function tocarClipePorIndice(idx) {
+  const videoEl = document.getElementById("clipesLoopPlayer");
+  const overlayEl = document.getElementById("clipesPlayerOverlay");
+  const autorEl = document.getElementById("clipesAutorTexto");
+
+  if (!videoEl || !overlayEl) return;
+
+  if (!listaClipesAtuais || listaClipesAtuais.length === 0) {
+    videoEl.pause();
+    videoEl.removeAttribute("src");
+    videoEl.classList.add("hidden");
+    overlayEl.classList.add("hidden");
+    return;
+  }
+
+  indiceClipeAtual = idx % listaClipesAtuais.length;
+  const clipe = listaClipesAtuais[indiceClipeAtual];
+
+  videoEl.classList.remove("hidden");
+  overlayEl.classList.remove("hidden");
+  if (autorEl) {
+    autorEl.textContent = `🎬 Clipe por ${clipe.autor || "Jogador"} (${indiceClipeAtual + 1}/${listaClipesAtuais.length})`;
+  }
+
+  videoEl.src = clipe.url;
+  videoEl.loop = (listaClipesAtuais.length === 1);
+  videoEl.play().catch(() => {});
+}
+
+function sincronizarPlayerClipes(novosClipes) {
+  const lista = Array.isArray(novosClipes) ? novosClipes : [];
+  const assinaturaNova = lista.map((c) => c.id || c.url).join("|");
+
+  if (assinaturaNova === assinaturaClipesAnterior) return;
+  assinaturaClipesAnterior = assinaturaNova;
+  listaClipesAtuais = lista;
+
+  if (lista.length === 0) {
+    tocarClipePorIndice(0);
+  } else {
+    tocarClipePorIndice(0);
+  }
+}
+
+function alternarSomClipe() {
+  const videoEl = document.getElementById("clipesLoopPlayer");
+  const btnSom = document.getElementById("btnToggleSomClipe");
+  if (!videoEl || !btnSom) return;
+  videoEl.muted = !videoEl.muted;
+  btnSom.textContent = videoEl.muted ? "🔇 Ativar som" : "🔊 Som ligado";
+}
+
+window.alternarSomClipe = alternarSomClipe;
+
+const clipesVideoEl = document.getElementById("clipesLoopPlayer");
+if (clipesVideoEl) {
+  clipesVideoEl.addEventListener("ended", () => {
+    if (listaClipesAtuais.length > 0) {
+      tocarClipePorIndice(indiceClipeAtual + 1);
+    }
+  });
 }
 
 // ============================================================================
@@ -303,11 +375,7 @@ function atualizarFormularioInscricaoDinamico() {
   setTxt("subValorPessoaText", valPessoaFmt);
   setTxt("cardEquipeHeading", cat.artigo);
   setTxt("labelNomeEquipe", `Nome ${cat.prep}`);
-
-  const labelLogo = document.getElementById("labelLogoEquipe");
-  if (labelLogo) {
-    labelLogo.innerHTML = `Logo ${cat.prep} <span class="muted">(dimensão recomendada: 500x500 px)</span>`;
-  }
+  setTxt("labelLogoEquipe", `Logo ${cat.prep}`);
 
   setTxt("sumTotalLabel", `Total ${cat.prep}`);
   setTxt("sumTotalValor", valTotalFmt);
@@ -411,12 +479,14 @@ async function sincronizarComBot() {
     const onlineAgora = raw.online_agora ?? raw.membros_online ?? 0;
     const conviteUrl = raw.convite_url || raw.convite_discord || estadoSite.convite_url;
     const campeonatosLista = Array.isArray(raw.campeonatos) ? raw.campeonatos : [];
+    const clipesLista = Array.isArray(raw.clipes_videos) ? raw.clipes_videos : [];
 
     estadoSite = {
       ...estadoSite,
       membros_total: membrosTotal,
       online_agora: onlineAgora,
       convite_url: conviteUrl,
+      clipes_videos: clipesLista,
       inscricao_criada: campeonatosLista.length > 0,
       campeonato_ativo_id: raw.campeonato_ativo_id || (campeonatosLista[0]?.id || ""),
       campeonatos: campeonatosLista,
@@ -451,6 +521,7 @@ async function sincronizarComBot() {
       });
     }
 
+    sincronizarPlayerClipes(clipesLista);
     atualizarFormularioInscricaoDinamico();
     renderizarEventosRolando();
     renderizarHallDaFama();
@@ -638,7 +709,7 @@ function renderizarHallDaFama() {
 }
 
 // ============================================================================
-// ABA DUPLAS / EQUIPES CONFIRMADAS (BARRA PROGRESSIVA + LOGO + NICKS COM &)
+// ABA DUPLAS / EQUIPES CONFIRMADAS (ARENA JERSEY CARDS)
 // ============================================================================
 function obterIniciaisEquipe(nome) {
   const palavras = String(nome || "EQ").trim().split(/\s+/);
@@ -714,7 +785,10 @@ function renderizarDuplas() {
         ? d.jogadores.map((j) => escaparHtml(j.nick)).filter(Boolean)
         : [escaparHtml(d.jogador1_nick), escaparHtml(d.jogador2_nick)].filter(Boolean);
 
-      const nicksFormatados = listaJogs.join(`<span class="amp">&amp;</span>`) || "Jogadores confirmados";
+      const nicksChipsHtml = listaJogs
+        .map((nick) => `<span class="arc-player-chip">🎮 ${nick}</span>`)
+        .join(`<span class="arc-amp">&amp;</span>`) || `<span class="arc-player-chip">Jogadores confirmados</span>`;
+
       const numOrdem = Number(d.numero_equipe || (idx + 1));
       const chaveLabel = numOrdem <= 16 ? "CHAVE A" : "CHAVE B";
 
@@ -729,16 +803,20 @@ function renderizarDuplas() {
         <div class="arena-roster-card">
           <div class="arc-top-bar"></div>
           <div class="arc-body">
-            <div class="arc-emblem">
-              ${logoHtml}
-            </div>
-            <div class="arc-details">
-              <div class="arc-badges-row">
-                <span class="arc-num-pill">EQUIPE #${String(numOrdem).padStart(2, "0")}</span>
-                <span class="arc-chave-pill">${chaveLabel}</span>
+            <div class="arc-header-row">
+              <div class="arc-emblem">
+                ${logoHtml}
               </div>
-              <div class="arc-team-name" title="${escaparHtml(d.nome_dupla)}">${escaparHtml(d.nome_dupla)}</div>
-              <div class="arc-players-line">${nicksFormatados}</div>
+              <div class="arc-details">
+                <div class="arc-badges-row">
+                  <span class="arc-num-pill">EQUIPE #${String(numOrdem).padStart(2, "0")}</span>
+                  <span class="arc-chave-pill">${chaveLabel}</span>
+                </div>
+                <div class="arc-team-name" title="${escaparHtml(d.nome_dupla)}">${escaparHtml(d.nome_dupla)}</div>
+              </div>
+            </div>
+            <div class="arc-players-pills">
+              ${nicksChipsHtml}
             </div>
           </div>
         </div>
