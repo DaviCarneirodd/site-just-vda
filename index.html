@@ -7,10 +7,10 @@
   <link rel="icon" type="image/png" href="escudo.png?v=3" />
   <link rel="shortcut icon" type="image/png" href="escudo.png?v=3" />
   <link rel="apple-touch-icon" href="escudo.png?v=3" />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,700;0,800;0,900;1,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="Just_site.css?v=20261210" />
+  <link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)">
+  <link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin>
+  <link href="[https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,700;0,800;0,900;1,900&family=Inter:wght@400;500;600;700;800&display=swap](https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,700;0,800;0,900;1,900&family=Inter:wght@400;500;600;700;800&display=swap)" rel="stylesheet">
+  <link rel="stylesheet" href="Just_site.css?v=20261211" />
 </head>
 <body>
 
@@ -38,7 +38,7 @@
 
       <!-- Botão Entrar no Discord (Desktop) + Botão 3 Pontinhos (Mobile) -->
       <div class="nav-right-actions">
-        <a href="https://discord.gg/aR6Rff5yGM" target="_blank" rel="noopener noreferrer" class="btn-discord-nav discord-invite-link">
+        <a href="[https://discord.gg/aR6Rff5yGM](https://discord.gg/aR6Rff5yGM)" target="_blank" rel="noopener noreferrer" class="btn-discord-nav discord-invite-link">
           <svg width="18" height="14" viewBox="0 0 127.14 96.36" fill="currentColor" aria-hidden="true">
             <path d="M107.7,8.07A105.15,105.15,0,0,0,81.47,0a72.06,72.06,0,0,0-3.36,6.83A97.68,97.68,0,0,0,49,6.83,72.37,72.37,0,0,0,45.64,0,105.89,105.89,0,0,0,19.39,8.09C2.79,32.65-1.71,56.6.54,80.21h0A105.73,105.73,0,0,0,32.71,96.36,77.7,77.7,0,0,0,39.6,85.25a68.42,68.42,0,0,1-10.85-5.18c.91-.66,1.8-1.34,2.66-2a75.57,75.57,0,0,0,64.32,0c.87.71,1.76,1.39,2.66,2a68.68,68.68,0,0,1-10.87,5.19,77,77,0,0,0,6.89,11.1A105.25,105.25,0,0,0,126.6,80.22h0C129.24,52.84,122.09,29.11,107.7,8.07ZM42.45,65.69C36.18,65.69,31,60,31,53s5-12.74,11.43-12.74S54,46,53.89,53,48.84,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.25,60,73.25,53s5-12.74,11.44-12.74S96.23,46,96.12,53,91.08,65.69,84.69,65.69Z"/>
           </svg>
@@ -68,7 +68,7 @@
       <a href="#regulamento" class="mobile-nav-item" data-nav="regulamento">📜 Regulamento</a>
       <div class="mobile-dropdown-sep"></div>
       <a href="#inscrever" class="mobile-nav-item mobile-nav-cta" data-nav="inscrever">⚡ Inscrever-se</a>
-      <a href="https://discord.gg/aR6Rff5yGM" target="_blank" rel="noopener noreferrer" class="mobile-nav-item mobile-nav-discord discord-invite-link">💬 Entrar no Discord</a>
+      <a href="[https://discord.gg/aR6Rff5yGM](https://discord.gg/aR6Rff5yGM)" target="_blank" rel="noopener noreferrer" class="mobile-nav-item mobile-nav-discord discord-invite-link">💬 Entrar no Discord</a>
     </div>
   </header>
 
@@ -114,7 +114,7 @@
             <button type="button" class="btn-vibrant-red" id="heroCtaInscrever" onclick="navegarPara('inscrever')">
               ⚡ Ver Inscrições
             </button>
-            <a href="https://discord.gg/aR6Rff5yGM" target="_blank" rel="noopener noreferrer" class="btn-vibrant-green discord-invite-link">
+            <a href="[https://discord.gg/aR6Rff5yGM](https://discord.gg/aR6Rff5yGM)" target="_blank" rel="noopener noreferrer" class="btn-vibrant-green discord-invite-link">
               Entrar no Discord
             </a>
             <button type="button" class="btn-ghost-dark" onclick="navegarPara('campeonato')">
@@ -220,7 +220,7 @@
       </div>
     </div>
 
-    <!-- BLOCO: MÉTRICAS + TELA DE CLIPES DO DISCORD (#CLIPES-E-PRINTS) -->
+    <!-- BLOCO: MÉTRICAS + TELA DE CLIPES DO DISCORD (#CLIPES-DO-INICIO) + MÚSICA EM LOOP -->
     <div class="container home-block">
       <div class="metrics-strip">
         <div class="metric-item">
@@ -242,9 +242,10 @@
       </div>
 
       <div class="discord-preview-grid">
-        <!-- Tela preta que toca automaticamente em loop os vídeos enviados em #clipes-e-prints -->
+        <!-- Tela preta que toca apenas vídeos aprovados em #clipes-do-inicio (mudo) + música de fundo -->
         <div class="black-reserved-box" id="espacoReservadoFuturo">
           <video id="clipesLoopPlayer" class="clipes-video-player hidden" autoplay muted playsinline></video>
+          <audio id="clipesMusicaPlayer" preload="auto"></audio>
           <div id="clipesPlayerOverlay" class="clipes-overlay hidden">
             <span class="clipes-autor-badge" id="clipesAutorTexto">🎬 Clipe da comunidade</span>
             <button type="button" class="clipes-sound-btn" id="btnToggleSomClipe" onclick="alternarSomClipe()">🔇 Ativar som</button>
@@ -254,34 +255,42 @@
         <div class="redes-info">
           <h2 class="section-heading">A JUST VDA <span class="c-red">NAS REDES</span></h2>
           <p class="hero-description redes-desc">
-            Acompanhe a Just VDA nas redes sociais, como o TikTok e Instagram! Além disso, os vídeos enviados pela galera no canal <strong class="c-green">#clipes-e-prints</strong> do nosso Discord aparecem rodando aqui ao lado em tempo real — aproveite para conferir se o seu lance já está passando por aqui!
+            Acompanhe a Just VDA nas redes sociais, como o TikTok e Instagram! Além disso, os vídeos selecionados da galera no canal <strong class="c-green">#clipes-e-prints</strong> aparecem rodando aqui ao lado em tempo real — aproveite para conferir se o seu lance já está passando por aqui!
           </p>
           <div class="redes-buttons">
-            <a href="https://discord.gg/aR6Rff5yGM" target="_blank" rel="noopener noreferrer" class="btn-vibrant-red discord-invite-link">TikTok</a>
-            <a href="https://discord.gg/aR6Rff5yGM" target="_blank" rel="noopener noreferrer" class="btn-ghost-dark discord-invite-link">Instagram</a>
+            <a href="[https://discord.gg/aR6Rff5yGM](https://discord.gg/aR6Rff5yGM)" target="_blank" rel="noopener noreferrer" class="btn-vibrant-red discord-invite-link">TikTok</a>
+            <a href="[https://discord.gg/aR6Rff5yGM](https://discord.gg/aR6Rff5yGM)" target="_blank" rel="noopener noreferrer" class="btn-ghost-dark discord-invite-link">Instagram</a>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- BLOCO: HALL DA FAMA -->
+    <!-- BLOCO: RANKING DA COMPETIÇÃO (TOP 5 POR MODALIDADE: DUPLA, TRIO, QUARTETO, QUINTETO) -->
     <div class="container home-block">
       <div class="block-header-split">
-        <h2 class="section-heading">HALL DA <span class="c-gold">FAMA</span> 👑</h2>
+        <h2 class="section-heading">RANKING DA <span class="c-gold">COMPETIÇÃO</span> 👑</h2>
         <p class="section-side-note">
-          Quem levantou taça na Just VDA fica aqui para sempre. O ranking soma os resultados oficiais.
+          Quem levantou taça na Just VDA fica aqui para sempre. Selecione a modalidade para ver o Top 5 oficial.
         </p>
+      </div>
+
+      <!-- Caixinha seletora personalizada: Dupla | Trio | Quarteto | Quinteto -->
+      <div class="ranking-mode-selector" id="homeRankingTabs">
+        <button type="button" class="rm-tab active" data-cat="2" onclick="selecionarCategoriaRankingHome('2')">Dupla</button>
+        <button type="button" class="rm-tab" data-cat="3" onclick="selecionarCategoriaRankingHome('3')">Trio</button>
+        <button type="button" class="rm-tab" data-cat="4" onclick="selecionarCategoriaRankingHome('4')">Quarteto</button>
+        <button type="button" class="rm-tab" data-cat="5" onclick="selecionarCategoriaRankingHome('5')">Quinteto</button>
       </div>
 
       <div class="hall-list" id="hallDaFamaContainer">
         <div class="info-panel panel-gold empty-hall-panel">
-          <h3>🏆 Hall da Fama Vazio</h3>
-          <p>Ainda não há campeões registrados. Os vencedores da próxima Copa Just VDA aparecerão eternizados aqui!</p>
+          <h3>🏆 Ranking da Competição Vazio</h3>
+          <p>No momento ainda não teve competição registrada para esta modalidade.</p>
         </div>
       </div>
 
       <div class="center-action-row">
-        <button type="button" class="btn-ghost-dark" onclick="navegarPara('ranking')">Ver ranking completo →</button>
+        <button type="button" class="btn-ghost-dark" onclick="navegarPara('ranking')">Ver ranking completo (Top 10) →</button>
       </div>
     </div>
 
@@ -292,7 +301,7 @@
           <h2>ENTRA PRO TIME</h2>
           <p>Chamadas dos jogos, resultados, procurar equipe, clipes e suporte. <strong id="bannerOnlineText">0 pessoas online agora.</strong></p>
         </div>
-        <a href="https://discord.gg/aR6Rff5yGM" target="_blank" rel="noopener noreferrer" class="btn-vibrant-green discord-invite-link">
+        <a href="[https://discord.gg/aR6Rff5yGM](https://discord.gg/aR6Rff5yGM)" target="_blank" rel="noopener noreferrer" class="btn-vibrant-green discord-invite-link">
           Entrar no Discord →
         </a>
       </div>
@@ -394,20 +403,34 @@
   </section>
 
   <!-- =========================================================
-       ABA 6: RANKING
+       ABA 6: RANKING OFICIAL (PÓDIO TOP 3 + TABELA TOP 10 POR MODALIDADE)
   ========================================================== -->
   <section id="sec-ranking" class="page-section">
     <div class="container page-padding">
       <h1 class="page-big-title">RANKING <span class="c-gold">OFICIAL</span></h1>
-      <p class="page-subtitle">Classificação geral de vitórias, saldo de sets e títulos na Just VDA.</p>
-      <div class="info-panel panel-gold">
-        <p>👑 O ranking será atualizado com os resultados oficiais da temporada 2026 da Copa Just VDA.</p>
+      <p class="page-subtitle">
+        Classificação geral de títulos, vitórias e participações na Just VDA. Realizamos competições nas modalidades <strong>Dupla, Trio, Quarteto e Quinteto</strong>, armazenando permanentemente os melhores de cada categoria para consagrar os campeões da comunidade.
+      </p>
+
+      <!-- Seletor de Modalidade (Dupla a Quinteto) -->
+      <div class="ranking-mode-selector" id="pageRankingTabs">
+        <button type="button" class="rm-tab active" data-cat="2" onclick="selecionarCategoriaRankingPage('2')">Dupla (2v2)</button>
+        <button type="button" class="rm-tab" data-cat="3" onclick="selecionarCategoriaRankingPage('3')">Trio (3v3)</button>
+        <button type="button" class="rm-tab" data-cat="4" onclick="selecionarCategoriaRankingPage('4')">Quarteto (4v4)</button>
+        <button type="button" class="rm-tab" data-cat="5" onclick="selecionarCategoriaRankingPage('5')">Quinteto (5v5)</button>
+      </div>
+
+      <!-- Conteúdo Dinâmico: Pódio 2º / 1º / 3º + Tabela Top 10 -->
+      <div id="rankingPageContainer">
+        <div class="info-panel panel-gold">
+          <p>👑 O ranking será atualizado com os resultados oficiais da temporada 2026 da Copa Just VDA.</p>
+        </div>
       </div>
     </div>
   </section>
 
   <!-- =========================================================
-       ABA 7: REGULAMENTO
+       ABA 7: REGULAMENTO (INCLUI SEÇÃO 13 DO RANKING)
   ========================================================== -->
   <section id="sec-regulamento" class="page-section">
     <div class="container page-padding">
@@ -424,6 +447,7 @@
           <a href="#reg-6" class="reg-link" data-target="reg-6">6. Conduta e Fair Play</a>
           <a href="#reg-7" class="reg-link" data-target="reg-7">7. Eventos e Atividades Extras</a>
           <a href="#reg-8" class="reg-link" data-target="reg-8">8. Administração e Disposições Finais</a>
+          <a href="#reg-13" class="reg-link" data-target="reg-13">13. Sistema de Ranking Oficial</a>
         </aside>
 
         <div class="reg-content">
@@ -441,7 +465,7 @@
             <h2>2. PARTICIPAÇÃO E INSCRIÇÃO</h2>
             <ol>
               <li>As inscrições serão realizadas exclusivamente pelo site oficial.</li>
-              <li>Todos os jogadores deverão estar presentes no <a href="https://discord.gg/aR6Rff5yGM" target="_blank" rel="noopener noreferrer" class="c-green discord-invite-link">servidor oficial do Discord</a>.</li>
+              <li>Todos os jogadores deverão estar presentes no <a href="[https://discord.gg/aR6Rff5yGM](https://discord.gg/aR6Rff5yGM)" target="_blank" rel="noopener noreferrer" class="c-green discord-invite-link">servidor oficial do Discord</a>.</li>
               <li>Cada jogador poderá participar de apenas uma equipe.</li>
               <li>O limite será definido conforme as vagas divulgadas na abertura da inscrição (<strong id="regLimiteDuplas">em definição</strong>).</li>
               <li>A inscrição será confirmada após o preenchimento dos dados e a identificação do pagamento, quando houver.</li>
@@ -513,6 +537,17 @@
             </ol>
           </div>
 
+          <div id="reg-13" class="reg-block">
+            <h2>13. SISTEMA DE RANKING OFICIAL</h2>
+            <ol>
+              <li>O Ranking Oficial da Just VDA é dividido por modalidade (<strong>Dupla, Trio, Quarteto e Quinteto</strong>), contabilizando títulos, jogos, vitórias, derrotas e eventos participados.</li>
+              <li>Cada equipe é vinculada aos <strong>usuários do Discord</strong> e nicks dos integrantes cadastrados. Caso você jogue com outro parceiro em uma nova edição, <strong>utilize outro nome de equipe</strong> para não misturar ou prejudicar o histórico e a pontuação da sua formação anterior.</li>
+              <li>Quando a mesma formação participar novamente de um campeonato, o sistema somará automaticamente a nova participação e atualizará o emblema da equipe caso uma nova logo seja enviada.</li>
+              <li>Os critérios de desempate seguem a ordem: maior número de <strong>Títulos</strong>, maior número de <strong>Vitórias</strong>, menor número de <strong>Derrotas</strong> e maior número de <strong>Eventos Participados</strong>.</li>
+              <li>Equipes desclassificadas por infração às regras de Fair Play poderão ter seus pontos e títulos removidos do ranking pela administração.</li>
+            </ol>
+          </div>
+
           <div class="info-panel panel-green reg-final-banner">
             <p class="c-green">Boa sorte a todos! Que vença a melhor equipe! 🏆</p>
           </div>
@@ -530,7 +565,7 @@
         <h2 style="font-family: 'Montserrat', sans-serif; margin-bottom: 10px;">📭 No momento, sem inscrições disponíveis</h2>
         <p>Ainda não há nenhum campeonato com inscrições abertas. Assim que a organização abrir as vagas no Discord, o formulário aparecerá aqui automaticamente!</p>
         <div style="margin-top: 22px;">
-          <a href="https://discord.gg/aR6Rff5yGM" target="_blank" rel="noopener noreferrer" class="btn-vibrant-green discord-invite-link">
+          <a href="[https://discord.gg/aR6Rff5yGM](https://discord.gg/aR6Rff5yGM)" target="_blank" rel="noopener noreferrer" class="btn-vibrant-green discord-invite-link">
             Entrar no Discord
           </a>
         </div>
@@ -550,7 +585,7 @@
             <h1 class="page-big-title" id="inscreverTituloPrincipal"></h1>
             <p class="page-subtitle" id="inscreverSubtituloPrincipal" style="margin-bottom: 16px;">
               Todos os jogadores precisam estar no
-              <a href="https://discord.gg/aR6Rff5yGM" target="_blank" rel="noopener noreferrer" class="c-green discord-invite-link">servidor do Discord</a>
+              <a href="[https://discord.gg/aR6Rff5yGM](https://discord.gg/aR6Rff5yGM)" target="_blank" rel="noopener noreferrer" class="c-green discord-invite-link">servidor do Discord</a>
               antes. Preencha, toque em pagar e faça o Pix de <strong id="subTotalDuplaText"></strong> (<span id="subValorPessoaText"></span> cada). Só isso.
             </p>
           </div>
@@ -696,7 +731,7 @@
         Pronto! No servidor do Discord o(a) senhor(a) já está disponível com o cargo <strong>@Inscritos</strong> e sua call privada liberada. Aproveite o campeonato! 🏆
       </p>
       <div class="success-pop-actions">
-        <a href="https://discord.gg/aR6Rff5yGM" target="_blank" rel="noopener noreferrer" class="btn-vibrant-green discord-invite-link" style="width: 100%; text-align: center;">
+        <a href="[https://discord.gg/aR6Rff5yGM](https://discord.gg/aR6Rff5yGM)" target="_blank" rel="noopener noreferrer" class="btn-vibrant-green discord-invite-link" style="width: 100%; text-align: center;">
           Ir para o Discord
         </a>
         <button type="button" class="btn-confirm-pix" onclick="fecharModalSucessoPix()">
@@ -706,6 +741,6 @@
     </div>
   </div>
 
-  <script src="Just_site.js?v=20261210"></script>
+  <script src="Just_site.js?v=20261211"></script>
 </body>
 </html>
