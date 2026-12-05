@@ -848,9 +848,15 @@ if (formInscricao) {
 function dispararLiberacaoDeVagaNoFechamento(pid) {
   if (!pid) return;
   const payloadTexto = JSON.stringify({ pedido_id: pid });
-  const url = `${BOT_BASE_URL}/api/liberar-reserva?pedido_id=${encodeURIComponent(pid)}`;
+  const url = `${BOT_BASE_URL}/api/liberar-reserva?pedido_id=${encodeURIComponent(pid)}&t=${Date.now()}`;
 
-  // 1. sendBeacon como text/plain (não sofre bloqueio de preflight CORS ao fechar aba)
+  // 1. Disparo via Image GET (não sofre bloqueio de CORS e conclui ao fechar a aba)
+  try {
+    const imgPing = new Image();
+    imgPing.src = url;
+  } catch (e) {}
+
+  // 2. sendBeacon como text/plain
   if (navigator.sendBeacon) {
     try {
       const blob = new Blob([payloadTexto], { type: "text/plain;charset=UTF-8" });
@@ -858,7 +864,7 @@ function dispararLiberacaoDeVagaNoFechamento(pid) {
     } catch (e) {}
   }
 
-  // 2. fetch keepalive como redundância garantida
+  // 3. fetch keepalive como redundância
   try {
     fetch(url, {
       method: "POST",
