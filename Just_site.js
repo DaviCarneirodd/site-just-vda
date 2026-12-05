@@ -7,8 +7,8 @@ const CATEGORIAS_MAP = {
   5: { singular: "Quinteto", plural: "Quintetos", artigo: "O QUINTETO", prep: "do quinteto", sua: "SEU QUINTETO", min: "quinteto", mod: "5v5" },
 };
 
-const CORES_JOGADORES = ["border-top-green", "border-top-yellow", "border-top-blue", "border-top-red", "border-top-green"];
-const BADGES_JOGADORES = ["bg-green", "bg-yellow", "bg-blue", "bg-red", "bg-green"];
+const CORES_JOGADORES = ["border-top-green", "border-top-red", "border-top-gold", "border-top-green", "border-top-red"];
+const BADGES_JOGADORES = ["bg-green", "bg-red", "bg-gold", "bg-green", "bg-red"];
 
 let inscricaoAtual = null;
 let pagamentoConfirmadoAtual = false;
@@ -160,6 +160,8 @@ function atualizarFormularioInscricaoDinamico() {
     setTxt("navEquipesLabel", "Equipes");
     setTxt("mobileEquipesLabel", "👥 Equipes");
     setTxt("heroCtaInscrever", "⚡ Ver Inscrições");
+    setTxt("heroDataCampMini", "Confira na agenda oficial");
+    setTxt("heroStatusInscMini", "Sem inscrições no momento");
     setTxt("metricDuplas", "0");
     setTxt("metricEquipesLabel", "vagas ocupadas");
     setTxt("metricValor", "--");
@@ -200,7 +202,10 @@ function atualizarFormularioInscricaoDinamico() {
 
   setTxt("navEquipesLabel", cat.plural);
   setTxt("mobileEquipesLabel", `👥 ${cat.plural}`);
-  setTxt("heroCtaInscrever", abertas ? `⚡ Inscrever ${cat.sua.toLowerCase()}` : (lotado ? "🔒 Vagas Esgotadas" : "📅 Ver Campeonato"));
+  setTxt("heroCtaInscrever", abertas ? `⚡ Inscrever ${cat.sua.toLowerCase()} →` : (lotado ? "🔒 Vagas Esgotadas" : "📅 Ver Campeonato"));
+  setTxt("heroDataCampMini", estadoSite.dia_campeonato || "Confira na agenda");
+  setTxt("heroStatusInscMini", abertas ? `Abertas (${ocupadas}/${totais})` : (lotado ? "Vagas esgotadas" : `Abre em ${estadoSite.data_lancamento || "breve"}`));
+
   setTxt("metricDuplas", `${ocupadas}/${totais}`);
   setTxt("metricEquipesLabel", `${cat.plural.toLowerCase()} inscritas`);
   setTxt("metricValor", valPessoaFmt);
@@ -216,12 +221,12 @@ function atualizarFormularioInscricaoDinamico() {
   const contadorResumoEl = document.getElementById("contadorVagasResumo");
   if (contadorResumoEl) {
     contadorResumoEl.textContent = `${ocupadas}/${totais}`;
-    contadorResumoEl.style.color = lotado ? "#ef4444" : "#0fe814";
+    contadorResumoEl.style.color = lotado ? "#e11d1d" : "#16c638";
   }
 
   const tituloPrincipal = document.getElementById("inscreverTituloPrincipal");
   if (tituloPrincipal) {
-    tituloPrincipal.innerHTML = `INSCREVA <span class="c-yellow">${cat.sua}</span>`;
+    tituloPrincipal.innerHTML = `INSCREVA <span class="c-green">${cat.sua}</span>`;
   }
 
   setTxt("subTotalDuplaText", valTotalFmt);
@@ -363,6 +368,7 @@ async function sincronizarComBot() {
     setTxt("heroMembrosCount", membrosTotal);
     setTxt("metricMembros", membrosTotal);
     setTxt("metricOnline", onlineAgora);
+    setTxt("discordCardOnline", onlineAgora);
     setTxt("bannerOnlineText", `${onlineAgora} pessoas online agora.`);
 
     if (conviteUrl) {
@@ -389,7 +395,6 @@ function renderizarEventosRolando() {
 
   let cardsHtml = "";
 
-  // Card principal do campeonato criado pelo /inscricao
   if (estadoSite.inscricao_criada) {
     const tam = [2, 3, 4, 5].includes(Number(estadoSite.tamanho_equipe)) ? Number(estadoSite.tamanho_equipe) : 2;
     const cat = CATEGORIAS_MAP[tam];
@@ -442,7 +447,6 @@ function renderizarEventosRolando() {
     `;
   }
 
-  // Cards extras publicados pelo /publicar-evento-site
   if (listaExtras.length > 0) {
     cardsHtml += listaExtras
       .map(
@@ -462,8 +466,8 @@ function renderizarEventosRolando() {
   if (container) {
     if (!cardsHtml) {
       container.innerHTML = `
-        <div class="info-panel panel-blue empty-full-panel">
-          <h3>🏐 Nenhum evento ativo no momento</h3>
+        <div class="info-panel panel-green empty-full-panel">
+          <h3>🏆 Nenhum evento ativo no momento</h3>
           <p>Fique ligado no nosso Discord! Assim que abrirmos inscrições ou votações, elas aparecerão aqui automaticamente.</p>
         </div>`;
     } else {
@@ -489,7 +493,7 @@ function renderizarEventosRolando() {
       agendaHtml += listaExtras
         .map(
           (ev) => `
-          <div class="info-panel panel-green">
+          <div class="info-panel panel-gold">
             <h3>🏆 ${ev.titulo}</h3>
             <p>📅 <strong>Data:</strong> ${ev.data || ev.destaque || "Em breve"}</p>
             <p>📍 <strong>Local/Formato:</strong> ${ev.local || "Discord Just VDA"}</p>
@@ -511,7 +515,7 @@ function renderizarHallDaFama() {
 
   if (!estadoSite.hall_da_fama || estadoSite.hall_da_fama.length === 0) {
     container.innerHTML = `
-      <div class="info-panel panel-yellow empty-hall-panel">
+      <div class="info-panel panel-gold empty-hall-panel">
         <h3>🏆 Hall da Fama Vazio</h3>
         <p>Ainda não há campeões registrados. Os vencedores da próxima Copa Just VDA aparecerão eternizados aqui!</p>
       </div>`;
@@ -523,13 +527,13 @@ function renderizarHallDaFama() {
       (item, i) => `
       <div class="hall-row ${i === 0 ? "rank-1" : ""}">
         <div class="hall-left">
-          <span class="rank-pos ${i === 0 ? "c-yellow" : ""}">${i + 1}</span>
+          <span class="rank-pos ${i === 0 ? "c-gold" : ""}">${i + 1}</span>
           <div>
             <strong>${item.dupla}</strong>
             <small>${item.jogadores}</small>
           </div>
         </div>
-        <span class="hall-score ${i === 0 ? "c-yellow" : ""}">${item.titulos}</span>
+        <span class="hall-score ${i === 0 ? "c-gold" : ""}">${item.titulos}</span>
       </div>
     `
     )
@@ -541,13 +545,13 @@ function renderizarDuplas() {
   if (!grid) return;
 
   if (!estadoSite.inscricao_criada) {
-    grid.innerHTML = `<div class="info-panel panel-yellow"><p>No momento, sem inscrições disponíveis.</p></div>`;
+    grid.innerHTML = `<div class="info-panel panel-gold"><p>No momento, sem inscrições disponíveis.</p></div>`;
     return;
   }
 
   const lista = estadoSite.duplas_inscritas || [];
   if (lista.length === 0) {
-    grid.innerHTML = `<div class="info-panel panel-yellow"><p>Nenhuma equipe confirmada ainda (0/${estadoSite.vagas_totais} vagas). Seja a primeira a garantir vaga!</p></div>`;
+    grid.innerHTML = `<div class="info-panel panel-green"><p>Nenhuma equipe confirmada ainda (0/${estadoSite.vagas_totais} vagas). Seja a primeira a garantir vaga!</p></div>`;
     return;
   }
 
@@ -559,7 +563,7 @@ function renderizarDuplas() {
            <p>👤 <strong>${d.jogador2_nick || "-"}</strong> (@${d.jogador2_discord || "-"})</p>`;
 
       return `
-        <div class="info-panel panel-blue">
+        <div class="info-panel panel-green">
           <h3>Equipe ${String(d.numero_equipe).padStart(2, "0")} • ${d.nome_dupla}</h3>
           ${jogadoresHtml}
         </div>
