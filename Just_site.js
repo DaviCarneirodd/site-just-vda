@@ -46,6 +46,14 @@ function formatarReaisJS(valor) {
   return Number(valor || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
 
+function escaparHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
 function modalPixEstaAberto() {
   const modal = document.getElementById("modalPix");
   return modal && !modal.classList.contains("hidden") && Boolean(inscricaoAtual) && !pagamentoConfirmadoAtual;
@@ -270,8 +278,12 @@ function atualizarFormularioInscricaoDinamico() {
 
   setTxt("campFormatoTitulo", `🏐 ${totais} ${cat.plural} (${cat.mod})`);
   setTxt("campValorTitulo", `💸 Inscrição ${valPessoaFmt} / jogador`);
-  setTxt("tituloAbaEquipes", `${cat.plural.toUpperCase()} INSCRITAS`);
-  setTxt("subtituloAbaEquipes", `Lista oficial das equipes confirmadas (${ocupadas}/${totais} vagas ocupadas).`);
+
+  const tituloEquipesEl = document.getElementById("tituloAbaEquipes");
+  if (tituloEquipesEl) {
+    tituloEquipesEl.innerHTML = `${cat.plural.toUpperCase()} <span class="c-green">CONFIRMADAS</span>`;
+  }
+  setTxt("subtituloAbaEquipes", `Só aparecem aqui as ${cat.plural.toLowerCase()} com pagamento aprovado.`);
   setTxt("regModalidadeTexto", cat.mod);
   setTxt("regLimiteDuplas", `${totais} ${cat.plural.toLowerCase()}`);
   setTxt("regValorDupla", `${valTotalFmt} por ${cat.min}`);
@@ -442,6 +454,11 @@ async function sincronizarComBot() {
     atualizarFormularioInscricaoDinamico();
     renderizarEventosRolando();
     renderizarHallDaFama();
+
+    const secDuplas = document.getElementById("sec-duplas");
+    if (secDuplas && secDuplas.classList.contains("active")) {
+      renderizarDuplas();
+    }
   } catch (err) {
     atualizarFormularioInscricaoDinamico();
     if (!botConectadoComSucesso) {
@@ -451,7 +468,7 @@ async function sincronizarComBot() {
 }
 
 // ============================================================================
-// RENDERIZAÇÃO DE "O QUE TÁ ROLANDO" (TODOS OS CAMPEONATOS EM ORDEM)
+// RENDERIZAÇÃO DE "O QUE TÁ ROLANDO"
 // ============================================================================
 function renderizarEventosRolando() {
   const container = document.getElementById("rolandoCardsContainer");
@@ -502,7 +519,7 @@ function renderizarEventosRolando() {
             <div class="event-meta-list">
               <div class="event-meta-row">
                 <span>🏆 Dia do campeonato</span>
-                <strong>${c.dia_campeonato || "A definir"}</strong>
+                <strong>${escaparHtml(c.dia_campeonato) || "A definir"}</strong>
               </div>
               <div class="event-meta-row">
                 <span>💵 Taxa de inscrição</span>
@@ -525,10 +542,10 @@ function renderizarEventosRolando() {
       .map(
         (ev, idx) => `
         <div class="event-card ${idx % 2 === 0 ? "card-accent-yellow" : "card-accent-red"}" onclick="navegarPara('inscrever')">
-          <span class="event-badge ${idx % 2 === 0 ? "badge-blue" : "badge-red"}">${ev.etiqueta || "EVENTO OFICIAL"}</span>
-          <h3 class="event-title">${ev.titulo}</h3>
-          <p class="event-text">${ev.descricao || `${ev.local || ""} • Premiação: ${ev.premio || "A definir"}`}</p>
-          ${ev.destaque || ev.data ? `<div class="event-counter"><strong>${ev.destaque || ev.data}</strong></div>` : ""}
+          <span class="event-badge ${idx % 2 === 0 ? "badge-blue" : "badge-red"}">${escaparHtml(ev.etiqueta || "EVENTO OFICIAL")}</span>
+          <h3 class="event-title">${escaparHtml(ev.titulo)}</h3>
+          <p class="event-text">${escaparHtml(ev.descricao || `${ev.local || ""} • Premiação: ${ev.premio || "A definir"}`)}</p>
+          ${ev.destaque || ev.data ? `<div class="event-counter"><strong>${escaparHtml(ev.destaque || ev.data)}</strong></div>` : ""}
           <span class="bg-yellow-btn">Ver detalhes →</span>
         </div>
       `
@@ -562,7 +579,7 @@ function renderizarEventosRolando() {
             <div class="info-panel ${c.inscricoes_abertas ? "panel-green" : "panel-red"}">
               <h3>🏆 Copa Just VDA (${cat.plural} • ${cat.mod})</h3>
               <p>📌 <strong>Status:</strong> ${stTxt}</p>
-              <p>🏐 <strong>Dia do campeonato:</strong> ${c.dia_campeonato || "Em breve"}</p>
+              <p>🏐 <strong>Dia do campeonato:</strong> ${escaparHtml(c.dia_campeonato) || "Em breve"}</p>
               <p>👥 <strong>Vagas:</strong> ${c.vagas_ocupadas}/${c.vagas_totais}</p>
             </div>
           `;
@@ -574,10 +591,10 @@ function renderizarEventosRolando() {
         .map(
           (ev) => `
           <div class="info-panel panel-gold">
-            <h3>🏆 ${ev.titulo}</h3>
-            <p>📅 <strong>Data:</strong> ${ev.data || ev.destaque || "Em breve"}</p>
-            <p>📍 <strong>Local/Formato:</strong> ${ev.local || "Discord Just VDA"}</p>
-            <p>💰 <strong>Premiação:</strong> ${ev.premio || "A definir"}</p>
+            <h3>🏆 ${escaparHtml(ev.titulo)}</h3>
+            <p>📅 <strong>Data:</strong> ${escaparHtml(ev.data || ev.destaque || "Em breve")}</p>
+            <p>📍 <strong>Local/Formato:</strong> ${escaparHtml(ev.local || "Discord Just VDA")}</p>
+            <p>💰 <strong>Premiação:</strong> ${escaparHtml(ev.premio || "A definir")}</p>
           </div>
         `
         )
@@ -609,51 +626,121 @@ function renderizarHallDaFama() {
         <div class="hall-left">
           <span class="rank-pos ${i === 0 ? "c-gold" : ""}">${i + 1}</span>
           <div>
-            <strong>${item.dupla}</strong>
-            <small>${item.jogadores}</small>
+            <strong>${escaparHtml(item.dupla)}</strong>
+            <small>${escaparHtml(item.jogadores)}</small>
           </div>
         </div>
-        <span class="hall-score ${i === 0 ? "c-gold" : ""}">${item.titulos}</span>
+        <span class="hall-score ${i === 0 ? "c-gold" : ""}">${escaparHtml(item.titulos)}</span>
       </div>
     `
     )
     .join("");
 }
 
+// ============================================================================
+// ABA DUPLAS / EQUIPES CONFIRMADAS (BARRA PROGRESSIVA + LOGO + NICKS COM &)
+// ============================================================================
+function obterIniciaisEquipe(nome) {
+  const palavras = String(nome || "EQ").trim().split(/\s+/);
+  if (palavras.length >= 2) {
+    return (palavras[0][0] + palavras[1][0]).toUpperCase();
+  }
+  return String(nome || "EQ").slice(0, 2).toUpperCase();
+}
+
 function renderizarDuplas() {
   const grid = document.getElementById("listaDuplasGrid");
+  const atualEl = document.getElementById("duplasVagasAtual");
+  const totalEl = document.getElementById("duplasVagasTotal");
+  const badgeEl = document.getElementById("duplasStatusBadge");
+  const fillEl = document.getElementById("duplasProgressBarFill");
+  const dirEl = document.getElementById("duplasConfirmadasDireita");
+  const buscaInput = document.getElementById("inputBuscaEquipe");
+
   if (!grid) return;
 
   const camp = obterCampeonatoSelecionadoOuAtivo();
   if (!camp) {
-    grid.innerHTML = `<div class="info-panel panel-gold"><p>No momento, sem inscrições disponíveis.</p></div>`;
+    if (atualEl) atualEl.textContent = "0";
+    if (totalEl) totalEl.textContent = " / 0 duplas";
+    if (badgeEl) badgeEl.innerHTML = `<span class="status-dot-red"></span> Sem inscrições no momento`;
+    if (fillEl) fillEl.style.width = "0%";
+    if (dirEl) dirEl.innerHTML = `<strong>0</strong> duplas confirmadas`;
+    grid.innerHTML = `<div class="info-panel panel-gold" style="grid-column: 1 / -1;"><p>No momento, sem inscrições disponíveis.</p></div>`;
     return;
   }
 
-  const lista = camp.duplas_inscritas || [];
-  if (lista.length === 0) {
-    grid.innerHTML = `<div class="info-panel panel-green"><p>Nenhuma equipe confirmada ainda (0/${camp.vagas_totais} vagas). Seja a primeira a garantir vaga!</p></div>`;
+  const tam = [2, 3, 4, 5].includes(Number(camp.tamanho_equipe)) ? Number(camp.tamanho_equipe) : 2;
+  const cat = CATEGORIAS_MAP[tam];
+  const listaBruta = camp.duplas_inscritas || [];
+  const confirmadas = listaBruta.length;
+  const totais = Math.max(1, Number(camp.vagas_totais || 1));
+  const pct = Math.min(100, Math.round((confirmadas / totais) * 100));
+  const abertas = Boolean(camp.inscricoes_abertas) && confirmadas < totais;
+
+  if (atualEl) atualEl.textContent = String(confirmadas);
+  if (totalEl) totalEl.textContent = ` / ${totais} ${cat.plural.toLowerCase()}`;
+  if (fillEl) fillEl.style.width = `${pct}%`;
+
+  if (badgeEl) {
+    badgeEl.innerHTML = abertas
+      ? `<span class="status-dot-green"></span> Inscrições abertas`
+      : `<span class="status-dot-red"></span> Inscrições fechadas`;
+  }
+
+  if (dirEl) {
+    dirEl.innerHTML = `<strong>${confirmadas}</strong> ${confirmadas === 1 ? cat.singular.toLowerCase() + " confirmada" : cat.plural.toLowerCase() + " confirmadas"}`;
+  }
+
+  const termoBusca = (buscaInput?.value || "").trim().toLowerCase();
+  const filtradas = listaBruta.filter((d) => {
+    if (!termoBusca) return true;
+    const nomeEq = String(d.nome_dupla || "").toLowerCase();
+    const nicks = (d.jogadores || []).map((j) => String(j.nick || "").toLowerCase()).join(" ");
+    return nomeEq.includes(termoBusca) || nicks.includes(termoBusca);
+  });
+
+  if (filtradas.length === 0) {
+    grid.innerHTML = `
+      <div class="info-panel panel-green" style="grid-column: 1 / -1; text-align: center;">
+        <p>${confirmadas === 0 ? `Nenhuma ${cat.singular.toLowerCase()} confirmada ainda (${confirmadas}/${totais} vagas). Seja a primeira a garantir vaga!` : "Nenhuma equipe encontrada com esse filtro."}</p>
+      </div>`;
     return;
   }
 
-  grid.innerHTML = lista
-    .map((d) => {
-      const jogadoresHtml = (d.jogadores && d.jogadores.length > 0)
-        ? d.jogadores.map((j) => `<p>👤 <strong>${j.nick}</strong> (@${j.discord})</p>`).join("")
-        : `<p>👤 <strong>${d.jogador1_nick || "-"}</strong> (@${d.jogador1_discord || "-"})</p>
-           <p>👤 <strong>${d.jogador2_nick || "-"}</strong> (@${d.jogador2_discord || "-"})</p>`;
+  grid.innerHTML = filtradas
+    .map((d, idx) => {
+      const listaJogs = (d.jogadores && d.jogadores.length > 0)
+        ? d.jogadores.map((j) => escaparHtml(j.nick)).filter(Boolean)
+        : [escaparHtml(d.jogador1_nick), escaparHtml(d.jogador2_nick)].filter(Boolean);
+
+      const nicksComEComercial = listaJogs.join(" & ") || "Jogadores confirmados";
+      const numOrdem = d.numero_equipe || (idx + 1);
+      const temLogo = d.logo && typeof d.logo === "string" && d.logo.startsWith("data:image");
+
+      const logoHtml = temLogo
+        ? `<img src="${d.logo}" alt="${escaparHtml(d.nome_dupla)}" />`
+        : `<span>${escaparHtml(obterIniciaisEquipe(d.nome_dupla))}</span>`;
 
       return `
-        <div class="info-panel panel-green">
-          <h3>Equipe ${String(d.numero_equipe).padStart(2, "0")} • ${d.nome_dupla}</h3>
-          ${jogadoresHtml}
+        <div class="team-compact-card">
+          <div class="team-compact-logo">
+            ${logoHtml}
+          </div>
+          <div class="team-compact-info">
+            <div class="team-compact-name" title="${escaparHtml(d.nome_dupla)}">${escaparHtml(d.nome_dupla)}</div>
+            <div class="team-compact-players">${nicksComEComercial}</div>
+          </div>
+          <span class="team-compact-number">#${numOrdem}</span>
         </div>
       `;
     })
     .join("");
 }
 
-// Upload e compressão automática da logo para 500x500 px (evita estourar o limite de tamanho)
+window.renderizarDuplas = renderizarDuplas;
+
+// Upload e compressão automática da logo para 500x500 px
 const logoInput = document.getElementById("logoInput");
 if (logoInput) {
   logoInput.addEventListener("change", function () {
@@ -689,6 +776,7 @@ if (logoInput) {
     reader.readAsDataURL(file);
   });
 }
+
 // ============================================================================
 // TIMER REGRESSIVO DE 15 MINUTOS + POLLING DO PIX
 // ============================================================================
@@ -760,7 +848,7 @@ function concluirEFecharModalPorPagamento(dadosConfirmados) {
   if (modalSucesso) {
     document.getElementById("sucessoPopTitulo").textContent = "Pagamento realizado! 🎉";
     document.getElementById("sucessoPopMensagem").innerHTML =
-      `Pronto! No servidor do Discord o(a) senhor(a) já está disponível com o cargo <strong>@Inscritos</strong> e a call privada <strong>${nomeEq} • Equipe ${numEq}</strong> liberada. Aproveite o campeonato! 🏆`;
+      `Pronto! No servidor do Discord o(a) senhor(a) já está disponível com o cargo <strong>@Inscritos</strong> e a call privada <strong>${escaparHtml(nomeEq)} • Equipe ${numEq}</strong> liberada. Aproveite o campeonato! 🏆`;
     modalSucesso.classList.remove("hidden");
   }
 
