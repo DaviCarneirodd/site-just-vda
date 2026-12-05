@@ -1933,6 +1933,211 @@ input:-webkit-autofill:active {
   to { transform: rotate(360deg); }
 }
 
+/* =========================================================
+   SELETOR DE MODALIDADE E PÓDIO + TABELA TOP 10 DO RANKING
+========================================================= */
+.ranking-mode-selector {
+  display: inline-flex;
+  gap: 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: 14px;
+  padding: 6px;
+  margin-bottom: 26px;
+  flex-wrap: wrap;
+}
+
+.rm-tab {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--muted);
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 800;
+  font-size: 0.88rem;
+  padding: 10px 18px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.rm-tab:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.rm-tab.active {
+  background: linear-gradient(135deg, rgba(22, 198, 56, 0.22), rgba(250, 204, 21, 0.22));
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.podium-three-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr 1fr;
+  gap: 20px;
+  align-items: end;
+  margin-bottom: 30px;
+}
+
+.podium-card {
+  background: var(--bg-card);
+  border: 1.5px solid var(--border-light);
+  border-radius: 20px;
+  padding: 26px 20px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.podium-card.podium-1 {
+  background: linear-gradient(180deg, rgba(250, 204, 21, 0.28), #0d120f 85%);
+  border: 2px solid var(--gold);
+  padding: 34px 22px;
+  box-shadow: 0 18px 45px rgba(250, 204, 21, 0.2);
+}
+
+.podium-card.podium-2 {
+  border-top: 3px solid #cbd5e1;
+}
+
+.podium-card.podium-3 {
+  border-top: 3px solid #d97706;
+}
+
+.podium-rank-num {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 900;
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.podium-1 .podium-rank-num {
+  color: var(--gold);
+  font-size: 2.5rem;
+}
+
+.podium-logo {
+  width: 68px;
+  height: 68px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 2px solid rgba(255, 255, 255, 0.16);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 900;
+  font-size: 1.3rem;
+}
+
+.podium-1 .podium-logo {
+  border-color: var(--gold);
+  width: 78px;
+  height: 78px;
+}
+
+.podium-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.podium-team-title {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 900;
+  font-size: 1.12rem;
+  color: #ffffff;
+}
+
+.podium-players-sub {
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+.podium-stats-line {
+  display: flex;
+  gap: 12px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #e5e7eb;
+  margin-top: 4px;
+}
+
+.ranking-table-wrapper {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: 18px;
+  overflow-x: auto;
+}
+
+.ranking-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  min-width: 620px;
+}
+
+.ranking-table th {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--muted);
+  text-transform: uppercase;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.ranking-table td {
+  padding: 14px 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 0.92rem;
+}
+
+.ranking-table tr:last-child td {
+  border-bottom: none;
+}
+
+.rk-team-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.rk-mini-logo {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: rgba(22, 198, 56, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 900;
+  font-size: 0.82rem;
+  flex-shrink: 0;
+}
+
+.rk-mini-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.rk-team-cell small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.hall-row-left-group {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
 /* RESPONSIVIDADE */
 @media (max-width: 1120px) {
   .teams-four-grid {
