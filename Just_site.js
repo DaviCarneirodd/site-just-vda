@@ -19,17 +19,18 @@ let logoBase64 = null;
 let ultimoTamanhoRenderizado = 0;
 let ultimoValorRenderizado = -1;
 let botConectadoComSucesso = false;
+let campeonatoSelecionadoId = "";
 
 let estadoSite = {
   membros_total: 0,
   online_agora: 0,
   convite_url: "https://discord.gg/aR6Rff5yGM",
   inscricao_criada: false,
+  campeonato_ativo_id: "",
+  campeonatos: [],
   inscricoes_abertas: false,
   lotado_definitivo: false,
   lotado_temporario: false,
-  motivo_fechamento: "sem_inscricao",
-  data_lancamento: "",
   dia_campeonato: "",
   tamanho_equipe: 2,
   valor_por_pessoa: 0.0,
@@ -51,7 +52,7 @@ function modalPixEstaAberto() {
 }
 
 // ============================================================================
-// MENU MOBILE E NAVEGAÇÃO ENTRE ABAS (SUPORTA CLIQUE E HASH DA URL)
+// MENU MOBILE E NAVEGAÇÃO ENTRE ABAS
 // ============================================================================
 function fecharMenuMobile() {
   const mobileDropdown = document.getElementById("mobileDropdown");
@@ -87,6 +88,16 @@ function navegarPara(secaoId, atualizarHash = true) {
 }
 
 window.navegarPara = navegarPara;
+
+function abrirCampeonatoNaInscricao(campId) {
+  if (campId) {
+    campeonatoSelecionadoId = campId;
+    atualizarFormularioInscricaoDinamico();
+  }
+  navegarPara("inscrever", true);
+}
+
+window.abrirCampeonatoNaInscricao = abrirCampeonatoNaInscricao;
 
 function inicializarNavegacao() {
   const mobileDotsBtn = document.getElementById("mobileDotsBtn");
@@ -167,6 +178,17 @@ window.addEventListener("scroll", () => {
 // ============================================================================
 // RENDERIZAÇÃO DINÂMICA DO SITE E DA ABA INSCREVER-SE
 // ============================================================================
+function obterCampeonatoSelecionadoOuAtivo() {
+  const lista = estadoSite.campeonatos || [];
+  if (lista.length === 0) return null;
+
+  if (campeonatoSelecionadoId) {
+    const achado = lista.find((c) => c.id === campeonatoSelecionadoId);
+    if (achado) return achado;
+  }
+  return lista[0];
+}
+
 function atualizarFormularioInscricaoDinamico() {
   const semInscricaoBox = document.getElementById("estadoSemInscricaoBox");
   const conteudoAtivoBox = document.getElementById("conteudoInscricaoAtiva");
@@ -177,7 +199,9 @@ function atualizarFormularioInscricaoDinamico() {
     if (el) el.textContent = val;
   };
 
-  if (!estadoSite.inscricao_criada) {
+  const camp = obterCampeonatoSelecionadoOuAtivo();
+
+  if (!camp) {
     if (semInscricaoBox) semInscricaoBox.classList.remove("hidden");
     if (conteudoAtivoBox) conteudoAtivoBox.classList.add("hidden");
     if (heroPillsContainer) heroPillsContainer.classList.add("hidden");
@@ -206,23 +230,25 @@ function atualizarFormularioInscricaoDinamico() {
     return;
   }
 
+  campeonatoSelecionadoId = camp.id;
+
   if (semInscricaoBox) semInscricaoBox.classList.add("hidden");
   if (conteudoAtivoBox) conteudoAtivoBox.classList.remove("hidden");
   if (heroPillsContainer) heroPillsContainer.classList.remove("hidden");
 
-  const tam = [2, 3, 4, 5].includes(Number(estadoSite.tamanho_equipe)) ? Number(estadoSite.tamanho_equipe) : 2;
-  const valPessoa = Number(estadoSite.valor_por_pessoa ?? 0.0);
+  const tam = [2, 3, 4, 5].includes(Number(camp.tamanho_equipe)) ? Number(camp.tamanho_equipe) : 2;
+  const valPessoa = Number(camp.valor_por_pessoa ?? 0.0);
   const valTotal = Math.round(valPessoa * tam * 100) / 100;
   const cat = CATEGORIAS_MAP[tam];
 
   const valPessoaFmt = formatarReaisJS(valPessoa);
   const valTotalFmt = formatarReaisJS(valTotal);
 
-  const ocupadas = Number(estadoSite.duplas_camp ?? 0);
-  const totais = Number(estadoSite.vagas_totais ?? 0);
-  const lotadoDef = Boolean(estadoSite.lotado_definitivo);
-  const lotadoTemp = Boolean(estadoSite.lotado_temporario);
-  const abertas = Boolean(estadoSite.inscricoes_abertas) && !lotadoDef && !lotadoTemp;
+  const ocupadas = Number(camp.vagas_ocupadas ?? 0);
+  const totais = Number(camp.vagas_totais ?? 0);
+  const lotadoDef = Boolean(camp.lotado_definitivo);
+  const lotadoTemp = Boolean(camp.lotado_temporario);
+  const abertas = Boolean(camp.inscricoes_abertas) && !lotadoDef && !lotadoTemp;
 
   setTxt("heroVagasPill", `${totais} ${cat.plural.toUpperCase()}`);
   setTxt("heroValorPill", `PIX ${valPessoaFmt.toUpperCase()}`);
@@ -233,10 +259,10 @@ function atualizarFormularioInscricaoDinamico() {
     "heroCtaInscrever",
     abertas ? `⚡ Inscrever ${cat.sua.toLowerCase()} →` : (lotadoTemp ? "⏳ Última Vaga em Pagamento" : (lotadoDef ? "🔒 Vagas Esgotadas" : "📅 Ver Campeonato"))
   );
-  setTxt("heroDataCampMini", estadoSite.dia_campeonato || "Confira na agenda");
+  setTxt("heroDataCampMini", camp.dia_campeonato || "Confira na agenda");
   setTxt(
     "heroStatusInscMini",
-    abertas ? `Abertas (${ocupadas}/${totais})` : (lotadoTemp ? "Última vaga em pagamento..." : (lotadoDef ? "Vagas esgotadas" : `Abre em ${estadoSite.data_lancamento || "breve"}`))
+    abertas ? `Abertas (${ocupadas}/${totais})` : (lotadoTemp ? "Última vaga em pagamento..." : (lotadoDef ? "Vagas esgotadas" : (camp.liberacao_prevista ? `Abre dia ${camp.liberacao_prevista}` : "Abre após 1 dia de pausa")))
   );
 
   setTxt("metricDuplas", `${ocupadas}/${totais}`);
@@ -287,9 +313,9 @@ function atualizarFormularioInscricaoDinamico() {
         setTxt("tituloAvisoEncerrado", "🔒 Vagas já foram fechadas!");
         setTxt("textoAvisoEncerrado", "Vagas já foram fechadas, espere até o próximo campeonato.");
       } else {
-        const dtLanc = estadoSite.data_lancamento ? `em ${estadoSite.data_lancamento}` : "em breve";
+        const prevTxt = camp.liberacao_prevista ? `no dia ${camp.liberacao_prevista} (após 1 dia de pausa)` : "após 1 dia de pausa do campeonato anterior";
         setTxt("tituloAvisoEncerrado", "📅 Inscrições ainda não abertas!");
-        setTxt("textoAvisoEncerrado", `As inscrições abrirão ${dtLanc}. Dia do campeonato: ${estadoSite.dia_campeonato || "a confirmar"}.`);
+        setTxt("textoAvisoEncerrado", `Esta edição (Dia ${camp.dia_campeonato || "a confirmar"}) abrirá automaticamente ${prevTxt}.`);
       }
     } else {
       avisoFechado.classList.add("hidden");
@@ -305,7 +331,9 @@ function atualizarFormularioInscricaoDinamico() {
     } else if (lotadoDef) {
       btnPagar.textContent = "🔒 Vagas Fechadas — Aguarde o Próximo Campeonato";
     } else {
-      btnPagar.textContent = `📅 Abertura das Inscrições: ${estadoSite.data_lancamento || "Em breve"}`;
+      btnPagar.textContent = camp.liberacao_prevista
+        ? `📅 Liberação automática dia ${camp.liberacao_prevista}`
+        : `📅 Abre após 1 dia de pausa • Dia ${camp.dia_campeonato || ""}`;
     }
   }
 
@@ -355,7 +383,7 @@ function atualizarFormularioInscricaoDinamico() {
 }
 
 // ============================================================================
-// SINCRONIZAÇÃO EM TEMPO REAL COM O BOT DO DISCORD (RECONEXÃO AUTOMÁTICA)
+// SINCRONIZAÇÃO EM TEMPO REAL COM O BOT DO DISCORD
 // ============================================================================
 async function sincronizarComBot() {
   try {
@@ -370,32 +398,26 @@ async function sincronizarComBot() {
     const membrosTotal = raw.membros_total ?? raw.membros_totais ?? 0;
     const onlineAgora = raw.online_agora ?? raw.membros_online ?? 0;
     const conviteUrl = raw.convite_url || raw.convite_discord || estadoSite.convite_url;
-    const inscricaoCriada = Boolean(raw.inscricao_criada);
-    const duplasCamp = Number(raw.duplas_camp ?? raw.vagas_ocupadas ?? 0);
-    const vagasTotais = Number(raw.vagas_totais ?? 0);
-    const tamanhoEquipe = [2, 3, 4, 5].includes(Number(raw.tamanho_equipe)) ? Number(raw.tamanho_equipe) : 2;
-    const valorPorPessoa = raw.valor_por_pessoa !== undefined ? Number(raw.valor_por_pessoa) : 0.0;
-    const valorTotalEquipe = raw.valor_total_equipe !== undefined ? Number(raw.valor_total_equipe) : Math.round(valorPorPessoa * tamanhoEquipe * 100) / 100;
-    const eventosLista = raw.eventos_rolando || raw.eventos || [];
+    const campeonatosLista = Array.isArray(raw.campeonatos) ? raw.campeonatos : [];
 
     estadoSite = {
       ...estadoSite,
       membros_total: membrosTotal,
       online_agora: onlineAgora,
       convite_url: conviteUrl,
-      inscricao_criada: inscricaoCriada,
+      inscricao_criada: campeonatosLista.length > 0,
+      campeonato_ativo_id: raw.campeonato_ativo_id || (campeonatosLista[0]?.id || ""),
+      campeonatos: campeonatosLista,
       inscricoes_abertas: Boolean(raw.inscricoes_abertas),
       lotado_definitivo: Boolean(raw.lotado_definitivo),
       lotado_temporario: Boolean(raw.lotado_temporario),
-      motivo_fechamento: raw.motivo_fechamento || "sem_inscricao",
-      data_lancamento: raw.data_lancamento || "",
       dia_campeonato: raw.dia_campeonato || "",
-      tamanho_equipe: tamanhoEquipe,
-      valor_por_pessoa: valorPorPessoa,
-      valor_total_equipe: valorTotalEquipe,
-      duplas_camp: duplasCamp,
-      vagas_totais: vagasTotais,
-      eventos_rolando: eventosLista,
+      tamanho_equipe: raw.tamanho_equipe || 2,
+      valor_por_pessoa: raw.valor_por_pessoa || 0.0,
+      valor_total_equipe: raw.valor_total_equipe || 0.0,
+      duplas_camp: raw.duplas_camp || 0,
+      vagas_totais: raw.vagas_totais || 0,
+      eventos_rolando: raw.eventos_rolando || raw.eventos || [],
       duplas_inscritas: raw.duplas_inscritas || [],
       hall_da_fama: raw.hall_da_fama || []
     };
@@ -429,68 +451,73 @@ async function sincronizarComBot() {
 }
 
 // ============================================================================
-// RENDERIZAÇÃO DE "O QUE TÁ ROLANDO"
+// RENDERIZAÇÃO DE "O QUE TÁ ROLANDO" (TODOS OS CAMPEONATOS EM ORDEM)
 // ============================================================================
 function renderizarEventosRolando() {
   const container = document.getElementById("rolandoCardsContainer");
   const agendaContainer = document.getElementById("agendaEventosLista");
+  const camps = estadoSite.campeonatos || [];
   const listaExtras = estadoSite.eventos_rolando || [];
 
   let cardsHtml = "";
 
-  if (estadoSite.inscricao_criada) {
-    const tam = [2, 3, 4, 5].includes(Number(estadoSite.tamanho_equipe)) ? Number(estadoSite.tamanho_equipe) : 2;
-    const cat = CATEGORIAS_MAP[tam];
-    const valPessoaFmt = formatarReaisJS(estadoSite.valor_por_pessoa);
-    const valTotalFmt = formatarReaisJS(estadoSite.valor_total_equipe);
-    const ocupadas = Number(estadoSite.duplas_camp ?? 0);
-    const totais = Number(estadoSite.vagas_totais ?? 0);
-    const lotadoDef = Boolean(estadoSite.lotado_definitivo);
-    const lotadoTemp = Boolean(estadoSite.lotado_temporario);
-    const abertas = Boolean(estadoSite.inscricoes_abertas) && !lotadoDef && !lotadoTemp;
+  if (camps.length > 0) {
+    cardsHtml += camps
+      .map((c) => {
+        const tam = [2, 3, 4, 5].includes(Number(c.tamanho_equipe)) ? Number(c.tamanho_equipe) : 2;
+        const cat = CATEGORIAS_MAP[tam];
+        const valPessoaFmt = formatarReaisJS(c.valor_por_pessoa);
+        const valTotalFmt = formatarReaisJS(c.valor_total_equipe);
+        const ocupadas = Number(c.vagas_ocupadas ?? 0);
+        const totais = Number(c.vagas_totais ?? 0);
+        const lotadoDef = Boolean(c.lotado_definitivo);
+        const lotadoTemp = Boolean(c.lotado_temporario);
+        const abertas = Boolean(c.inscricoes_abertas) && !lotadoDef && !lotadoTemp;
 
-    const classeBorda = abertas ? "card-status-open" : "card-status-closed";
-    const badgeClasse = abertas ? "badge-green" : "badge-red";
-    const badgeTexto = abertas
-      ? "🟢 INSCRIÇÕES ABERTAS"
-      : (lotadoTemp ? "⏳ ÚLTIMA VAGA EM PAGAMENTO" : (lotadoDef ? "🔴 VAGAS ESGOTADAS" : "🔴 EM BREVE • INSCRIÇÕES FECHADAS"));
+        const classeBorda = abertas ? "card-status-open" : "card-status-closed";
+        const badgeClasse = abertas ? "badge-green" : "badge-red";
+        const badgeTexto = abertas
+          ? "🟢 INSCRIÇÕES ABERTAS"
+          : (lotadoTemp
+              ? "⏳ ÚLTIMA VAGA EM PAGAMENTO"
+              : (lotadoDef
+                  ? "🔴 VAGAS ESGOTADAS"
+                  : (c.liberacao_prevista ? `🔴 ABRE DIA ${c.liberacao_prevista}` : "🔴 ABRE APÓS 1 DIA DE PAUSA")));
 
-    const botaoCardHtml = abertas
-      ? `<span class="bg-green-btn">⚡ Inscrever-se agora →</span>`
-      : (lotadoTemp
-          ? `<span class="bg-closed-btn">⏳ Última vaga em pagamento (pode reabrir)</span>`
-          : (lotadoDef
-              ? `<span class="bg-closed-btn">🔒 Vagas já foram fechadas</span>`
-              : `<span class="bg-closed-btn">📅 Abre em ${estadoSite.data_lancamento || "breve"} • Ver detalhes →</span>`));
+        const botaoCardHtml = abertas
+          ? `<span class="bg-green-btn">⚡ Inscrever-se agora →</span>`
+          : (lotadoTemp
+              ? `<span class="bg-closed-btn">⏳ Última vaga em pagamento (pode reabrir)</span>`
+              : (lotadoDef
+                  ? `<span class="bg-closed-btn">🔒 Vagas já foram fechadas</span>`
+                  : `<span class="bg-closed-btn">⏳ Abre após 1 dia de pausa do anterior</span>`));
 
-    cardsHtml += `
-      <div class="event-card ${classeBorda}" onclick="navegarPara('inscrever')">
-        <span class="event-badge ${badgeClasse}">${badgeTexto}</span>
-        <h3 class="event-title">COPA JUST VDA • ${cat.plural.toUpperCase()} (${cat.mod})</h3>
-        <p class="event-text">
-          Campeonato oficial de Just Volleyball no formato Mata-Mata MD3 com calls privadas liberadas automaticamente no Discord.
-        </p>
-        <div class="event-meta-list">
-          <div class="event-meta-row">
-            <span>📅 Lançamento da inscrição</span>
-            <strong>${estadoSite.data_lancamento || "A definir"}</strong>
+        return `
+          <div class="event-card ${classeBorda}" onclick="abrirCampeonatoNaInscricao('${c.id}')">
+            <span class="event-badge ${badgeClasse}">${badgeTexto}</span>
+            <h3 class="event-title">COPA JUST VDA • ${cat.plural.toUpperCase()} (${cat.mod})</h3>
+            <p class="event-text">
+              Campeonato oficial de Just Volleyball no formato Mata-Mata MD3 com calls privadas liberadas automaticamente no Discord.
+            </p>
+            <div class="event-meta-list">
+              <div class="event-meta-row">
+                <span>🏆 Dia do campeonato</span>
+                <strong>${c.dia_campeonato || "A definir"}</strong>
+              </div>
+              <div class="event-meta-row">
+                <span>💵 Taxa de inscrição</span>
+                <strong>${valPessoaFmt}/jogador (${valTotalFmt})</strong>
+              </div>
+              <div class="event-meta-row">
+                <span>👥 Vagas</span>
+                <strong class="${abertas ? "c-green" : "c-red"}">${ocupadas}/${totais}</strong>
+              </div>
+            </div>
+            ${botaoCardHtml}
           </div>
-          <div class="event-meta-row">
-            <span>🏆 Dia do campeonato</span>
-            <strong>${estadoSite.dia_campeonato || "A definir"}</strong>
-          </div>
-          <div class="event-meta-row">
-            <span>💵 Taxa de inscrição</span>
-            <strong>${valPessoaFmt}/jogador (${valTotalFmt})</strong>
-          </div>
-          <div class="event-meta-row">
-            <span>👥 Vagas</span>
-            <strong class="${abertas ? "c-green" : "c-red"}">${ocupadas}/${totais}</strong>
-          </div>
-        </div>
-        ${botaoCardHtml}
-      </div>
-    `;
+        `;
+      })
+      .join("");
   }
 
   if (listaExtras.length > 0) {
@@ -523,17 +550,24 @@ function renderizarEventosRolando() {
 
   if (agendaContainer) {
     let agendaHtml = "";
-    if (estadoSite.inscricao_criada) {
-      const tam = [2, 3, 4, 5].includes(Number(estadoSite.tamanho_equipe)) ? Number(estadoSite.tamanho_equipe) : 2;
-      const cat = CATEGORIAS_MAP[tam];
-      agendaHtml += `
-        <div class="info-panel panel-green">
-          <h3>🏆 Copa Just VDA (${cat.plural} • ${cat.mod})</h3>
-          <p>📅 <strong>Lançamento das inscrições:</strong> ${estadoSite.data_lancamento || "Em breve"}</p>
-          <p>🏐 <strong>Dia do campeonato:</strong> ${estadoSite.dia_campeonato || "Em breve"}</p>
-          <p>👥 <strong>Vagas:</strong> ${estadoSite.duplas_camp}/${estadoSite.vagas_totais}</p>
-        </div>
-      `;
+    if (camps.length > 0) {
+      agendaHtml += camps
+        .map((c) => {
+          const tam = [2, 3, 4, 5].includes(Number(c.tamanho_equipe)) ? Number(c.tamanho_equipe) : 2;
+          const cat = CATEGORIAS_MAP[tam];
+          const stTxt = c.inscricoes_abertas
+            ? "🟢 Inscrições Abertas"
+            : (c.liberacao_prevista ? `🔴 Abre dia ${c.liberacao_prevista} (após 1 dia de pausa)` : "🔴 Abre após 1 dia de pausa");
+          return `
+            <div class="info-panel ${c.inscricoes_abertas ? "panel-green" : "panel-red"}">
+              <h3>🏆 Copa Just VDA (${cat.plural} • ${cat.mod})</h3>
+              <p>📌 <strong>Status:</strong> ${stTxt}</p>
+              <p>🏐 <strong>Dia do campeonato:</strong> ${c.dia_campeonato || "Em breve"}</p>
+              <p>👥 <strong>Vagas:</strong> ${c.vagas_ocupadas}/${c.vagas_totais}</p>
+            </div>
+          `;
+        })
+        .join("");
     }
     if (listaExtras.length > 0) {
       agendaHtml += listaExtras
@@ -590,14 +624,15 @@ function renderizarDuplas() {
   const grid = document.getElementById("listaDuplasGrid");
   if (!grid) return;
 
-  if (!estadoSite.inscricao_criada) {
+  const camp = obterCampeonatoSelecionadoOuAtivo();
+  if (!camp) {
     grid.innerHTML = `<div class="info-panel panel-gold"><p>No momento, sem inscrições disponíveis.</p></div>`;
     return;
   }
 
-  const lista = estadoSite.duplas_inscritas || [];
+  const lista = camp.duplas_inscritas || [];
   if (lista.length === 0) {
-    grid.innerHTML = `<div class="info-panel panel-green"><p>Nenhuma equipe confirmada ainda (0/${estadoSite.vagas_totais} vagas). Seja a primeira a garantir vaga!</p></div>`;
+    grid.innerHTML = `<div class="info-panel panel-green"><p>Nenhuma equipe confirmada ainda (0/${camp.vagas_totais} vagas). Seja a primeira a garantir vaga!</p></div>`;
     return;
   }
 
@@ -742,7 +777,8 @@ if (formInscricao) {
   formInscricao.addEventListener("submit", async function (e) {
     e.preventDefault();
 
-    if (!estadoSite.inscricao_criada || !estadoSite.inscricoes_abertas) {
+    const camp = obterCampeonatoSelecionadoOuAtivo();
+    if (!camp || !camp.inscricoes_abertas) {
       alert("⚠️ As inscrições não estão abertas no momento.");
       return;
     }
@@ -753,7 +789,7 @@ if (formInscricao) {
       return;
     }
 
-    const tam = [2, 3, 4, 5].includes(Number(estadoSite.tamanho_equipe)) ? Number(estadoSite.tamanho_equipe) : 2;
+    const tam = [2, 3, 4, 5].includes(Number(camp.tamanho_equipe)) ? Number(camp.tamanho_equipe) : 2;
     const cat = CATEGORIAS_MAP[tam];
     const jogadores = [];
 
@@ -780,10 +816,12 @@ if (formInscricao) {
     btnPagar.disabled = true;
     btnPagar.textContent = "⏳ Reservando vaga e gerando Pix...";
 
-    const valorTotalFmt = formatarReaisJS(estadoSite.valor_total_equipe);
+    const valorTotalFmt = formatarReaisJS(camp.valor_total_equipe);
 
     const payloadBase = {
+      campeonato_id: camp.id,
       nome_dupla: nomeEquipe,
+      logo: logoBase64,
       jogadores: jogadores,
       jogador1_nick: jogadores[0]?.nick || "",
       jogador1_discord: jogadores[0]?.discord || "",
@@ -817,15 +855,14 @@ if (formInscricao) {
         : `https://api.qrserver.com/v1/create-qr-code/?size=210x210&data=${encodeURIComponent(codigoPixFinal)}`;
 
       if (dadosPix.vagas_ocupadas !== undefined) {
-        estadoSite.duplas_camp = Number(dadosPix.vagas_ocupadas);
+        camp.vagas_ocupadas = Number(dadosPix.vagas_ocupadas);
         atualizarFormularioInscricaoDinamico();
       }
 
       pagamentoConfirmadoAtual = false;
       inscricaoAtual = {
         ...payloadBase,
-        pedido_id: pedidoId,
-        logo: logoBase64
+        pedido_id: pedidoId
       };
 
       document.getElementById("modalPixBadge").textContent = `❖ PAGAMENTO PIX • ${valorTotalFmt}`;
@@ -850,13 +887,11 @@ function dispararLiberacaoDeVagaNoFechamento(pid) {
   const payloadTexto = JSON.stringify({ pedido_id: pid });
   const url = `${BOT_BASE_URL}/api/liberar-reserva?pedido_id=${encodeURIComponent(pid)}&t=${Date.now()}`;
 
-  // 1. Disparo via Image GET (não sofre bloqueio de CORS e conclui ao fechar a aba)
   try {
     const imgPing = new Image();
     imgPing.src = url;
   } catch (e) {}
 
-  // 2. sendBeacon como text/plain
   if (navigator.sendBeacon) {
     try {
       const blob = new Blob([payloadTexto], { type: "text/plain;charset=UTF-8" });
@@ -864,7 +899,6 @@ function dispararLiberacaoDeVagaNoFechamento(pid) {
     } catch (e) {}
   }
 
-  // 3. fetch keepalive como redundância
   try {
     fetch(url, {
       method: "POST",
