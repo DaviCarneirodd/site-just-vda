@@ -4,22 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Just VDA — A Comunidade de Just Volleyball</title>
-  <!-- Ícone da aba do navegador substituindo a folhinha pelo escudo campeão -->
-  <link rel="icon" type="image/png" href="03_escudo_campeao.png" />
-  <link rel="apple-touch-icon" href="03_escudo_campeao.png" />
+  <link rel="icon" type="image/png" href="escudo.png" />
+  <link rel="apple-touch-icon" href="escudo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,700;0,800;0,900;1,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="Just_site.css?v=20261206" />
+  <link rel="stylesheet" href="Just_site.css?v=20261207" />
 </head>
 <body>
 
-  <!-- NAVBAR SUPERIOR ESTILO ARENA JUST VOLEIBOL -->
+  <!-- NAVBAR SUPERIOR -->
   <header class="navbar">
     <div class="nav-container">
       <a href="#inicio" class="brand" data-nav="inicio">
         <div class="brand-logo-box">
-          <img src="03_escudo_campeao.png" alt="Escudo Just VDA" class="brand-shield-img" />
+          <img src="escudo.png" alt="Just VDA" class="brand-shield-img" />
         </div>
         <span class="brand-name">JUST <span class="c-green">VDA</span></span>
       </a>
@@ -36,7 +35,7 @@
         <a href="#inscrever" class="nav-item nav-cta-inscrever" data-nav="inscrever">Inscrever-se</a>
       </nav>
 
-      <!-- Botão Entrar no Discord (Vermelho) + Botão 3 Pontinhos (Mobile) -->
+      <!-- Botão Entrar no Discord + Botão 3 Pontinhos (Mobile) -->
       <div class="nav-right-actions">
         <a href="https://discord.gg/aR6Rff5yGM" target="_blank" rel="noopener noreferrer" class="btn-discord-nav discord-invite-link">
           <svg width="18" height="14" viewBox="0 0 127.14 96.36" fill="currentColor" aria-hidden="true">
@@ -83,12 +82,12 @@
       <div class="arena-stripe-bg"></div>
 
       <div class="container hero-grid">
-        <!-- Card Escudo Oficial (Substituída a bola pelo escudo campeão) -->
+        <!-- Card Escudo Oficial -->
         <div class="hero-poster-card">
           <div class="poster-inner">
             <span class="poster-tag">TEMPORADA 2026</span>
             <div class="poster-emblem">
-              <img src="03_escudo_campeao.png" alt="Escudo Campeão Just VDA" class="poster-shield-img" />
+              <img src="escudo.png" alt="Just VDA" class="poster-shield-img" />
             </div>
             <h2 class="poster-logo-text">JUST <span class="c-green">VDA</span></h2>
             <p class="poster-sub">JUST VOLLEY COMPETITIVO</p>
@@ -112,7 +111,7 @@
 
           <div class="hero-buttons">
             <button type="button" class="btn-vibrant-red" id="heroCtaInscrever" onclick="navegarPara('inscrever')">
-              ⚡ Inscreva-se Agora →
+              ⚡ Ver Inscrições
             </button>
             <a href="https://discord.gg/aR6Rff5yGM" target="_blank" rel="noopener noreferrer" class="btn-vibrant-green discord-invite-link">
               Entrar no Discord
@@ -129,7 +128,6 @@
             <span><strong id="heroMembrosCount">0</strong> membros no servidor</span>
           </div>
 
-          <!-- Atalhos rápidos estilo painel da arte -->
           <div class="quick-arena-tiles">
             <div class="quick-tile" onclick="navegarPara('campeonato')">
               <span class="qt-icon c-gold">🏆</span>
@@ -149,7 +147,7 @@
               <span class="qt-icon c-red">⚡</span>
               <div>
                 <strong>INSCRIÇÕES</strong>
-                <small id="heroStatusInscMini">Vagas automáticas via Pix</small>
+                <small id="heroStatusInscMini">Sem inscrições no momento</small>
               </div>
             </div>
           </div>
@@ -157,7 +155,7 @@
       </div>
     </div>
 
-    <!-- FAIXA MARQUEE VERMELHA E VERDE -->
+    <!-- FAIXA MARQUEE -->
     <div class="marquee-bar">
       <div class="marquee-track">
         <span>🏆 JUST VDA VOLLEYBALL <strong>Comunidade Oficial</strong></span>
@@ -195,34 +193,8 @@
       </div>
     </div>
 
-    <!-- BLOCO: MAIS QUE UM CAMPEONATO, UMA COMUNIDADE + MENU LATERAL DA ARTE -->
+    <!-- BLOCO: 4 CARDS VERTICAIS (SEM O RETÂNGULO SUPERIOR REMOVIDO) -->
     <div class="container home-block">
-      <div class="arena-showcase-banner">
-        <div class="arena-banner-left">
-          <span class="arena-banner-tag">COMUNIDADE OFICIAL</span>
-          <h2>MAIS QUE UM CAMPEONATO, <span class="c-green">UMA COMUNIDADE!</span> 👑</h2>
-          <p>A Just VDA nasceu pra juntar quem joga Just Volleyball. Vem pelo camp, fica pela galera.</p>
-        </div>
-        <div class="arena-banner-links">
-          <button type="button" class="arena-side-btn" onclick="navegarPara('regulamento')">
-            <span>📜 REGULAMENTO</span>
-            <span class="c-green">→</span>
-          </button>
-          <button type="button" class="arena-side-btn" onclick="navegarPara('campeonato')">
-            <span>🏆 PREMIAÇÃO</span>
-            <span class="c-gold">→</span>
-          </button>
-          <button type="button" class="arena-side-btn" onclick="navegarPara('inscrever')">
-            <span>⚡ INSCRIÇÕES</span>
-            <span class="c-red">→</span>
-          </button>
-          <button type="button" class="arena-side-btn" onclick="navegarPara('duplas')">
-            <span>📊 EQUIPES / TABELA</span>
-            <span class="c-green">→</span>
-          </button>
-        </div>
-      </div>
-
       <div class="four-cards-grid">
         <div class="feature-card feat-red">
           <div class="feat-icon">🏆</div>
@@ -247,20 +219,20 @@
       </div>
     </div>
 
-    <!-- BLOCO: MÉTRICAS + PREVIEW DO SERVIDOR DISCORD (INSPIRADO NA ARTE) -->
+    <!-- BLOCO: MÉTRICAS NA ORDEM PEDIDA + CAIXA PRETA RESERVADA -->
     <div class="container home-block">
       <div class="metrics-strip">
         <div class="metric-item">
-          <strong class="c-green" id="metricMembros">0</strong>
-          <span>membros no Discord</span>
-        </div>
-        <div class="metric-item">
-          <strong class="c-white" id="metricOnline">0</strong>
+          <strong class="c-green" id="metricOnline">0</strong>
           <span>online agora</span>
         </div>
         <div class="metric-item">
-          <strong class="c-red" id="metricDuplas">0</strong>
-          <span id="metricEquipesLabel">vagas ocupadas</span>
+          <strong class="c-white" id="metricMembros">0</strong>
+          <span>membros no Discord</span>
+        </div>
+        <div class="metric-item">
+          <strong class="c-red" id="metricDuplas">--</strong>
+          <span>vagas ocupadas</span>
         </div>
         <div class="metric-item">
           <strong class="c-gold" id="metricValor">--</strong>
@@ -268,51 +240,9 @@
         </div>
       </div>
 
-      <!-- Painel Servidor Discord + Cargos (baseado na parte inferior esquerda da arte) -->
       <div class="discord-preview-grid">
-        <div class="discord-mockup-card">
-          <div class="dm-sidebar">
-            <div class="dm-server-head">
-              <img src="03_escudo_campeao.png" alt="Just VDA" />
-              <div>
-                <strong>Just VDA</strong>
-                <small>Servidor Oficial</small>
-              </div>
-            </div>
-            <div class="dm-cat">INFORMAÇÕES</div>
-            <div class="dm-ch"><span class="c-green">#</span> regras</div>
-            <div class="dm-ch"><span class="c-red">#</span> anúncios</div>
-            <div class="dm-ch"><span class="c-gold">#</span> cronograma</div>
-            <div class="dm-cat">CAMPEONATO</div>
-            <div class="dm-ch active"><span class="c-green">#</span> inscrições</div>
-            <div class="dm-ch"><span class="c-red">#</span> tabela-e-chaves</div>
-            <div class="dm-cat">COMUNIDADE</div>
-            <div class="dm-ch"><span>#</span> chat-geral</div>
-            <div class="dm-ch"><span>🔊</span> calls-privadas</div>
-            <div class="dm-online-foot">
-              <span class="green-dot"></span> Online • <strong id="discordCardOnline">0</strong>
-            </div>
-          </div>
-
-          <div class="dm-welcome-pane">
-            <span class="dm-welcome-pill">COMUNIDADE OFICIAL</span>
-            <h3>Bem-vindo ao <span class="c-green">Just VDA!</span></h3>
-            <p>Entre na nossa comunidade, monte sua equipe, receba sua call privada automaticamente e fique por dentro de tudo sobre o campeonato!</p>
-
-            <div class="roles-badges-grid">
-              <span class="role-pill"><i class="dot-green"></i> Organização</span>
-              <span class="role-pill"><i class="dot-red"></i> Staff</span>
-              <span class="role-pill"><i class="dot-gold"></i> Inscritos</span>
-              <span class="role-pill"><i class="dot-green"></i> Moderador</span>
-              <span class="role-pill"><i class="dot-red"></i> Parceiro</span>
-              <span class="role-pill"><i class="dot-gold"></i> Campeões</span>
-            </div>
-
-            <a href="https://discord.gg/aR6Rff5yGM" target="_blank" rel="noopener noreferrer" class="btn-vibrant-green discord-invite-link" style="margin-top: 16px;">
-              Vamos jogar! →
-            </a>
-          </div>
-        </div>
+        <!-- Quadrado com tela preta reservado para utilização futura -->
+        <div class="black-reserved-box" id="espacoReservadoFuturo"></div>
 
         <div class="redes-info">
           <h2 class="section-heading">A JUST VDA <span class="c-red">NAS REDES</span></h2>
@@ -679,7 +609,7 @@
 
               <div class="vagas-resumo-box">
                 <span class="vagas-resumo-label">Vagas preenchidas</span>
-                <strong class="vagas-resumo-count" id="contadorVagasResumo">0/0</strong>
+                <strong class="vagas-resumo-count" id="contadorVagasResumo">--</strong>
               </div>
 
               <ol class="sum-steps">
@@ -744,6 +674,6 @@
     </div>
   </div>
 
-  <script src="Just_site.js?v=20261206"></script>
+  <script src="Just_site.js?v=20261207"></script>
 </body>
 </html>
