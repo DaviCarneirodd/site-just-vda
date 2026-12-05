@@ -714,24 +714,33 @@ function renderizarDuplas() {
         ? d.jogadores.map((j) => escaparHtml(j.nick)).filter(Boolean)
         : [escaparHtml(d.jogador1_nick), escaparHtml(d.jogador2_nick)].filter(Boolean);
 
-      const nicksComEComercial = listaJogs.join(" & ") || "Jogadores confirmados";
-      const numOrdem = d.numero_equipe || (idx + 1);
-      const temLogo = d.logo && typeof d.logo === "string" && d.logo.startsWith("data:image");
+      const nicksFormatados = listaJogs.join(`<span class="amp">&amp;</span>`) || "Jogadores confirmados";
+      const numOrdem = Number(d.numero_equipe || (idx + 1));
+      const chaveLabel = numOrdem <= 16 ? "CHAVE A" : "CHAVE B";
+
+      const logoUrl = String(d.logo || "").trim();
+      const temLogo = logoUrl.startsWith("data:image") || logoUrl.startsWith("http://") || logoUrl.startsWith("https://");
 
       const logoHtml = temLogo
-        ? `<img src="${d.logo}" alt="${escaparHtml(d.nome_dupla)}" />`
+        ? `<img src="${escaparHtml(logoUrl)}" alt="${escaparHtml(d.nome_dupla)}" />`
         : `<span>${escaparHtml(obterIniciaisEquipe(d.nome_dupla))}</span>`;
 
       return `
-        <div class="team-compact-card">
-          <div class="team-compact-logo">
-            ${logoHtml}
+        <div class="arena-roster-card">
+          <div class="arc-top-bar"></div>
+          <div class="arc-body">
+            <div class="arc-emblem">
+              ${logoHtml}
+            </div>
+            <div class="arc-details">
+              <div class="arc-badges-row">
+                <span class="arc-num-pill">EQUIPE #${String(numOrdem).padStart(2, "0")}</span>
+                <span class="arc-chave-pill">${chaveLabel}</span>
+              </div>
+              <div class="arc-team-name" title="${escaparHtml(d.nome_dupla)}">${escaparHtml(d.nome_dupla)}</div>
+              <div class="arc-players-line">${nicksFormatados}</div>
+            </div>
           </div>
-          <div class="team-compact-info">
-            <div class="team-compact-name" title="${escaparHtml(d.nome_dupla)}">${escaparHtml(d.nome_dupla)}</div>
-            <div class="team-compact-players">${nicksComEComercial}</div>
-          </div>
-          <span class="team-compact-number">#${numOrdem}</span>
         </div>
       `;
     })
