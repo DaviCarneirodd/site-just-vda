@@ -1,4 +1,4 @@
-const BOT_BASE_URL = "https://just-vda-bot.onrender.com";
+const BOT_BASE_URL = "[https://just-vda-bot.onrender.com](https://just-vda-bot.onrender.com)";
 
 const CATEGORIAS_MAP = {
   2: { singular: "Dupla", plural: "Duplas", artigo: "A DUPLA", prep: "da dupla", sua: "SUA DUPLA", min: "dupla", mod: "2v2" },
@@ -20,8 +20,8 @@ let logoBase64 = null;
 let ultimoTamanhoRenderizado = 0;
 let ultimoValorRenderizado = -1;
 let campeonatoSelecionadoId = "";
+let eventoAoVivoSelecionadoId = "";
 
-// Controle do Player de Clipes (#clipes-do-inicio) e Músicas em Loop
 let listaClipesAtuais = [];
 let indiceClipeAtual = 0;
 let assinaturaClipesAnterior = "";
@@ -29,16 +29,17 @@ let listaMusicasAtuais = [];
 let indiceMusicaAtual = 0;
 let somClipeAtivo = false;
 
-// Categorias selecionadas no Ranking
 let categoriaRankingHome = "2";
 let categoriaRankingPage = "2";
 
 let estadoSite = {
   membros_total: 0,
   online_agora: 0,
-  convite_url: "https://discord.gg/aR6Rff5yGM",
+  convite_url: "[https://discord.gg/aR6Rff5yGM](https://discord.gg/aR6Rff5yGM)",
   clipes_videos: [],
   clipes_musicas: [],
+  tem_campeonato_hoje: false,
+  eventos_ao_vivo: [],
   inscricao_criada: false,
   campeonato_ativo_id: "",
   campeonatos: [],
@@ -214,6 +215,7 @@ function navegarPara(secaoId, atualizarHash = true) {
 
   if (limpa === "duplas") renderizarDuplas();
   if (limpa === "ranking") renderizarPaginaRanking();
+  if (limpa === "aovivo") renderizarAoVivo();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -529,6 +531,8 @@ async function sincronizarComBot() {
     const campeonatosLista = Array.isArray(raw.campeonatos) ? raw.campeonatos : [];
     const clipesLista = Array.isArray(raw.clipes_videos) ? raw.clipes_videos : [];
     const musicasLista = Array.isArray(raw.clipes_musicas) ? raw.clipes_musicas : [];
+    const eventosAoVivo = Array.isArray(raw.eventos_ao_vivo) ? raw.eventos_ao_vivo : [];
+    const temHoje = Boolean(raw.tem_campeonato_hoje);
 
     estadoSite = {
       ...estadoSite,
@@ -537,6 +541,8 @@ async function sincronizarComBot() {
       convite_url: conviteUrl,
       clipes_videos: clipesLista,
       clipes_musicas: musicasLista,
+      tem_campeonato_hoje: temHoje,
+      eventos_ao_vivo: eventosAoVivo,
       inscricao_criada: campeonatosLista.length > 0,
       campeonato_ativo_id: raw.campeonato_ativo_id || (campeonatosLista[0]?.id || ""),
       campeonatos: campeonatosLista,
@@ -565,6 +571,11 @@ async function sincronizarComBot() {
     setTxt("metricMembros", membrosTotal);
     setTxt("bannerOnlineText", `${onlineAgora} pessoas online agora.`);
 
+    // Atualiza a bolinha do Ao Vivo: cinza nos dias normais, vermelha no dia do campeonato
+    document.querySelectorAll(".live-dot-indicator").forEach((dot) => {
+      dot.classList.toggle("is-live-today", temHoje);
+    });
+
     if (conviteUrl) {
       document.querySelectorAll(".discord-invite-link").forEach((a) => {
         a.href = conviteUrl;
@@ -584,10 +595,160 @@ async function sincronizarComBot() {
     if (secRanking && secRanking.classList.contains("active")) {
       renderizarPaginaRanking();
     }
+    const secAoVivo = document.getElementById("sec-aovivo");
+    if (secAoVivo && secAoVivo.classList.contains("active")) {
+      renderizarAoVivo();
+    }
   } catch (err) {
     atualizarFormularioInscricaoDinamico();
     setTimeout(sincronizarComBot, 2000);
   }
+}
+
+// ============================================================================
+// ABA AO VIVO (CARROSSEL DE EVENTOS + BANNER CAMPEÃO + CHAVEAMENTO MATA-MATA)
+// ============================================================================
+function selecionarEventoAoVivo(evId) {
+  eventoAoVivoSelecionadoId = evId;
+  renderizarAoVivo();
+}
+
+window.selecionarEventoAoVivo = selecionarEventoAoVivo;
+
+function renderizarAoVivo() {
+  const seletorBox = document.getElementById("aoVivoEventosSeletorBox");
+  const stripEl = document.getElementById("aoVivoEventsStrip");
+  const container = document.getElementById("aoVivoConteudoPrincipal");
+  const tituloEl = document.getElementById("aoVivoTituloPrincipal");
+
+  if (!container) return;
+
+  const eventos = estadoSite.eventos_ao_vivo || [];
+  if (eventos.length === 0) {
+    if (seletorBox) seletorBox.classList.add("hidden");
+    container.innerHTML = `
+      <div class="info-panel panel-red live-box-center">
+        <span class="live-badge-big">● AGUARDANDO INÍCIO DA RODADA</span>
+        <h3>Nenhuma partida em andamento neste momento</h3>
+        <p>Quando o campeonato começar, o chaveamento Mata-Mata MD3 e os placares aparecerão aqui em tempo real.</p>
+      </div>`;
+    return;
+  }
+
+  if (seletorBox) seletorBox.classList.remove("hidden");
+
+  let selecionado = eventos.find((e) => e.id === eventoAoVivoSelecionadoId) || eventos[0];
+  eventoAoVivoSelecionadoId = selecionado.id;
+
+  if (stripEl) {
+    stripEl.innerHTML = eventos
+      .map((ev) => {
+        const ativo = ev.id === selecionado.id;
+        const statusLabel = ev.status_evento === "encerrado"
+          ? "ENCERRADO"
+          : (ev.status_evento === "em_andamento" ? "🟢 EM ANDAMENTO" : "📅 EM BREVE");
+        return `
+          <div class="av-event-pill-card ${ativo ? "active" : ""}" onclick="selecionarEventoAoVivo('${ev.id}')">
+            <small>${escaparHtml(ev.categoria_plural.toUpperCase())} • ${escaparHtml(ev.modalidade)}</small>
+            <strong>${escaparHtml(ev.titulo)}</strong>
+            <small>Dia ${escaparHtml(ev.dia_campeonato)} • ${statusLabel}</small>
+          </div>
+        `;
+      })
+      .join("");
+  }
+
+  if (tituloEl) {
+    tituloEl.innerHTML = `${escaparHtml(selecionado.titulo.toUpperCase())} <span class="c-green">(${escaparHtml(selecionado.modalidade)})</span>`;
+  }
+
+  let html = "";
+
+  // Banner gigante do Campeão quando o campeonato encerrar
+  if (selecionado.campeao_oficial) {
+    const campObj = selecionado.campeao_oficial;
+    const jogsCamp = (campObj.jogadores || []).map((j) => escaparHtml(j.nick)).join(" & ") || "-";
+    html += `
+      <div class="champion-hero-banner">
+        <div class="ch-kicker">🏆 GRANDE CAMPEÃO • ${escaparHtml(selecionado.titulo.toUpperCase())}</div>
+        <div class="ch-logo">${renderizarLogoHtml(campObj.logo, campObj.nome_dupla)}</div>
+        <h2>${escaparHtml(campObj.nome_dupla)}</h2>
+        <p>${jogsCamp}</p>
+      </div>
+    `;
+  }
+
+  const partidas = selecionado.partidas || [];
+  if (partidas.length === 0) {
+    html += `
+      <div class="info-panel panel-green live-box-center">
+        <span class="live-badge-big" style="background: rgba(22, 198, 56, 0.18); color: var(--green);">● AGUARDANDO SORTEIO DAS CHAVES</span>
+        <h3>Chaveamento Mata-Mata ainda não iniciado</h3>
+        <p>Assim que as inscrições encerrarem e a organização iniciar o torneio (<code>/iniciar_campeonato</code>), todos os confrontos aparecerão aqui.</p>
+      </div>
+    `;
+    container.innerHTML = html;
+    return;
+  }
+
+  // Agrupa partidas por rodada
+  const rodadasMap = {};
+  partidas.forEach((p) => {
+    const r = Number(p.rodada || 1);
+    if (!rodadasMap[r]) rodadasMap[r] = [];
+    rodadasMap[r].push(p);
+  });
+
+  const colunasHtml = Object.keys(rodadasMap)
+    .sort((a, b) => Number(a) - Number(b))
+    .map((rKey) => {
+      const listaP = rodadasMap[rKey];
+      const tituloFase = listaP[0]?.fase_nome || `Rodada ${rKey}`;
+
+      const cardsPartidas = listaP
+        .map((p) => {
+          const eq1 = p.eq1 || { nome_dupla: "A definir", numero_equipe: 0 };
+          const eq2 = p.eq2 || { nome_dupla: "BYE (Avança direto)", numero_equipe: 0 };
+          const fin = p.status === "finalizada";
+          const v1 = fin && Number(p.vencedor) === Number(eq1.numero_equipe);
+          const v2 = fin && eq2.numero_equipe && Number(p.vencedor) === Number(eq2.numero_equipe);
+
+          return `
+            <div class="match-box-card">
+              <div class="match-box-head">
+                <span>CHAVE ${escaparHtml(p.chave)} • MD3</span>
+                <span>${fin ? "FIM" : "AO VIVO"}</span>
+              </div>
+              <div class="match-team-row ${v1 ? "winner" : (fin ? "loser" : "")}">
+                <div class="match-team-left">
+                  <div class="rk-mini-logo">${renderizarLogoHtml(eq1.logo, eq1.nome_dupla)}</div>
+                  <strong>${escaparHtml(eq1.nome_dupla)}</strong>
+                </div>
+                <span class="match-score-num">${p.placar1 ?? 0}</span>
+              </div>
+              <div class="match-team-row ${v2 ? "winner" : (fin ? "loser" : "")}">
+                <div class="match-team-left">
+                  <div class="rk-mini-logo">${renderizarLogoHtml(eq2.logo, eq2.nome_dupla)}</div>
+                  <strong>${escaparHtml(eq2.nome_dupla)}</strong>
+                </div>
+                <span class="match-score-num">${p.placar2 ?? 0}</span>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      return `
+        <div class="bracket-round-col">
+          <div class="bracket-round-title">• ${escaparHtml(tituloFase)}</div>
+          ${cardsPartidas}
+        </div>
+      `;
+    })
+    .join("");
+
+  html += `<div class="bracket-rounds-grid">${colunasHtml}</div>`;
+  container.innerHTML = html;
 }
 
 // ============================================================================
@@ -1236,7 +1397,7 @@ if (formInscricao) {
       const codigoPixFinal = dadosPix.pix_copia_e_cola;
       const qrImgSrc = dadosPix.qr_code_base64
         ? `data:image/png;base64,${dadosPix.qr_code_base64}`
-        : `https://api.qrserver.com/v1/create-qr-code/?size=210x210&data=${encodeURIComponent(codigoPixFinal)}`;
+        : `[https://api.qrserver.com/v1/create-qr-code/?size=210x210&data=$](https://api.qrserver.com/v1/create-qr-code/?size=210x210&data=$){encodeURIComponent(codigoPixFinal)}`;
 
       if (dadosPix.vagas_ocupadas !== undefined) {
         camp.vagas_ocupadas = Number(dadosPix.vagas_ocupadas);
