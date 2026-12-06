@@ -592,9 +592,9 @@ async function sincronizarComBot() {
     }
   } catch (err) {
     atualizarFormularioInscricaoDinamico();
-    if (!botConectadoComSucesso) {
-      setTimeout(sincronizarComBot, 1500);
-    }
+    // Continua tentando reconectar a cada 2 segundos enquanto o Render estiver acordando
+    setTimeout(sincronizarComBot, 2000);
+  }
   }
 }
 
