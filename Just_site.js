@@ -747,7 +747,18 @@ function renderizarAoVivo() {
     })
     .join("");
 
-  html += `<div class="bracket-rounds-grid">${colunasHtml}</div>`;
+  const agoraHora = new Date().toLocaleTimeString("pt-BR", {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit"
+  });
+
+  html += `
+    <div class="bracket-rounds-grid">${colunasHtml}</div>
+    <div class="ao-vivo-last-update">
+      <span class="status-dot-green"></span> Última atualização desta aba às <strong>${agoraHora}</strong>
+    </div>
+  `;
   container.innerHTML = html;
 }
 
