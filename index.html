@@ -10,7 +10,7 @@
   <link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)">
   <link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin>
   <link href="[https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,700;0,800;0,900;1,900&family=Inter:wght@400;500;600;700;800&display=swap](https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,700;0,800;0,900;1,900&family=Inter:wght@400;500;600;700;800&display=swap)" rel="stylesheet">
-  <link rel="stylesheet" href="Just_site.css?v=20261211" />
+  <link rel="stylesheet" href="Just_site.css?v=20261212" />
 </head>
 <body>
 
@@ -29,7 +29,7 @@
         <a href="#inicio" class="nav-item active" data-nav="inicio">Início</a>
         <a href="#campeonato" class="nav-item" data-nav="campeonato">Campeonato</a>
         <a href="#agenda" class="nav-item" data-nav="agenda">Agenda</a>
-        <a href="#aovivo" class="nav-item" data-nav="aovivo"><span class="live-pulse"></span>Ao vivo</a>
+        <a href="#aovivo" class="nav-item" data-nav="aovivo"><span class="live-pulse live-dot-indicator" id="navLiveDot"></span>Ao vivo</a>
         <a href="#duplas" class="nav-item" data-nav="duplas" id="navEquipesLabel">Equipes</a>
         <a href="#ranking" class="nav-item" data-nav="ranking">Ranking</a>
         <a href="#regulamento" class="nav-item" data-nav="regulamento">Regulamento</a>
@@ -62,7 +62,7 @@
       <a href="#inicio" class="mobile-nav-item active" data-nav="inicio">🏠 Início</a>
       <a href="#campeonato" class="mobile-nav-item" data-nav="campeonato">🏆 Campeonato</a>
       <a href="#agenda" class="mobile-nav-item" data-nav="agenda">📅 Agenda</a>
-      <a href="#aovivo" class="mobile-nav-item" data-nav="aovivo"><span class="live-pulse"></span>Ao vivo</a>
+      <a href="#aovivo" class="mobile-nav-item" data-nav="aovivo"><span class="live-pulse live-dot-indicator" id="mobileLiveDot"></span>Ao vivo</a>
       <a href="#duplas" class="mobile-nav-item" data-nav="duplas" id="mobileEquipesLabel">👥 Equipes</a>
       <a href="#ranking" class="mobile-nav-item" data-nav="ranking">🥇 Ranking</a>
       <a href="#regulamento" class="mobile-nav-item" data-nav="regulamento">📜 Regulamento</a>
@@ -220,7 +220,7 @@
       </div>
     </div>
 
-    <!-- BLOCO: MÉTRICAS + TELA DE CLIPES DO DISCORD (#CLIPES-DO-INICIO) + MÚSICA EM LOOP -->
+    <!-- BLOCO: MÉTRICAS + TELA DE CLIPES DO DISCORD + TIKTOK -->
     <div class="container home-block">
       <div class="metrics-strip">
         <div class="metric-item">
@@ -242,7 +242,6 @@
       </div>
 
       <div class="discord-preview-grid">
-        <!-- Tela preta que toca apenas vídeos aprovados em #clipes-do-inicio (mudo) + música de fundo -->
         <div class="black-reserved-box" id="espacoReservadoFuturo">
           <video id="clipesLoopPlayer" class="clipes-video-player hidden" autoplay muted playsinline></video>
           <audio id="clipesMusicaPlayer" preload="auto"></audio>
@@ -264,7 +263,7 @@
       </div>
     </div>
 
-    <!-- BLOCO: RANKING DA COMPETIÇÃO (TOP 5 POR MODALIDADE: DUPLA, TRIO, QUARTETO, QUINTETO) -->
+    <!-- BLOCO: RANKING DA COMPETIÇÃO (TOP 5 POR MODALIDADE) -->
     <div class="container home-block">
       <div class="block-header-split">
         <h2 class="section-heading">RANKING DA <span class="c-gold">COMPETIÇÃO</span> 👑</h2>
@@ -273,7 +272,6 @@
         </p>
       </div>
 
-      <!-- Caixinha seletora personalizada: Dupla | Trio | Quarteto | Quinteto -->
       <div class="ranking-mode-selector" id="homeRankingTabs">
         <button type="button" class="rm-tab active" data-cat="2" onclick="selecionarCategoriaRankingHome('2')">Dupla</button>
         <button type="button" class="rm-tab" data-cat="3" onclick="selecionarCategoriaRankingHome('3')">Trio</button>
@@ -350,17 +348,26 @@
   </section>
 
   <!-- =========================================================
-       ABA 4: AO VIVO
+       ABA 4: AO VIVO (CHAVEAMENTO MATA-MATA + CARROSSEL DE EVENTOS + CAMPEÃO)
   ========================================================== -->
   <section id="sec-aovivo" class="page-section">
     <div class="container page-padding">
-      <h1 class="page-big-title">TRANSMISSÃO <span class="c-red">AO VIVO</span></h1>
-      <p class="page-subtitle">Acompanhe os jogos principais e o chaveamento em tempo real.</p>
+      <h1 class="page-big-title" id="aoVivoTituloPrincipal">TRANSMISSÃO <span class="c-red">AO VIVO</span></h1>
+      <p class="page-subtitle" id="aoVivoSubtitulo">Acompanhe o chaveamento Mata-Mata MD3, placares e campeões em tempo real.</p>
 
-      <div class="info-panel panel-red live-box-center">
-        <span class="live-badge-big">● AGUARDANDO INÍCIO DA RODADA</span>
-        <h3>Nenhuma partida em andamento neste momento</h3>
-        <p>Quando o campeonato começar, a transmissão ao vivo e os placares MD3 aparecerão aqui.</p>
+      <!-- Seletor "Todos os eventos • Escolha um pra ver" -->
+      <div id="aoVivoEventosSeletorBox" class="hidden" style="margin-bottom: 28px;">
+        <div class="ao-vivo-small-label">TODOS OS EVENTOS • ESCOLHA UM PRA VER</div>
+        <div class="ao-vivo-events-strip" id="aoVivoEventsStrip"></div>
+      </div>
+
+      <!-- Conteúdo Dinâmico do Evento Selecionado (Banner Campeão + Chaveamento Mata-Mata) -->
+      <div id="aoVivoConteudoPrincipal">
+        <div class="info-panel panel-red live-box-center">
+          <span class="live-badge-big">● AGUARDANDO INÍCIO DA RODADA</span>
+          <h3>Nenhuma partida em andamento neste momento</h3>
+          <p>Quando o campeonato começar, o chaveamento Mata-Mata MD3 e os placares aparecerão aqui em tempo real.</p>
+        </div>
       </div>
     </div>
   </section>
@@ -408,10 +415,9 @@
     <div class="container page-padding">
       <h1 class="page-big-title">RANKING <span class="c-gold">OFICIAL</span></h1>
       <p class="page-subtitle">
-        Classificação geral de títulos, vitórias e participações na Just VDA. Realizamos competições nas modalidades <strong>Dupla, Trio, Quarteto e Quinteto</strong>, armazenando permanentemente os melhores de cada categoria para consagrar os campeões da comunidade.
+        Classificação geral de títulos, vitórias e participações na Just VDA. Realizamos competições nas modalidades <strong>Dupla, Trio, Quarteto e Quinteto</strong>, armazenando permanentemente todas as equipes participantes e consagrando o Top 10 de cada categoria.
       </p>
 
-      <!-- Seletor de Modalidade (Dupla a Quinteto) -->
       <div class="ranking-mode-selector" id="pageRankingTabs">
         <button type="button" class="rm-tab active" data-cat="2" onclick="selecionarCategoriaRankingPage('2')">Dupla (2v2)</button>
         <button type="button" class="rm-tab" data-cat="3" onclick="selecionarCategoriaRankingPage('3')">Trio (3v3)</button>
@@ -419,7 +425,6 @@
         <button type="button" class="rm-tab" data-cat="5" onclick="selecionarCategoriaRankingPage('5')">Quinteto (5v5)</button>
       </div>
 
-      <!-- Conteúdo Dinâmico: Pódio 2º / 1º / 3º + Tabela Top 10 -->
       <div id="rankingPageContainer">
         <div class="info-panel panel-gold">
           <p>👑 O ranking será atualizado com os resultados oficiais da temporada 2026 da Copa Just VDA.</p>
@@ -539,10 +544,10 @@
           <div id="reg-13" class="reg-block">
             <h2>13. SISTEMA DE RANKING OFICIAL</h2>
             <ol>
-              <li>O Ranking Oficial da Just VDA é dividido por modalidade (<strong>Dupla, Trio, Quarteto e Quinteto</strong>), contabilizando títulos, jogos, vitórias, derrotas e eventos participados.</li>
+              <li>O Ranking Oficial da Just VDA é dividido por modalidade (<strong>Dupla, Trio, Quarteto e Quinteto</strong>), armazenando todas as equipes participantes e exibindo o Top 10 de cada categoria.</li>
               <li>Cada equipe é vinculada aos <strong>usuários do Discord</strong> e nicks dos integrantes cadastrados. Caso você jogue com outro parceiro em uma nova edição, <strong>utilize outro nome de equipe</strong> para não misturar ou prejudicar o histórico e a pontuação da sua formação anterior.</li>
               <li>Quando a mesma formação participar novamente de um campeonato, o sistema somará automaticamente a nova participação e atualizará o emblema da equipe caso uma nova logo seja enviada.</li>
-              <li>Os critérios de desempate seguem a ordem: maior número de <strong>Títulos</strong>, maior número de <strong>Vitórias</strong>, menor número de <strong>Derrotas</strong> e maior número de <strong>Eventos Participados</strong>.</li>
+              <li>Os critérios de classificação priorizam sempre o maior número de <strong>Títulos</strong>, seguido de <strong>Vitórias</strong>, menor número de <strong>Derrotas</strong> e maior número de <strong>Eventos Participados</strong>.</li>
               <li>Equipes desclassificadas por infração às regras de Fair Play poderão ter seus pontos e títulos removidos do ranking pela administração.</li>
             </ol>
           </div>
@@ -740,6 +745,6 @@
     </div>
   </div>
 
-  <script src="Just_site.js?v=20261211"></script>
+  <script src="Just_site.js?v=20261212"></script>
 </body>
 </html>
