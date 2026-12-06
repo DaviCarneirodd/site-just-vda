@@ -2138,6 +2138,193 @@ input:-webkit-autofill:active {
   gap: 14px;
 }
 
+/* Bolinha do Ao Vivo: cinza nos dias normais e vermelha pulsante no dia do campeonato */
+.live-pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #6b7280;
+  box-shadow: none;
+  display: inline-block;
+  transition: 0.25s;
+}
+
+.live-pulse.is-live-today {
+  background: var(--red);
+  box-shadow: 0 0 8px var(--red);
+}
+
+/* Seção Ao Vivo: Seletor de Eventos + Banner Campeão + Chaveamento Mata-Mata */
+.ao-vivo-small-label {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: var(--muted);
+  letter-spacing: 0.8px;
+  margin-bottom: 10px;
+}
+
+.ao-vivo-events-strip {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
+
+.av-event-pill-card {
+  background: var(--bg-card);
+  border: 1.5px solid var(--border-light);
+  border-radius: 16px;
+  padding: 16px 20px;
+  min-width: 240px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.av-event-pill-card.active {
+  border-color: var(--green);
+  box-shadow: 0 8px 25px rgba(22, 198, 56, 0.16);
+}
+
+.av-event-pill-card strong {
+  display: block;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 1.02rem;
+  margin: 4px 0;
+}
+
+.av-event-pill-card small {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.champion-hero-banner {
+  background: linear-gradient(135deg, #facc15 0%, #eab308 100%);
+  color: #050708;
+  border-radius: 22px;
+  padding: 38px 24px;
+  text-align: center;
+  margin-bottom: 34px;
+  box-shadow: 0 20px 50px rgba(250, 204, 21, 0.28);
+}
+
+.champion-hero-banner .ch-kicker {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 900;
+  font-size: 0.82rem;
+  letter-spacing: 1.5px;
+  margin-bottom: 12px;
+}
+
+.champion-hero-banner .ch-logo {
+  width: 78px;
+  height: 78px;
+  border-radius: 18px;
+  background: #050708;
+  color: #ffffff;
+  margin: 0 auto 12px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 900;
+  font-size: 1.5rem;
+  border: 3px solid #050708;
+}
+
+.champion-hero-banner .ch-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.champion-hero-banner h2 {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 900;
+  font-size: clamp(1.9rem, 4vw, 2.8rem);
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+
+.champion-hero-banner p {
+  font-weight: 700;
+  font-size: 0.96rem;
+  margin-top: 6px;
+}
+
+.bracket-rounds-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 22px;
+}
+
+.bracket-round-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.bracket-round-title {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 900;
+  font-size: 0.92rem;
+  color: var(--green);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.match-box-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.match-box-head {
+  background: rgba(255, 255, 255, 0.03);
+  padding: 6px 14px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--muted);
+  display: flex;
+  justify-content: space-between;
+}
+
+.match-team-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 11px 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.match-team-row.winner {
+  background: rgba(22, 198, 56, 0.1);
+}
+
+.match-team-row.loser {
+  opacity: 0.55;
+}
+
+.match-team-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.match-score-num {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 900;
+  font-size: 1.05rem;
+  color: #ffffff;
+}
+
+.match-team-row.winner .match-score-num {
+  color: var(--green);
+}
+
 /* RESPONSIVIDADE */
 @media (max-width: 1120px) {
   .teams-four-grid {
