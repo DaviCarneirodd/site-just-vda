@@ -1,4 +1,5 @@
 const BOT_BASE_URL = "[https://just-vda-bot.onrender.com](https://just-vda-bot.onrender.com)";
+const CACHE_STORAGE_KEY = "just_vda_estado_cache_v1";
 
 const CATEGORIAS_MAP = {
   2: { singular: "Dupla", plural: "Duplas", artigo: "A DUPLA", prep: "da dupla", sua: "SUA DUPLA", min: "dupla", mod: "2v2" },
@@ -56,6 +57,24 @@ let estadoSite = {
   duplas_inscritas: [],
   ranking_categorias: { "2": [], "3": [], "4": [], "5": [] }
 };
+
+function salvarCacheLocalEstado(estado) {
+  try {
+    localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify(estado));
+  } catch (e) {}
+}
+
+function carregarCacheLocalEstado() {
+  try {
+    const salvo = localStorage.getItem(CACHE_STORAGE_KEY);
+    if (salvo) {
+      const obj = JSON.parse(salvo);
+      if (obj && typeof obj === "object") {
+        estadoSite = { ...estadoSite, ...obj };
+      }
+    }
+  } catch (e) {}
+}
 
 function formatarReaisJS(valor) {
   return Number(valor || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -321,6 +340,47 @@ function obterCampeonatoSelecionadoOuAtivo() {
   return lista[0];
 }
 
+function atualizarInterfaceCompleta() {
+  const setTxt = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = val;
+  };
+
+  setTxt("heroOnlineCount", estadoSite.online_agora);
+  setTxt("heroMembrosCount", estadoSite.membros_total);
+  setTxt("metricOnline", estadoSite.online_agora);
+  setTxt("metricMembros", estadoSite.membros_total);
+  setTxt("bannerOnlineText", `${estadoSite.online_agora} pessoas online agora.`);
+
+  document.querySelectorAll(".live-dot-indicator").forEach((dot) => {
+    dot.classList.toggle("is-live-today", Boolean(estadoSite.tem_campeonato_hoje));
+  });
+
+  if (estadoSite.convite_url) {
+    document.querySelectorAll(".discord-invite-link").forEach((a) => {
+      a.href = estadoSite.convite_url;
+    });
+  }
+
+  sincronizarPlayerClipes(estadoSite.clipes_videos, estadoSite.clipes_musicas);
+  atualizarFormularioInscricaoDinamico();
+  renderizarEventosRolando();
+  renderizarRankingHome();
+
+  const secDuplas = document.getElementById("sec-duplas");
+  if (secDuplas && secDuplas.classList.contains("active")) {
+    renderizarDuplas();
+  }
+  const secRanking = document.getElementById("sec-ranking");
+  if (secRanking && secRanking.classList.contains("active")) {
+    renderizarPaginaRanking();
+  }
+  const secAoVivo = document.getElementById("sec-aovivo");
+  if (secAoVivo && secAoVivo.classList.contains("active")) {
+    renderizarAoVivo();
+  }
+}
+
 function atualizarFormularioInscricaoDinamico() {
   const semInscricaoBox = document.getElementById("estadoSemInscricaoBox");
   const conteudoAtivoBox = document.getElementById("conteudoInscricaoAtiva");
@@ -515,7 +575,7 @@ function atualizarFormularioInscricaoDinamico() {
 }
 
 // ============================================================================
-// SINCRONIZAÇÃO EM TEMPO REAL COM O BOT DO DISCORD
+// SINCRONIZAÇÃO EM TEMPO REAL COM O BOT DO DISCORD + CACHE LOCAL
 // ============================================================================
 async function sincronizarComBot() {
   try {
@@ -560,47 +620,14 @@ async function sincronizarComBot() {
       ranking_categorias: raw.ranking_categorias || { "2": [], "3": [], "4": [], "5": [] }
     };
 
-    const setTxt = (id, val) => {
-      const el = document.getElementById(id);
-      if (el) el.textContent = val;
-    };
-
-    setTxt("heroOnlineCount", onlineAgora);
-    setTxt("heroMembrosCount", membrosTotal);
-    setTxt("metricOnline", onlineAgora);
-    setTxt("metricMembros", membrosTotal);
-    setTxt("bannerOnlineText", `${onlineAgora} pessoas online agora.`);
-
-    // Atualiza a bolinha do Ao Vivo: cinza nos dias normais, vermelha no dia do campeonato
-    document.querySelectorAll(".live-dot-indicator").forEach((dot) => {
-      dot.classList.toggle("is-live-today", temHoje);
-    });
-
-    if (conviteUrl) {
-      document.querySelectorAll(".discord-invite-link").forEach((a) => {
-        a.href = conviteUrl;
-      });
+    // Salva localmente apenas quando o bot devolve dados válidos (evita sobrescrever com vazio)
+    if (membrosTotal > 0 || campeonatosLista.length > 0 || eventosAoVivo.length > 0) {
+      salvarCacheLocalEstado(estadoSite);
     }
 
-    sincronizarPlayerClipes(clipesLista, musicasLista);
-    atualizarFormularioInscricaoDinamico();
-    renderizarEventosRolando();
-    renderizarRankingHome();
-
-    const secDuplas = document.getElementById("sec-duplas");
-    if (secDuplas && secDuplas.classList.contains("active")) {
-      renderizarDuplas();
-    }
-    const secRanking = document.getElementById("sec-ranking");
-    if (secRanking && secRanking.classList.contains("active")) {
-      renderizarPaginaRanking();
-    }
-    const secAoVivo = document.getElementById("sec-aovivo");
-    if (secAoVivo && secAoVivo.classList.contains("active")) {
-      renderizarAoVivo();
-    }
+    atualizarInterfaceCompleta();
   } catch (err) {
-    atualizarFormularioInscricaoDinamico();
+    atualizarInterfaceCompleta();
     setTimeout(sincronizarComBot, 2000);
   }
 }
@@ -664,7 +691,6 @@ function renderizarAoVivo() {
 
   let html = "";
 
-  // Banner gigante do Campeão quando o campeonato encerrar
   if (selecionado.campeao_oficial) {
     const campObj = selecionado.campeao_oficial;
     const jogsCamp = (campObj.jogadores || []).map((j) => escaparHtml(j.nick)).join(" & ") || "-";
@@ -691,7 +717,6 @@ function renderizarAoVivo() {
     return;
   }
 
-  // Agrupa partidas por rodada
   const rodadasMap = {};
   partidas.forEach((p) => {
     const r = Number(p.rodada || 1);
@@ -1319,9 +1344,7 @@ function iniciarPollingPagamentoPix(pedidoId) {
       if (data.pago) {
         concluirEFecharModalPorPagamento(data);
       }
-    } catch (e) {
-      // Continua checando a cada 3 segundos
-    }
+    } catch (e) {}
   }, 3000);
 }
 
@@ -1513,13 +1536,21 @@ function copiarCodigoPix() {
   alert("✅ Código Pix Copia-e-Cola copiado!");
 }
 
+// ============================================================================
+// INICIALIZAÇÃO IMEDIATA (RESTAURA CACHE LOCAL E SINCRONIZA COM BOT)
+// ============================================================================
+carregarCacheLocalEstado();
+
 if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", inicializarNavegacao);
+  document.addEventListener("DOMContentLoaded", () => {
+    inicializarNavegacao();
+    atualizarInterfaceCompleta();
+  });
 } else {
   inicializarNavegacao();
+  atualizarInterfaceCompleta();
 }
 
-atualizarFormularioInscricaoDinamico();
 sincronizarComBot();
 setInterval(sincronizarComBot, 3000);
 
