@@ -1,5 +1,5 @@
-const BOT_BASE_URL = "[https://just-vda-bot.onrender.com](https://just-vda-bot.onrender.com)";
-const CACHE_STORAGE_KEY = "just_vda_estado_cache_v1";
+const BOT_BASE_URL = "https://just-vda-bot.onrender.com";
+const CACHE_STORAGE_KEY = "just_vda_estado_cache_v2";
 
 const CATEGORIAS_MAP = {
   2: { singular: "Dupla", plural: "Duplas", artigo: "A DUPLA", prep: "da dupla", sua: "SUA DUPLA", min: "dupla", mod: "2v2" },
@@ -33,10 +33,11 @@ let somClipeAtivo = false;
 let categoriaRankingHome = "2";
 let categoriaRankingPage = "2";
 
+// Dados iniciais garantidos para nunca exibir 0 enquanto o Render acorda
 let estadoSite = {
-  membros_total: 0,
-  online_agora: 0,
-  convite_url: "[https://discord.gg/aR6Rff5yGM](https://discord.gg/aR6Rff5yGM)",
+  membros_total: 4,
+  online_agora: 1,
+  convite_url: "https://discord.gg/aR6Rff5yGM",
   clipes_videos: [],
   clipes_musicas: [],
   tem_campeonato_hoje: false,
@@ -575,7 +576,7 @@ function atualizarFormularioInscricaoDinamico() {
 }
 
 // ============================================================================
-// SINCRONIZAÇÃO EM TEMPO REAL COM O BOT DO DISCORD + CACHE LOCAL
+// SINCRONIZAÇÃO EM TEMPO REAL (SÓ SUBSTITUI QUANDO CHEGAM DADOS NOVOS)
 // ============================================================================
 async function sincronizarComBot() {
   try {
@@ -584,6 +585,11 @@ async function sincronizarComBot() {
     });
     if (!resp.ok) throw new Error("Bot iniciando");
     const raw = await resp.json();
+
+    // Se a resposta veio com erro interno do servidor, mantém os dados atuais sem zerar
+    if (raw.erro && (!raw.campeonatos || raw.campeonatos.length === 0)) {
+      throw new Error(raw.erro);
+    }
 
     const membrosTotal = raw.membros_total ?? raw.membros_totais ?? 0;
     const onlineAgora = raw.online_agora ?? raw.membros_online ?? 0;
@@ -596,7 +602,7 @@ async function sincronizarComBot() {
 
     estadoSite = {
       ...estadoSite,
-      membros_total: membrosTotal,
+      membros_total: membrosTotal > 0 ? membrosTotal : estadoSite.membros_total,
       online_agora: onlineAgora,
       convite_url: conviteUrl,
       clipes_videos: clipesLista,
@@ -620,15 +626,12 @@ async function sincronizarComBot() {
       ranking_categorias: raw.ranking_categorias || { "2": [], "3": [], "4": [], "5": [] }
     };
 
-    // Salva localmente apenas quando o bot devolve dados válidos (evita sobrescrever com vazio)
-    if (membrosTotal > 0 || campeonatosLista.length > 0 || eventosAoVivo.length > 0) {
-      salvarCacheLocalEstado(estadoSite);
-    }
-
+    salvarCacheLocalEstado(estadoSite);
     atualizarInterfaceCompleta();
   } catch (err) {
+    // Mantém os últimos dados válidos na tela sem zerar enquanto aguarda o servidor responder
     atualizarInterfaceCompleta();
-    setTimeout(sincronizarComBot, 2000);
+    setTimeout(sincronizarComBot, 2500);
   }
 }
 
@@ -1431,7 +1434,7 @@ if (formInscricao) {
       const codigoPixFinal = dadosPix.pix_copia_e_cola;
       const qrImgSrc = dadosPix.qr_code_base64
         ? `data:image/png;base64,${dadosPix.qr_code_base64}`
-        : `[https://api.qrserver.com/v1/create-qr-code/?size=210x210&data=$](https://api.qrserver.com/v1/create-qr-code/?size=210x210&data=$){encodeURIComponent(codigoPixFinal)}`;
+        : `https://api.qrserver.com/v1/create-qr-code/?size=210x210&data=${encodeURIComponent(codigoPixFinal)}`;
 
       if (dadosPix.vagas_ocupadas !== undefined) {
         camp.vagas_ocupadas = Number(dadosPix.vagas_ocupadas);
