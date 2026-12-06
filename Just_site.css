@@ -2452,4 +2452,13 @@ input:-webkit-autofill:active {
     text-align: center;
     justify-content: center;
   }
+
+  .ao-vivo-last-update {
+    margin-top: 22px;
+    font-size: 0.84rem;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
 }
