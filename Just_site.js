@@ -1,4 +1,4 @@
-const BOT_BASE_URL = "[https://just-vda-bot.onrender.com](https://just-vda-bot.onrender.com)";
+const BOT_BASE_URL = "https://just-vda-bot.onrender.com";
 
 const CATEGORIAS_MAP = {
   2: { singular: "Dupla", plural: "Duplas", artigo: "A DUPLA", prep: "da dupla", sua: "SUA DUPLA", min: "dupla", mod: "2v2" },
@@ -9,8 +9,6 @@ const CATEGORIAS_MAP = {
 
 const CORES_JOGADORES = ["border-top-green", "border-top-red", "border-top-gold", "border-top-green", "border-top-red"];
 const BADGES_JOGADORES = ["bg-green", "bg-red", "bg-gold", "bg-green", "bg-red"];
-
-// Playlist padrão caso nenhuma música seja enviada em #clipes-do-inicio
 const MUSICAS_PADRAO_GITHUB = ["musica1.mp3", "musica2.mp3", "musica3.mp3"];
 
 let inscricaoAtual = null;
@@ -21,7 +19,6 @@ let segundosRestantesPix = 15 * 60;
 let logoBase64 = null;
 let ultimoTamanhoRenderizado = 0;
 let ultimoValorRenderizado = -1;
-let botConectadoComSucesso = false;
 let campeonatoSelecionadoId = "";
 
 // Controle do Player de Clipes (#clipes-do-inicio) e Músicas em Loop
@@ -32,14 +29,14 @@ let listaMusicasAtuais = [];
 let indiceMusicaAtual = 0;
 let somClipeAtivo = false;
 
-// Categorias selecionadas no Ranking (Home Top 5 e Aba Ranking Top 10)
+// Categorias selecionadas no Ranking
 let categoriaRankingHome = "2";
 let categoriaRankingPage = "2";
 
 let estadoSite = {
   membros_total: 0,
   online_agora: 0,
-  convite_url: "[https://discord.gg/aR6Rff5yGM](https://discord.gg/aR6Rff5yGM)",
+  convite_url: "https://discord.gg/aR6Rff5yGM",
   clipes_videos: [],
   clipes_musicas: [],
   inscricao_criada: false,
@@ -135,7 +132,6 @@ function tocarClipePorIndice(idx) {
     autorEl.textContent = `🎬 Clipe por ${clipe.autor || "Jogador"} (${indiceClipeAtual + 1}/${listaClipesAtuais.length})`;
   }
 
-  // O vídeo do jogo sempre roda sem o som original; o som vem da música de fundo quando ativado
   videoEl.muted = true;
   videoEl.src = clipe.url;
   videoEl.loop = (listaClipesAtuais.length === 1);
@@ -527,8 +523,6 @@ async function sincronizarComBot() {
     if (!resp.ok) throw new Error("Bot iniciando");
     const raw = await resp.json();
 
-    botConectadoComSucesso = true;
-
     const membrosTotal = raw.membros_total ?? raw.membros_totais ?? 0;
     const onlineAgora = raw.online_agora ?? raw.membros_online ?? 0;
     const conviteUrl = raw.convite_url || raw.convite_discord || estadoSite.convite_url;
@@ -592,9 +586,7 @@ async function sincronizarComBot() {
     }
   } catch (err) {
     atualizarFormularioInscricaoDinamico();
-    // Continua tentando reconectar a cada 2 segundos enquanto o Render estiver acordando
     setTimeout(sincronizarComBot, 2000);
-  }
   }
 }
 
@@ -833,7 +825,6 @@ function renderizarPaginaRanking() {
     return;
   }
 
-  // Pódio Top 3 na ordem visual: 2º (esquerda), 1º (centro em destaque dourado), 3º (direita)
   const top1 = lista[0];
   const top2 = lista[1];
   const top3 = lista[2];
@@ -921,7 +912,7 @@ function renderizarPaginaRanking() {
 }
 
 // ============================================================================
-// ABA DUPLAS / EQUIPES CONFIRMADAS (ARENA JERSEY CARDS)
+// ABA DUPLAS / EQUIPES CONFIRMADAS
 // ============================================================================
 function renderizarDuplas() {
   const grid = document.getElementById("listaDuplasGrid");
@@ -1245,7 +1236,7 @@ if (formInscricao) {
       const codigoPixFinal = dadosPix.pix_copia_e_cola;
       const qrImgSrc = dadosPix.qr_code_base64
         ? `data:image/png;base64,${dadosPix.qr_code_base64}`
-        : `[https://api.qrserver.com/v1/create-qr-code/?size=210x210&data=$](https://api.qrserver.com/v1/create-qr-code/?size=210x210&data=$){encodeURIComponent(codigoPixFinal)}`;
+        : `https://api.qrserver.com/v1/create-qr-code/?size=210x210&data=${encodeURIComponent(codigoPixFinal)}`;
 
       if (dadosPix.vagas_ocupadas !== undefined) {
         camp.vagas_ocupadas = Number(dadosPix.vagas_ocupadas);
