@@ -2447,4 +2447,32 @@ input:-webkit-autofill:active {
     text-align: center;
     justify-content: center;
   }
+  
+  /* Card Cinza quando vagas estão fechadas/lotadas ou campeonato em andamento */
+  .card-status-gray {
+    border: 1.5px solid rgba(156, 163, 175, 0.45);
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.35);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), var(--bg-card));
+  }
+
+  .card-status-gray:hover {
+    border-color: #d1d5db;
+  }
+
+  .badge-gray {
+    background: rgba(156, 163, 175, 0.2);
+    color: #e5e7eb;
+  }
+
+  .bg-gray-btn {
+    display: block;
+    text-align: center;
+    background: rgba(255, 255, 255, 0.1);
+    color: #e5e7eb;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    font-weight: 800;
+    padding: 13px;
+    border-radius: 10px;
+  }
+  
 }
