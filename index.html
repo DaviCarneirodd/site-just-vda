@@ -10,7 +10,7 @@
   <link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)">
   <link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin>
   <link href="[https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,700;0,800;0,900;1,900&family=Inter:wght@400;500;600;700;800&display=swap](https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,700;0,800;0,900;1,900&family=Inter:wght@400;500;600;700;800&display=swap)" rel="stylesheet">
-  <link rel="stylesheet" href="Just_site.css?v=20261214" />
+  <link rel="stylesheet" href="Just_site.css?v=20261215" />
 </head>
 <body>
 
@@ -24,7 +24,7 @@
         <span class="brand-name">JUST <span class="c-green">VDA</span></span>
       </a>
 
-      <!-- Menu Desktop -->
+      <!-- Menu Desktop (Equipes sempre fixo) -->
       <nav class="nav-links" id="navLinks">
         <a href="#inicio" class="nav-item active" data-nav="inicio">Início</a>
         <a href="#campeonato" class="nav-item" data-nav="campeonato">Campeonato</a>
@@ -348,7 +348,7 @@
   </section>
 
   <!-- =========================================================
-       ABA 4: AO VIVO (CHAVEAMENTO MATA-MATA + CARROSSEL DE EVENTOS + CAMPEÃO)
+       ABA 4: AO VIVO
   ========================================================== -->
   <section id="sec-aovivo" class="page-section">
     <div class="container page-padding">
@@ -371,17 +371,17 @@
   </section>
 
   <!-- =========================================================
-       ABA 5: EQUIPES / DUPLAS CONFIRMADAS
+       ABA 5: EQUIPES (SEMPRE DO CAMPEONATO ATUAL)
   ========================================================== -->
   <section id="sec-duplas" class="page-section">
     <div class="container page-padding">
-      <h1 class="page-big-title" id="tituloAbaEquipes">DUPLAS <span class="c-green">CONFIRMADAS</span></h1>
-      <p class="page-subtitle" id="subtituloAbaEquipes">Só aparecem aqui as equipes com pagamento aprovado.</p>
+      <h1 class="page-big-title" id="tituloAbaEquipes">EQUIPES <span class="c-green">CONFIRMADAS</span></h1>
+      <p class="page-subtitle" id="subtituloAbaEquipes">Só aparecem aqui as equipes do campeonato atual com pagamento aprovado.</p>
 
       <div class="teams-progress-card">
         <div class="teams-progress-top">
           <div class="teams-progress-numbers">
-            <strong id="duplasVagasAtual">0</strong><span id="duplasVagasTotal"> / 0 duplas</span>
+            <strong id="duplasVagasAtual">0</strong><span id="duplasVagasTotal"> / 0 equipes</span>
           </div>
           <div class="teams-status-pill" id="duplasStatusBadge">
             <span class="status-dot-green"></span> Inscrições abertas
@@ -395,10 +395,10 @@
       <div class="teams-search-row">
         <div class="teams-search-input-box">
           <span>🔍</span>
-          <input type="text" id="inputBuscaEquipe" placeholder="Procurar dupla ou jogador..." oninput="renderizarDuplas()" />
+          <input type="text" id="inputBuscaEquipe" placeholder="Procurar equipe ou jogador..." oninput="renderizarDuplas()" />
         </div>
         <div class="teams-confirmed-count" id="duplasConfirmadasDireita">
-          <strong>0</strong> duplas confirmadas
+          <strong>0</strong> equipes confirmadas
         </div>
       </div>
 
@@ -407,7 +407,7 @@
   </section>
 
   <!-- =========================================================
-       ABA 6: RANKING OFICIAL (PÓDIO TOP 3 + TABELA TOP 10 POR MODALIDADE)
+       ABA 6: RANKING OFICIAL
   ========================================================== -->
   <section id="sec-ranking" class="page-section">
     <div class="container page-padding">
@@ -432,7 +432,7 @@
   </section>
 
   <!-- =========================================================
-       ABA 7: REGULAMENTO (INCLUI SEÇÃO 13 DO RANKING)
+       ABA 7: REGULAMENTO (NUMERAÇÃO SEQUENCIAL 1 A 9)
   ========================================================== -->
   <section id="sec-regulamento" class="page-section">
     <div class="container page-padding">
@@ -449,7 +449,7 @@
           <a href="#reg-6" class="reg-link" data-target="reg-6">6. Conduta e Fair Play</a>
           <a href="#reg-7" class="reg-link" data-target="reg-7">7. Eventos e Atividades Extras</a>
           <a href="#reg-8" class="reg-link" data-target="reg-8">8. Administração e Disposições Finais</a>
-          <a href="#reg-13" class="reg-link" data-target="reg-13">13. Sistema de Ranking Oficial</a>
+          <a href="#reg-9" class="reg-link" data-target="reg-9">9. Sistema de Ranking Oficial</a>
         </aside>
 
         <div class="reg-content">
@@ -539,8 +539,8 @@
             </ol>
           </div>
 
-          <div id="reg-13" class="reg-block">
-            <h2>13. SISTEMA DE RANKING OFICIAL</h2>
+          <div id="reg-9" class="reg-block">
+            <h2>9. SISTEMA DE RANKING OFICIAL</h2>
             <ol>
               <li>O Ranking Oficial da Just VDA é dividido por modalidade (<strong>Dupla, Trio, Quarteto e Quinteto</strong>), armazenando todas as equipes participantes e exibindo o Top 10 de cada categoria.</li>
               <li>Cada equipe é vinculada aos <strong>usuários do Discord</strong> e nicks dos integrantes cadastrados. Caso você jogue com outro parceiro em uma nova edição, <strong>utilize outro nome de equipe</strong> para não misturar ou prejudicar o histórico e a pontuação da sua formação anterior.</li>
@@ -743,6 +743,6 @@
     </div>
   </div>
 
-  <script src="Just_site.js?v=20261214"></script>
+  <script src="Just_site.js?v=20261215"></script>
 </body>
 </html>
