@@ -509,6 +509,9 @@ body {
   padding: 13px 22px;
   border-radius: 11px;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .btn-ghost-dark:hover {
@@ -638,7 +641,7 @@ body {
   line-height: 1.55;
 }
 
-/* CARDS DE O QUE TÁ ROLANDO */
+/* CARDS DE O QUE TÁ ROLANDO (VERDE = ABERTO / VERMELHO = LOTADO / CINZA = FUTURO BLOQUEADO) */
 .rolando-cards {
   display: flex;
   justify-content: center;
@@ -687,6 +690,22 @@ body {
   border-color: var(--red);
 }
 
+.card-status-gray {
+  border: 1.5px solid rgba(156, 163, 175, 0.35);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), var(--bg-card));
+}
+
+.card-locked-future {
+  cursor: not-allowed !important;
+  opacity: 0.88;
+}
+
+.card-locked-future:hover {
+  transform: none !important;
+  border-color: rgba(156, 163, 175, 0.35) !important;
+}
+
 .card-accent-yellow { border-top: 4px solid var(--gold); }
 .card-accent-red { border-top: 4px solid var(--red); }
 
@@ -702,6 +721,7 @@ body {
 .badge-green { background: rgba(22, 198, 56, 0.18); color: var(--green); }
 .badge-blue { background: rgba(250, 204, 21, 0.2); color: var(--gold); }
 .badge-red { background: rgba(225, 29, 29, 0.22); color: #ff6b66; }
+.badge-gray { background: rgba(156, 163, 175, 0.18); color: #d1d5db; }
 
 .event-title {
   font-family: 'Montserrat', sans-serif;
@@ -774,6 +794,17 @@ body {
   border-radius: 10px;
 }
 
+.bg-gray-btn {
+  display: block;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.07);
+  color: #9ca3af;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-weight: 800;
+  padding: 13px;
+  border-radius: 10px;
+}
+
 .event-counter {
   margin-top: 14px;
   margin-bottom: 14px;
@@ -787,7 +818,367 @@ body {
 }
 
 /* =========================================================
-   ABA DUPLAS / EQUIPES CONFIRMADAS
+   ABA CAMPEONATO COMPLETA (HERO + AGENDA + 4 PASSOS + DOTS + FAQ + BANNER)
+========================================================= */
+.camp-hero-split {
+  display: grid;
+  grid-template-columns: 1.15fr 0.95fr;
+  gap: 36px;
+  align-items: center;
+  margin-bottom: 32px;
+}
+
+.camp-mega-title {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 900;
+  font-size: clamp(2.5rem, 5vw, 4.1rem);
+  line-height: 0.98;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.camp-kicker-line {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 800;
+  font-size: 0.84rem;
+  letter-spacing: 2px;
+  color: var(--gold);
+  margin-bottom: 14px;
+}
+
+.camp-hero-desc {
+  color: #d1d5db;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  max-width: 540px;
+  margin-bottom: 24px;
+}
+
+.camp-status-widget {
+  background: var(--bg-card);
+  border: 1.5px solid rgba(22, 198, 56, 0.4);
+  border-radius: 22px;
+  padding: 26px 28px;
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.6);
+}
+
+.csw-top-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--muted);
+  letter-spacing: 0.8px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-light);
+  margin-bottom: 16px;
+}
+
+.csw-numbers-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.csw-big-num {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 900;
+  font-size: 2.3rem;
+  color: #ffffff;
+}
+
+.csw-big-tot {
+  font-size: 1.05rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.csw-three-cols {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-light);
+}
+
+.csw-three-cols strong {
+  display: block;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 900;
+  font-size: 1.25rem;
+}
+
+.csw-three-cols small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.3;
+}
+
+.camp-agenda-strip {
+  background: linear-gradient(135deg, rgba(22, 198, 56, 0.12), var(--bg-card));
+  border: 1.5px solid rgba(22, 198, 56, 0.45);
+  border-radius: 20px;
+  padding: 24px 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 64px;
+}
+
+.cas-left {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  max-width: 760px;
+}
+
+.cas-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: rgba(22, 198, 56, 0.16);
+  border: 1px solid rgba(22, 198, 56, 0.45);
+  display: grid;
+  place-items: center;
+  font-size: 1.5rem;
+  flex-shrink: 0;
+}
+
+.cas-kicker {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: var(--green);
+}
+
+.cas-left h3 {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 900;
+  font-size: 1.35rem;
+  margin: 2px 0 4px;
+}
+
+.cas-left p {
+  color: #d1d5db;
+  font-size: 0.94rem;
+}
+
+.camp-section-block {
+  margin-top: 68px;
+}
+
+.four-steps-timeline {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  position: relative;
+}
+
+.step-node {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: 18px;
+  padding: 24px 20px;
+}
+
+.step-circle {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid var(--green);
+  color: var(--green);
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 900;
+  font-size: 1.1rem;
+  display: grid;
+  place-items: center;
+  margin-bottom: 16px;
+}
+
+.step-circle.active {
+  background: var(--green);
+  color: #050708;
+}
+
+.step-node h3 {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 900;
+  font-size: 1rem;
+  margin-bottom: 8px;
+}
+
+.step-node p {
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.bracket-dots-showcase {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: 22px;
+  padding: 36px 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.bds-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.bds-dots {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.bds-dots.grid-32 { grid-template-columns: repeat(8, 1fr); }
+.bds-dots.grid-16 { grid-template-columns: repeat(4, 1fr); }
+.bds-dots.grid-8 { grid-template-columns: repeat(4, 1fr); }
+.bds-dots.grid-4 { grid-template-columns: repeat(2, 1fr); }
+.bds-dots.grid-2 { grid-template-columns: repeat(2, 1fr); }
+
+.bds-dots span {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 8px rgba(22, 198, 56, 0.45);
+  display: inline-block;
+}
+
+.bds-dots span.gold-dot {
+  background: var(--gold);
+  box-shadow: 0 0 10px rgba(250, 204, 21, 0.6);
+}
+
+.bds-stage strong {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 900;
+  font-size: 2.1rem;
+  line-height: 1;
+}
+
+.bds-stage small {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.bds-trophy {
+  font-size: 3.4rem;
+  line-height: 1;
+  padding-bottom: 12px;
+}
+
+.faq-split-grid {
+  display: grid;
+  grid-template-columns: 0.75fr 1.25fr;
+  gap: 40px;
+  align-items: start;
+}
+
+.faq-accordion-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.faq-item {
+  border-bottom: 1px solid var(--border-light);
+  padding: 18px 0;
+}
+
+.faq-item summary {
+  list-style: none;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 1.02rem;
+  color: #ffffff;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-item summary::after {
+  content: "+";
+  color: var(--green);
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 900;
+  font-size: 1.4rem;
+}
+
+.faq-item[open] summary::after {
+  content: "−";
+}
+
+.faq-item p {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.discord-blue-banner {
+  margin-top: 68px;
+  background: var(--discord-blue);
+  border-radius: 22px;
+  padding: 40px 44px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+  box-shadow: 0 18px 45px rgba(88, 101, 242, 0.35);
+}
+
+.discord-blue-banner h2 {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 900;
+  font-size: 2rem;
+  color: #ffffff;
+  margin-bottom: 6px;
+}
+
+.discord-blue-banner p {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 1rem;
+}
+
+.btn-white-discord {
+  background: #ffffff;
+  color: #1e293b;
+  text-decoration: none;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 900;
+  font-size: 0.94rem;
+  padding: 14px 24px;
+  border-radius: 12px;
+  transition: 0.2s;
+}
+
+.btn-white-discord:hover {
+  transform: translateY(-2px);
+}
+
+/* =========================================================
+   ABA EQUIPES / DUPLAS CONFIRMADAS
 ========================================================= */
 .teams-progress-card {
   background: var(--bg-card);
@@ -1661,6 +2052,7 @@ body {
 .panel-gold { border-top: 3px solid var(--gold); }
 .panel-green { border-top: 3px solid var(--green); }
 .panel-red { border-top: 3px solid var(--red); }
+.panel-gray { border-top: 3px solid #9ca3af; }
 
 .info-panel h3 {
   font-family: 'Montserrat', sans-serif;
@@ -2377,7 +2769,10 @@ input:-webkit-autofill:active {
   .players-dynamic-grid,
   .two-cols,
   .reg-layout,
-  .podium-three-grid {
+  .podium-three-grid,
+  .camp-hero-split,
+  .four-steps-timeline,
+  .faq-split-grid {
     grid-template-columns: 1fr;
     gap: 20px;
   }
@@ -2447,42 +2842,4 @@ input:-webkit-autofill:active {
     text-align: center;
     justify-content: center;
   }
-  
-  /* Card Cinza Bloqueado para campeonatos futuros ainda não liberados */
-  .card-status-gray {
-    border: 1.5px solid rgba(156, 163, 175, 0.35);
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), var(--bg-card));
-  }
-
-  .card-locked-future {
-    cursor: not-allowed !important;
-    opacity: 0.88;
-  }
-
-  .card-locked-future:hover {
-    transform: none !important;
-    border-color: rgba(156, 163, 175, 0.35) !important;
-  }
-
-  .badge-gray {
-    background: rgba(156, 163, 175, 0.18);
-    color: #d1d5db;
-  }
-
-  .bg-gray-btn {
-    display: block;
-    text-align: center;
-    background: rgba(255, 255, 255, 0.07);
-    color: #9ca3af;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    font-weight: 800;
-    padding: 13px;
-    border-radius: 10px;
-  }
-
-  .panel-gray {
-    border-top: 3px solid #9ca3af;
-  }
-  
 }
