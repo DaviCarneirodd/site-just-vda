@@ -298,6 +298,7 @@ function navegarPara(secaoId, atualizarHash = true) {
   if (limpa === "duplas") renderizarDuplas();
   if (limpa === "ranking") renderizarPaginaRanking();
   if (limpa === "aovivo") renderizarAoVivo();
+  if (limpa === "campeonato") atualizarAbaCampeonato();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -398,7 +399,7 @@ window.addEventListener("scroll", () => {
 });
 
 // ============================================================================
-// RENDERIZAÇÃO DINÂMICA DO SITE E DA ABA INSCREVER-SE
+// RENDERIZAÇÃO DINÂMICA DO SITE, ABA CAMPEONATO E ABA INSCREVER-SE
 // ============================================================================
 function obterCampeonatoAtualEmCurso() {
   const lista = estadoSite.campeonatos || [];
@@ -422,6 +423,86 @@ function obterCampeonatoSelecionadoOuAtivo() {
     }
   }
   return obterCampeonatoAtualEmCurso();
+}
+
+function atualizarAbaCampeonato() {
+  const setTxt = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = val;
+  };
+
+  const camps = estadoSite.campeonatos || [];
+  const atual = obterCampeonatoAtualEmCurso();
+  const proximo = atual || camps[0] || null;
+
+  if (!proximo) {
+    setTxt("campSubKicker", "CAMPEONATO OFICIAL DE JUST VOLLEYBALL");
+    setTxt("campWidgetDiaLabel", "EM BREVE");
+    setTxt("campWidgetVagasOcup", "0");
+    setTxt("campWidgetVagasTot", " / 32 equipes");
+    setTxt("campWidgetValor", "--");
+    setTxt("campWidgetValorSub", "por jogador inscrito");
+    setTxt("campStep3Titulo", "PAGUE NO PIX");
+    setTxt("campAgendaTitulo", "Nenhum campeonato agendado no momento");
+    const bar = document.getElementById("campWidgetProgressBar");
+    if (bar) bar.style.width = "0%";
+    const badge = document.getElementById("campWidgetStatusBadge");
+    if (badge) badge.innerHTML = `<span class="status-dot-red"></span> Sem inscrições abertas`;
+    const btnInsc = document.getElementById("campBtnInscrever");
+    if (btnInsc) {
+      btnInsc.disabled = true;
+      btnInsc.textContent = "Inscrições em breve";
+    }
+    return;
+  }
+
+  const tam = [2, 3, 4, 5].includes(Number(proximo.tamanho_equipe)) ? Number(proximo.tamanho_equipe) : 2;
+  const cat = CATEGORIAS_MAP[tam];
+  const st = classificarStatusCampeonato(proximo);
+  const ocup = Number(proximo.vagas_ocupadas ?? 0);
+  const tot = Math.max(1, Number(proximo.vagas_totais ?? 32));
+  const pct = Math.min(100, Math.round((ocup / tot) * 100));
+  const valPessoaFmt = formatarReaisJS(proximo.valor_por_pessoa);
+  const valTotalFmt = formatarReaisJS(proximo.valor_total_equipe);
+
+  setTxt("campSubKicker", `CAMPEONATO DE JUST VOLLEYBALL • ${cat.plural.toUpperCase()} (${cat.mod})`);
+  setTxt("campWidgetDiaLabel", proximo.dia_campeonato ? `DIA ${proximo.dia_campeonato}` : "CAMPEONATO OFICIAL");
+  setTxt("campWidgetVagasOcup", String(ocup));
+  setTxt("campWidgetVagasTot", ` / ${tot} ${cat.plural.toLowerCase()}`);
+  setTxt("campWidgetValor", valPessoaFmt);
+  setTxt("campWidgetValorSub", `por jogador (${valTotalFmt} ${cat.min})`);
+  setTxt("campStep3Titulo", `PAGUE ${valTotalFmt.toUpperCase()} NO PIX`);
+
+  const bar = document.getElementById("campWidgetProgressBar");
+  if (bar) bar.style.width = `${pct}%`;
+
+  const badge = document.getElementById("campWidgetStatusBadge");
+  if (badge) {
+    badge.innerHTML = st.tipo === "aberto"
+      ? `<span class="status-dot-green"></span> Inscrições abertas`
+      : (st.tipo === "lotado"
+          ? `<span class="status-dot-red"></span> Inscrições fechadas`
+          : `<span class="status-dot-red"></span> Ainda não liberada`);
+  }
+
+  const btnInsc = document.getElementById("campBtnInscrever");
+  if (btnInsc) {
+    btnInsc.disabled = !st.acessivel;
+    btnInsc.textContent = st.tipo === "aberto"
+      ? `Inscrever ${cat.min} →`
+      : (st.tipo === "lotado" ? "Ver vagas preenchidas →" : "Inscrição em breve");
+  }
+
+  const diaStr = proximo.dia_campeonato ? `DIA ${proximo.dia_campeonato}` : "PRÓXIMA EDIÇÃO";
+  const statusAgendaNota = st.tipo === "aberto"
+    ? "Inscrições abertas agora!"
+    : (st.tipo === "lotado" ? "Vagas preenchidas!" : "Inscrições ainda fechadas (abrem após o dia de descanso).");
+
+  setTxt("campAgendaTitulo", `${diaStr} • ${cat.plural.toUpperCase()} (${cat.mod}) — ${statusAgendaNota}`);
+  const agendaP = document.getElementById("campAgendaTexto");
+  if (agendaP) {
+    agendaP.innerHTML = `Fique ligado no canal de <strong>#inscritos</strong> no Discord — toda a divulgação oficial dos horários, chamadas e confrontos sai por lá!`;
+  }
 }
 
 function atualizarInterfaceCompleta() {
@@ -452,6 +533,7 @@ function atualizarInterfaceCompleta() {
 
   sincronizarPlayerClipes(estadoSite.clipes_videos, estadoSite.clipes_musicas);
   atualizarFormularioInscricaoDinamico();
+  atualizarAbaCampeonato();
   renderizarEventosRolando();
   renderizarRankingHome();
 
@@ -493,8 +575,6 @@ function atualizarFormularioInscricaoDinamico() {
     setTxt("heroStatusInscMini", "Sem inscrições abertas no momento");
     setTxt("metricDuplas", "--");
     setTxt("metricValor", "--");
-    setTxt("campFormatoTitulo", "🏐 Modalidade Competitiva");
-    setTxt("campValorTitulo", "💸 Pagamento via Pix");
     setTxt("regModalidadeTexto", "competitiva");
     setTxt("regLimiteDuplas", "em definição");
     setTxt("regValorDupla", "conforme categoria");
@@ -543,9 +623,6 @@ function atualizarFormularioInscricaoDinamico() {
 
   setTxt("metricDuplas", `${ocupadas}/${totais}`);
   setTxt("metricValor", valPessoaFmt);
-
-  setTxt("campFormatoTitulo", `🏐 ${totais} ${cat.plural} (${cat.mod})`);
-  setTxt("campValorTitulo", `💸 Inscrição ${valPessoaFmt} / jogador`);
 
   setTxt("regModalidadeTexto", cat.mod);
   setTxt("regLimiteDuplas", `${totais} ${cat.plural.toLowerCase()}`);
@@ -777,11 +854,12 @@ function renderizarAoVivo() {
 
   const partidas = selecionado.partidas || [];
   if (partidas.length === 0) {
+    const diaTxt = selecionado.dia_campeonato ? `No dia <strong>${escaparHtml(selecionado.dia_campeonato)}</strong>` : "No dia do campeonato";
     html += `
       <div class="info-panel panel-green live-box-center">
         <span class="live-badge-big" style="background: rgba(22, 198, 56, 0.18); color: var(--green);">● AGUARDANDO SORTEIO DAS CHAVES</span>
         <h3>Chaveamento Mata-Mata ainda não iniciado</h3>
-        <p>Assim que as inscrições encerrarem e a organização iniciar o torneio (<code>/iniciar_campeonato</code>), todos os confrontos aparecerão aqui.</p>
+        <p>${diaTxt}, fique ligado no canal de <strong>#inscritos</strong> do nosso Discord — toda a divulgação dos confrontos e horários sairá por lá!</p>
       </div>
     `;
     container.innerHTML = html;
