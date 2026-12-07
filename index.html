@@ -10,7 +10,7 @@
   <link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)">
   <link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin>
   <link href="[https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,700;0,800;0,900;1,900&family=Inter:wght@400;500;600;700;800&display=swap](https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,700;0,800;0,900;1,900&family=Inter:wght@400;500;600;700;800&display=swap)" rel="stylesheet">
-  <link rel="stylesheet" href="Just_site.css?v=20261215" />
+  <link rel="stylesheet" href="Just_site.css?v=20261216" />
 </head>
 <body>
 
@@ -24,7 +24,7 @@
         <span class="brand-name">JUST <span class="c-green">VDA</span></span>
       </a>
 
-      <!-- Menu Desktop (Equipes sempre fixo) -->
+      <!-- Menu Desktop -->
       <nav class="nav-links" id="navLinks">
         <a href="#inicio" class="nav-item active" data-nav="inicio">Início</a>
         <a href="#campeonato" class="nav-item" data-nav="campeonato">Campeonato</a>
@@ -306,27 +306,236 @@
   </section>
 
   <!-- =========================================================
-       ABA 2: CAMPEONATO
+       ABA 2: CAMPEONATO (TOPO + AGENDA + 4 PASSOS + MATA-MATA + FAQ + DISCORD)
   ========================================================== -->
   <section id="sec-campeonato" class="page-section">
     <div class="container page-padding">
-      <h1 class="page-big-title">FORMATO DO <span class="c-green">CAMPEONATO</span></h1>
-      <p class="page-subtitle">Todas as informações técnicas e premiação da Copa Just VDA.</p>
 
-      <div class="three-cards-grid">
-        <div class="info-panel panel-green">
-          <h3 id="campFormatoTitulo">🏐 Modalidade Competitiva</h3>
-          <p>Chaveamento organizado com calls privadas exclusivas para cada equipe nas Chaves A e B do Discord.</p>
+      <!-- 1. TOPO: CAMP JUST VDA VOLLEYBALL + CARD LATERAL DE STATUS -->
+      <div class="camp-hero-split">
+        <div class="camp-hero-left">
+          <h1 class="camp-mega-title">
+            <span class="c-green">CAMP</span><br />
+            JUST VDA<br />
+            VOLLEYBALL
+          </h1>
+          <div class="camp-kicker-line" id="campSubKicker">CAMPEONATO OFICIAL DE JUST VOLLEYBALL</div>
+          <p class="camp-hero-desc" id="campHeroDescricao">
+            Torneio competitivo com chaveamento Mata-Mata em Melhor de 3 sets (MD3), calls privadas exclusivas no Discord e premiação para os campeões da arena.
+          </p>
+          <div class="hero-buttons" style="margin-bottom: 0;">
+            <button type="button" class="btn-vibrant-green" id="campBtnInscrever" onclick="navegarPara('inscrever')">
+              Inscrever minha equipe →
+            </button>
+            <a href="[https://discord.gg/aR6Rff5yGM](https://discord.gg/aR6Rff5yGM)" target="_blank" rel="noopener noreferrer" class="btn-ghost-dark discord-invite-link">
+              💬 Entrar no Discord
+            </a>
+          </div>
         </div>
-        <div class="info-panel panel-red">
-          <h3>⚔️ Confrontos MD3</h3>
-          <p>Todas as fases em Melhor de 3 sets (MD3). Quem fechar 2 sets avança na chave até a Grande Final.</p>
-        </div>
-        <div class="info-panel panel-gold">
-          <h3 id="campValorTitulo">💸 Pagamento via Pix</h3>
-          <p>Pagamento automático via Pix com liberação imediata de cargo @Inscritos e call privada no servidor.</p>
+
+        <!-- Card Lateral Remodelado (Vagas + Progresso + 3 Pilares) -->
+        <div class="camp-status-widget">
+          <div class="csw-top-meta">
+            <span>⏱️ INSCRIÇÕES</span>
+            <strong id="campWidgetDiaLabel">CAMPEONATO OFICIAL</strong>
+          </div>
+          <div class="csw-numbers-row">
+            <div>
+              <strong class="csw-big-num" id="campWidgetVagasOcup">0</strong>
+              <span class="csw-big-tot" id="campWidgetVagasTot"> / 32 equipes</span>
+            </div>
+            <div class="teams-status-pill" id="campWidgetStatusBadge">
+              <span class="status-dot-red"></span> Aguardando abertura
+            </div>
+          </div>
+          <div class="teams-progress-track" style="margin: 14px 0 20px;">
+            <div class="teams-progress-fill" id="campWidgetProgressBar" style="width: 0%;"></div>
+          </div>
+          <div class="csw-three-cols">
+            <div>
+              <strong class="c-gold" id="campWidgetFormato">MD3</strong>
+              <small>todos os jogos em melhor de 3</small>
+            </div>
+            <div>
+              <strong class="c-white" id="campWidgetValor">--</strong>
+              <small id="campWidgetValorSub">por jogador inscrito</small>
+            </div>
+            <div>
+              <strong class="c-green">CHAVES</strong>
+              <small>A (01–16) &amp; B (17–32)</small>
+            </div>
+          </div>
         </div>
       </div>
+
+      <!-- 2. FAIXA AGENDA DO CAMPEONATO (DINÂMICA) -->
+      <div class="camp-agenda-strip" id="campAgendaStripBox">
+        <div class="cas-left">
+          <div class="cas-icon">📅</div>
+          <div>
+            <span class="cas-kicker">AGENDA DO CAMPEONATO</span>
+            <h3 id="campAgendaTitulo">Aguardando definição do próximo torneio</h3>
+            <p id="campAgendaTexto">Fique ligado no canal de <strong>#inscritos</strong> no Discord — toda a divulgação oficial dos horários e confrontos sai por lá.</p>
+          </div>
+        </div>
+        <button type="button" class="btn-vibrant-green" onclick="navegarPara('aovivo')">
+          Ver confrontos no Ao Vivo →
+        </button>
+      </div>
+
+      <!-- 3. EM 4 PASSOS VOCÊ TÁ DENTRO -->
+      <div class="camp-section-block">
+        <div class="block-header-split">
+          <h2 class="section-heading">EM 4 PASSOS <span class="c-green">VOCÊ TÁ DENTRO</span></h2>
+          <p class="section-side-note">
+            Tudo automatizado pelo site com Pix. Sem precisar mandar comprovante manual para ninguém.
+          </p>
+        </div>
+
+        <div class="four-steps-timeline">
+          <div class="step-node">
+            <div class="step-circle">1</div>
+            <h3>ENTRE NO DISCORD</h3>
+            <p>Todos os jogadores entram no servidor oficial e clicam em verificar. É por lá que saem as chamadas e salas privadas.</p>
+          </div>
+          <div class="step-node">
+            <div class="step-circle">2</div>
+            <h3>CADASTRE A EQUIPE</h3>
+            <p>Informe o nome da equipe, emblema (opcional), nick no jogo e usuário do Discord de cada participante.</p>
+          </div>
+          <div class="step-node">
+            <div class="step-circle">3</div>
+            <h3 id="campStep3Titulo">PAGUE NO PIX</h3>
+            <p>Um jogador realiza o pagamento único da equipe via QR Code ou Copia-e-Cola dentro de 15 minutos.</p>
+          </div>
+          <div class="step-node">
+            <div class="step-circle active">4</div>
+            <h3>TÁ CONFIRMADO</h3>
+            <p>A equipe aparece na hora no site e todos ganham o cargo <strong>@Inscritos</strong> e a call privada no Discord.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. MATA-MATA, MELHOR DE 3 (VISUAL DE PONTOS ATÉ O TROFÉU) -->
+      <div class="camp-section-block">
+        <div class="block-header-split">
+          <h2 class="section-heading">MATA-MATA, <span class="c-gold">MELHOR DE 3</span></h2>
+          <p class="section-side-note">
+            Perdeu, tá fora. Cada confronto é decidido em Melhor de 3 partidas (MD3). O chaveamento é sorteado assim que as inscrições fecham.
+          </p>
+        </div>
+
+        <div class="bracket-dots-showcase">
+          <div class="bds-stage">
+            <div class="bds-dots grid-32">
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <strong>32</strong>
+            <small>16-avos de final</small>
+          </div>
+
+          <div class="bds-stage">
+            <div class="bds-dots grid-16">
+              <span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <strong>16</strong>
+            <small>Oitavas</small>
+          </div>
+
+          <div class="bds-stage">
+            <div class="bds-dots grid-8">
+              <span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <strong>8</strong>
+            <small>Quartas</small>
+          </div>
+
+          <div class="bds-stage">
+            <div class="bds-dots grid-4">
+              <span></span><span></span>
+              <span></span><span></span>
+            </div>
+            <strong>4</strong>
+            <small>Semifinal</small>
+          </div>
+
+          <div class="bds-stage">
+            <div class="bds-dots grid-2">
+              <span class="gold-dot"></span><span class="gold-dot"></span>
+            </div>
+            <strong>2</strong>
+            <small>Final</small>
+          </div>
+
+          <div class="bds-trophy">🏆</div>
+        </div>
+      </div>
+
+      <!-- 5. PERGUNTAS FREQUENTES (ACORDEÃO INTERATIVO) -->
+      <div class="camp-section-block faq-split-grid">
+        <div class="faq-left-info">
+          <h2 class="section-heading">PERGUNTAS <span class="c-green">FREQUENTES</span></h2>
+          <p class="section-side-note" style="margin-top: 12px;">
+            Não achou sua dúvida? Abra um ticket no <a href="[https://discord.gg/aR6Rff5yGM](https://discord.gg/aR6Rff5yGM)" target="_blank" rel="noopener noreferrer" class="c-green discord-invite-link">Discord</a> ou leia o <a href="#regulamento" onclick="navegarPara('regulamento'); return false;" class="c-green">regulamento</a>.
+          </p>
+        </div>
+
+        <div class="faq-accordion-list">
+          <details class="faq-item">
+            <summary>Quanto custa a inscrição?</summary>
+            <p>O valor é definido por jogador conforme a edição divulgada na abertura das inscrições (multiplicado pelo tamanho da equipe: Dupla, Trio, Quarteto ou Quinteto). O pagamento é único por equipe via Pix.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary>Como sei que meu pagamento foi aprovado?</summary>
+            <p>Assim que você paga o QR Code Pix, a janela fecha sozinha em poucos segundos exibindo a confirmação, sua equipe aparece na aba <strong>Equipes</strong> e o bot entrega automaticamente o cargo <strong>@Inscritos</strong> e a call privada no Discord.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary>Preciso estar no Discord antes de inscrever?</summary>
+            <p>Sim! Todos os integrantes da equipe precisam estar no servidor oficial da Just VDA antes de preencher o formulário para que o bot consiga liberar o cargo e o acesso à call privada automaticamente.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary>Posso trocar meu parceiro depois?</summary>
+            <p>Caso algum integrante tenha um imprevisto antes do início do campeonato, abra um ticket na aba de suporte do Discord informando o código da inscrição e o novo usuário para a Staff avaliar a substituição.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary>E se as vagas acabarem enquanto eu pago?</summary>
+            <p>Não se preocupe: ao gerar o QR Code Pix, o sistema reserva a sua vaga por <strong>15 minutos</strong>. Se você concluir o pagamento dentro desse prazo, sua vaga está garantida.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary>Tem reembolso?</summary>
+            <p>Conforme o regulamento, não há reembolso em caso de desistência da equipe ou derrota por W.O. O reembolso integral ocorre exclusivamente caso o campeonato seja cancelado pela organização.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary>Quando recebo o prêmio?</summary>
+            <p>Logo após o encerramento da Grande Final, a organização entra em contato com os capitães vencedores via ticket oficial no Discord para realizar o repasse da premiação.</p>
+          </details>
+        </div>
+      </div>
+
+      <!-- 6. BANNER AZUL DISCORD NO FINAL DA ABA CAMPEONATO -->
+      <div class="discord-blue-banner">
+        <div>
+          <h2>ENTRE NO SERVIDOR</h2>
+          <p>Chamadas dos jogos, resultados, procurar equipe, clipes e suporte oficial da Just VDA.</p>
+        </div>
+        <a href="[https://discord.gg/aR6Rff5yGM](https://discord.gg/aR6Rff5yGM)" target="_blank" rel="noopener noreferrer" class="btn-white-discord discord-invite-link">
+          💬 Entrar no Discord
+        </a>
+      </div>
+
     </div>
   </section>
 
@@ -371,7 +580,7 @@
   </section>
 
   <!-- =========================================================
-       ABA 5: EQUIPES (SEMPRE DO CAMPEONATO ATUAL)
+       ABA 5: EQUIPES
   ========================================================== -->
   <section id="sec-duplas" class="page-section">
     <div class="container page-padding">
@@ -432,7 +641,7 @@
   </section>
 
   <!-- =========================================================
-       ABA 7: REGULAMENTO (NUMERAÇÃO SEQUENCIAL 1 A 9)
+       ABA 7: REGULAMENTO (1 A 9)
   ========================================================== -->
   <section id="sec-regulamento" class="page-section">
     <div class="container page-padding">
@@ -743,6 +952,6 @@
     </div>
   </div>
 
-  <script src="Just_site.js?v=20261215"></script>
+  <script src="Just_site.js?v=20261216"></script>
 </body>
 </html>
