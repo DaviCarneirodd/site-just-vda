@@ -1,5 +1,5 @@
 const BOT_BASE_URL = "https://just-vda-bot.onrender.com";
-const CACHE_STORAGE_KEY = "just_vda_estado_cache_v3";
+const CACHE_STORAGE_KEY = "just_vda_estado_cache_v4";
 
 const CATEGORIAS_MAP = {
   2: { singular: "Dupla", plural: "Duplas", artigo: "A DUPLA", prep: "da dupla", sua: "SUA DUPLA", min: "dupla", mod: "2v2" },
@@ -1249,7 +1249,7 @@ function renderizarPaginaRanking() {
 }
 
 // ============================================================================
-// ABA EQUIPES (SEMPRE EXIBE APENAS AS EQUIPES DO CAMPEONATO ATUAL)
+// ABA EQUIPES (ORDENADAS DE 1 A 32 + SEM SELO DE CHAVE A/B)
 // ============================================================================
 function renderizarDuplas() {
   const grid = document.getElementById("listaDuplasGrid");
@@ -1280,7 +1280,12 @@ function renderizarDuplas() {
 
   const tam = [2, 3, 4, 5].includes(Number(camp.tamanho_equipe)) ? Number(camp.tamanho_equipe) : 2;
   const cat = CATEGORIAS_MAP[tam];
-  const listaBruta = camp.duplas_inscritas || [];
+
+  // Ordena numericamente pelo número sorteado (ex: #05 antes de #30, #31, #32)
+  const listaBruta = [...(camp.duplas_inscritas || [])].sort(
+    (a, b) => Number(a.numero_equipe || 0) - Number(b.numero_equipe || 0)
+  );
+
   const confirmadas = listaBruta.length;
   const totais = Math.max(1, Number(camp.vagas_totais || 1));
   const pct = Math.min(100, Math.round((confirmadas / totais) * 100));
@@ -1327,7 +1332,6 @@ function renderizarDuplas() {
         .join(`<span class="arc-amp">&amp;</span>`) || `<span class="arc-player-chip">Jogadores confirmados</span>`;
 
       const numOrdem = Number(d.numero_equipe || (idx + 1));
-      const chaveLabel = numOrdem <= 16 ? "CHAVE A" : "CHAVE B";
 
       return `
         <div class="arena-roster-card">
@@ -1340,7 +1344,6 @@ function renderizarDuplas() {
               <div class="arc-details">
                 <div class="arc-badges-row">
                   <span class="arc-num-pill">EQUIPE #${String(numOrdem).padStart(2, "0")}</span>
-                  <span class="arc-chave-pill">${chaveLabel}</span>
                 </div>
                 <div class="arc-team-name" title="${escaparHtml(d.nome_dupla)}">${escaparHtml(d.nome_dupla)}</div>
               </div>
@@ -1395,7 +1398,7 @@ if (logoInput) {
 }
 
 // ============================================================================
-// TIMER REGRESSIVO DE 15 MINUTOS + POLLING DO PIX
+// TIMER REGRESSIVO DE 15 MINUTOS + POLLING DO PIX (COMPATÍVEL COM CELULAR)
 // ============================================================================
 function pararTimerRegressivoPix() {
   if (intervaloTimerPix) {
@@ -1473,6 +1476,20 @@ function concluirEFecharModalPorPagamento(dadosConfirmados) {
   sincronizarComBot();
 }
 
+async function checarStatusPedidoAtualUmaVez() {
+  if (!modalPixEstaAberto() || !inscricaoAtual?.pedido_id) return;
+  try {
+    const resp = await fetch(`${BOT_BASE_URL}/api/verificar-pagamento/${encodeURIComponent(inscricaoAtual.pedido_id)}?t=${Date.now()}`, {
+      cache: "no-store"
+    });
+    if (!resp.ok) return;
+    const data = await resp.json();
+    if (data.pago) {
+      concluirEFecharModalPorPagamento(data);
+    }
+  } catch (e) {}
+}
+
 function iniciarPollingPagamentoPix(pedidoId) {
   pararPollingPagamento();
   intervaloPollingPagamento = setInterval(async () => {
@@ -1480,21 +1497,12 @@ function iniciarPollingPagamentoPix(pedidoId) {
       pararPollingPagamento();
       return;
     }
-    try {
-      const resp = await fetch(`${BOT_BASE_URL}/api/verificar-pagamento/${encodeURIComponent(pedidoId)}?t=${Date.now()}`, {
-        cache: "no-store"
-      });
-      if (!resp.ok) return;
-      const data = await resp.json();
-      if (data.pago) {
-        concluirEFecharModalPorPagamento(data);
-      }
-    } catch (e) {}
+    await checarStatusPedidoAtualUmaVez();
   }, 3000);
 }
 
 // ============================================================================
-// RESERVA DE VAGA AO CLICAR EM PAGAR NO PIX + LIBERAÇÃO IMEDIATA AO SAIR
+// RESERVA DE VAGA AO CLICAR EM PAGAR NO PIX + CANCELAMENTO MANUAL
 // ============================================================================
 const formInscricao = document.getElementById("formInscricao");
 if (formInscricao) {
@@ -1664,21 +1672,12 @@ window.addEventListener("beforeunload", (e) => {
   }
 });
 
-window.addEventListener("pagehide", () => {
-  if (inscricaoAtual && !pagamentoConfirmadoAtual) {
-    pararPollingPagamento();
-    pararTimerRegressivoPix();
-    const pid = inscricaoAtual.pedido_id;
-    inscricaoAtual = null;
-    dispararLiberacaoDeVagaNoFechamento(pid);
-  }
-});
-
 function copiarCodigoPix() {
   const input = document.getElementById("pixCopiaCola");
   input.select();
+  input.setSelectionRange(0, 99999);
   navigator.clipboard.writeText(input.value);
-  alert("✅ Código Pix Copia-e-Cola copiado!");
+  alert("✅ Código Pix Copia-e-Cola copiado! Abra o app do seu banco para pagar e depois volte para esta aba.");
 }
 
 // ============================================================================
@@ -1699,8 +1698,10 @@ if (document.readyState === "loading") {
 sincronizarComBot();
 setInterval(sincronizarComBot, 3000);
 
-document.addEventListener("visibilitychange", () => {
+document.addEventListener("visibilitychange", async () => {
   if (document.visibilityState === "visible") {
+    // Assim que o jogador volta do aplicativo do banco no celular, checa imediatamente o Pix!
+    await checarStatusPedidoAtualUmaVez();
     sincronizarComBot();
   }
 });
