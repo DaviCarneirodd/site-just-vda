@@ -50,6 +50,7 @@ let estadoSite = {
   dia_campeonato: "",
   tamanho_equipe: 2,
   valor_por_pessoa: 0.0,
+  valor_premiacao: 0.0,
   valor_total_equipe: 0.0,
   duplas_camp: 0,
   vagas_totais: 0,
@@ -102,7 +103,6 @@ function classificarStatusCampeonato(c) {
   const emAndamento = c.motivo_fechamento === "em_andamento";
   const abertas = Boolean(c.inscricoes_abertas) && !lotadoDef && !lotadoTemp && !emAndamento;
 
-  // Verde: inscrição permitida/aberta
   if (abertas) {
     return {
       tipo: "aberto",
@@ -117,7 +117,6 @@ function classificarStatusCampeonato(c) {
     };
   }
 
-  // Vermelho: vagas lotadas / esgotadas ou campeonato em andamento
   if (lotadoDef || lotadoTemp || emAndamento) {
     const msgLotado = emAndamento
       ? "🔴 CAMPEONATO EM ANDAMENTO"
@@ -135,7 +134,6 @@ function classificarStatusCampeonato(c) {
     };
   }
 
-  // Cinza: campeonato futuro ainda não disponível (status Não / aguardando descanso) -> BLOQUEADO
   const prevTxt = c.liberacao_prevista
     ? `⚪ ABRE DIA ${c.liberacao_prevista}`
     : "⚪ EM BREVE • APÓS 1 DIA DE PAUSA";
@@ -310,7 +308,6 @@ function abrirCampeonatoNaInscricao(campId) {
   if (!alvo) return;
 
   const st = classificarStatusCampeonato(alvo);
-  // Bloqueia completamente o acesso caso seja um campeonato futuro ainda não liberado (cinza)
   if (!st.acessivel) {
     return;
   }
@@ -404,7 +401,6 @@ window.addEventListener("scroll", () => {
 function obterCampeonatoAtualEmCurso() {
   const lista = estadoSite.campeonatos || [];
   if (lista.length === 0) return null;
-  // Apenas o campeonato atual (aberto, lotado ou em andamento) — nunca puxa campeonatos futuros em pausa
   const atual = lista.find((c) => {
     const st = classificarStatusCampeonato(c);
     return st.acessivel;
@@ -431,6 +427,8 @@ function atualizarAbaCampeonato() {
     if (el) el.textContent = val;
   };
 
+  setTxt("campBannerOnlineText", `${estadoSite.online_agora} pessoas online agora.`);
+
   const camps = estadoSite.campeonatos || [];
   const atual = obterCampeonatoAtualEmCurso();
   const proximo = atual || camps[0] || null;
@@ -440,6 +438,8 @@ function atualizarAbaCampeonato() {
     setTxt("campWidgetDiaLabel", "EM BREVE");
     setTxt("campWidgetVagasOcup", "0");
     setTxt("campWidgetVagasTot", " / 32 equipes");
+    setTxt("campWidgetPremiacao", "--");
+    setTxt("campWidgetPremiacaoSub", "premiação do campeonato");
     setTxt("campWidgetValor", "--");
     setTxt("campWidgetValorSub", "por jogador inscrito");
     setTxt("campStep3Titulo", "PAGUE NO PIX");
@@ -464,11 +464,16 @@ function atualizarAbaCampeonato() {
   const pct = Math.min(100, Math.round((ocup / tot) * 100));
   const valPessoaFmt = formatarReaisJS(proximo.valor_por_pessoa);
   const valTotalFmt = formatarReaisJS(proximo.valor_total_equipe);
+  const valPremFmt = Number(proximo.valor_premiacao || 0) > 0 ? formatarReaisJS(proximo.valor_premiacao) : "A definir";
 
   setTxt("campSubKicker", `CAMPEONATO DE JUST VOLLEYBALL • ${cat.plural.toUpperCase()} (${cat.mod})`);
   setTxt("campWidgetDiaLabel", proximo.dia_campeonato ? `DIA ${proximo.dia_campeonato}` : "CAMPEONATO OFICIAL");
   setTxt("campWidgetVagasOcup", String(ocup));
   setTxt("campWidgetVagasTot", ` / ${tot} ${cat.plural.toLowerCase()}`);
+
+  // Esquerda = Premiação / Meio = Valor por Jogador / Direita = MD3
+  setTxt("campWidgetPremiacao", valPremFmt);
+  setTxt("campWidgetPremiacaoSub", `premiação para ${cat.min} campeã`);
   setTxt("campWidgetValor", valPessoaFmt);
   setTxt("campWidgetValorSub", `por jogador (${valTotalFmt} ${cat.min})`);
   setTxt("campStep3Titulo", `PAGUE ${valTotalFmt.toUpperCase()} NO PIX`);
@@ -517,7 +522,6 @@ function atualizarInterfaceCompleta() {
   setTxt("metricMembros", estadoSite.membros_total);
   setTxt("bannerOnlineText", `${estadoSite.online_agora} pessoas online agora.`);
 
-  // Menu superior fixo sempre como "Equipes"
   setTxt("navEquipesLabel", "Equipes");
   setTxt("mobileEquipesLabel", "👥 Equipes");
 
@@ -764,6 +768,7 @@ async function sincronizarComBot() {
       dia_campeonato: raw.dia_campeonato || "",
       tamanho_equipe: raw.tamanho_equipe || 2,
       valor_por_pessoa: raw.valor_por_pessoa || 0.0,
+      valor_premiacao: raw.valor_premiacao || 0.0,
       valor_total_equipe: raw.valor_total_equipe || 0.0,
       duplas_camp: raw.duplas_camp || 0,
       vagas_totais: raw.vagas_totais || 0,
@@ -954,6 +959,7 @@ function renderizarEventosRolando() {
         const cat = CATEGORIAS_MAP[tam];
         const valPessoaFmt = formatarReaisJS(c.valor_por_pessoa);
         const valTotalFmt = formatarReaisJS(c.valor_total_equipe);
+        const valPremFmt = Number(c.valor_premiacao || 0) > 0 ? formatarReaisJS(c.valor_premiacao) : "";
         const ocupadas = Number(c.vagas_ocupadas ?? 0);
         const totais = Number(c.vagas_totais ?? 0);
 
@@ -973,6 +979,7 @@ function renderizarEventosRolando() {
                 <span>🏆 Dia do campeonato</span>
                 <strong>${escaparHtml(c.dia_campeonato) || "A definir"}</strong>
               </div>
+              ${valPremFmt ? `<div class="event-meta-row"><span>💰 Premiação campeã</span><strong class="c-gold">${valPremFmt}</strong></div>` : ""}
               <div class="event-meta-row">
                 <span>💵 Taxa de inscrição</span>
                 <strong>${valPessoaFmt}/jogador (${valTotalFmt})</strong>
@@ -1025,11 +1032,13 @@ function renderizarEventosRolando() {
           const tam = [2, 3, 4, 5].includes(Number(c.tamanho_equipe)) ? Number(c.tamanho_equipe) : 2;
           const cat = CATEGORIAS_MAP[tam];
           const st = classificarStatusCampeonato(c);
+          const valPremFmt = Number(c.valor_premiacao || 0) > 0 ? formatarReaisJS(c.valor_premiacao) : "A definir";
           return `
             <div class="info-panel ${st.panelClass}">
               <h3>🏆 Copa Just VDA (${cat.plural} • ${cat.mod})</h3>
               <p>📌 <strong>Status:</strong> ${st.agendaStatus}</p>
               <p>🏐 <strong>Dia do campeonato:</strong> ${escaparHtml(c.dia_campeonato) || "Em breve"}</p>
+              <p>💰 <strong>Premiação:</strong> ${valPremFmt}</p>
               <p>👥 <strong>Vagas:</strong> ${c.vagas_ocupadas}/${c.vagas_totais}</p>
             </div>
           `;
