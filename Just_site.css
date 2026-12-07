@@ -2448,31 +2448,41 @@ input:-webkit-autofill:active {
     justify-content: center;
   }
   
-  /* Card Cinza quando vagas estão fechadas/lotadas ou campeonato em andamento */
+  /* Card Cinza Bloqueado para campeonatos futuros ainda não liberados */
   .card-status-gray {
-    border: 1.5px solid rgba(156, 163, 175, 0.45);
-    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.35);
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), var(--bg-card));
+    border: 1.5px solid rgba(156, 163, 175, 0.35);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), var(--bg-card));
   }
 
-  .card-status-gray:hover {
-    border-color: #d1d5db;
+  .card-locked-future {
+    cursor: not-allowed !important;
+    opacity: 0.88;
+  }
+
+  .card-locked-future:hover {
+    transform: none !important;
+    border-color: rgba(156, 163, 175, 0.35) !important;
   }
 
   .badge-gray {
-    background: rgba(156, 163, 175, 0.2);
-    color: #e5e7eb;
+    background: rgba(156, 163, 175, 0.18);
+    color: #d1d5db;
   }
 
   .bg-gray-btn {
     display: block;
     text-align: center;
-    background: rgba(255, 255, 255, 0.1);
-    color: #e5e7eb;
-    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.07);
+    color: #9ca3af;
+    border: 1px solid rgba(255, 255, 255, 0.14);
     font-weight: 800;
     padding: 13px;
     border-radius: 10px;
+  }
+
+  .panel-gray {
+    border-top: 3px solid #9ca3af;
   }
   
 }
