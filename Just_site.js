@@ -1,5 +1,5 @@
 const BOT_BASE_URL = "https://just-vda-bot.onrender.com";
-const CACHE_STORAGE_KEY = "just_vda_estado_cache_v4";
+const CACHE_STORAGE_KEY = "just_vda_estado_cache_v5";
 
 const CATEGORIAS_MAP = {
   2: { singular: "Dupla", plural: "Duplas", artigo: "A DUPLA", prep: "da dupla", sua: "SUA DUPLA", min: "dupla", mod: "2v2" },
@@ -1281,7 +1281,6 @@ function renderizarDuplas() {
   const tam = [2, 3, 4, 5].includes(Number(camp.tamanho_equipe)) ? Number(camp.tamanho_equipe) : 2;
   const cat = CATEGORIAS_MAP[tam];
 
-  // Ordena numericamente pelo número sorteado (ex: #05 antes de #30, #31, #32)
   const listaBruta = [...(camp.duplas_inscritas || [])].sort(
     (a, b) => Number(a.numero_equipe || 0) - Number(b.numero_equipe || 0)
   );
@@ -1700,7 +1699,6 @@ setInterval(sincronizarComBot, 3000);
 
 document.addEventListener("visibilitychange", async () => {
   if (document.visibilityState === "visible") {
-    // Assim que o jogador volta do aplicativo do banco no celular, checa imediatamente o Pix!
     await checarStatusPedidoAtualUmaVez();
     sincronizarComBot();
   }
