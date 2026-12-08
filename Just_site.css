@@ -162,15 +162,22 @@ body {
   background: var(--discord-blue);
   color: #ffffff;
   text-decoration: none;
+  font-family: 'Montserrat', sans-serif;
   font-weight: 800;
   font-size: 0.92rem;
-  padding: 10px 18px;
-  border-radius: 9px;
+  padding: 13px 20px;
+  border-radius: 11px;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   box-shadow: 0 4px 16px rgba(88, 101, 242, 0.45);
   transition: 0.2s;
+}
+
+.nav-right-actions .btn-discord-nav {
+  padding: 10px 18px;
+  border-radius: 9px;
 }
 
 .btn-discord-nav:hover {
