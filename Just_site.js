@@ -1,4 +1,4 @@
-const BOT_BASE_URL = "https://just-vda-bot.onrender.com";
+const BOT_BASE_URL = "[https://just-vda-bot.onrender.com](https://just-vda-bot.onrender.com)";
 const CACHE_STORAGE_KEY = "just_vda_estado_cache_v5";
 const PEDIDO_PENDENTE_STORAGE_KEY = "just_vda_pedido_pix_ativo_v1";
 
@@ -35,12 +35,11 @@ let categoriaRankingHome = "2";
 let categoriaRankingPage = "2";
 
 let assinaturaAoVivoAnterior = "";
-let ultimaHoraAtualizacaoAoVivo = "";
 
 let estadoSite = {
   membros_total: 4,
   online_agora: 1,
-  convite_url: "https://discord.gg/aR6Rff5yGM",
+  convite_url: "[https://discord.gg/aR6Rff5yGM](https://discord.gg/aR6Rff5yGM)",
   clipes_videos: [],
   clipes_musicas: [],
   tem_campeonato_hoje: false,
@@ -815,7 +814,7 @@ async function sincronizarComBot() {
 }
 
 // ============================================================================
-// ABA AO VIVO (ÁRVORE BILATERAL RESPONSIVA + BANNER CAMPEÃO + ATUALIZAÇÃO SOB DEMANDA)
+// ABA AO VIVO (ÁRVORE BILATERAL RESPONSIVA + BANNER CAMPEÃO + HORÁRIO FIXO)
 // ============================================================================
 function selecionarEventoAoVivo(evId) {
   eventoAoVivoSelecionadoId = evId;
@@ -885,7 +884,8 @@ function renderizarAoVivo(forcar = false) {
     id: selecionado.id,
     status: selecionado.status_evento,
     campeao: selecionado.campeao_oficial,
-    partidas: selecionado.partidas
+    partidas: selecionado.partidas,
+    ultima_atualizacao: selecionado.ultima_atualizacao
   });
 
   if (!forcar && assinaturaAtual === assinaturaAoVivoAnterior && container.innerHTML.trim() !== "") {
@@ -893,11 +893,6 @@ function renderizarAoVivo(forcar = false) {
   }
 
   assinaturaAoVivoAnterior = assinaturaAtual;
-  ultimaHoraAtualizacaoAoVivo = new Date().toLocaleTimeString("pt-BR", {
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit"
-  });
 
   if (stripEl) {
     stripEl.innerHTML = eventos
@@ -1011,6 +1006,8 @@ function renderizarAoVivo(forcar = false) {
     `
     : "";
 
+  const horarioFixo = selecionado.ultima_atualizacao || "—";
+
   html += `
     <div class="bilateral-bracket-scroll">
       <div class="bilateral-bracket-tree">
@@ -1020,7 +1017,7 @@ function renderizarAoVivo(forcar = false) {
       </div>
     </div>
     <div class="ao-vivo-last-update">
-      <span class="status-dot-green"></span> Atualizado em <strong>${ultimaHoraAtualizacaoAoVivo}</strong> (atualiza quando um confronto muda)
+      <span class="status-dot-green"></span> Atualizado em <strong>${escaparHtml(horarioFixo)}</strong>
     </div>
   `;
   container.innerHTML = html;
@@ -1717,7 +1714,7 @@ if (formInscricao) {
       const codigoPixFinal = dadosPix.pix_copia_e_cola;
       const qrImgSrc = dadosPix.qr_code_base64
         ? `data:image/png;base64,${dadosPix.qr_code_base64}`
-        : `https://api.qrserver.com/v1/create-qr-code/?size=210x210&data=${encodeURIComponent(codigoPixFinal)}`;
+        : `[https://api.qrserver.com/v1/create-qr-code/?size=210x210&data=$](https://api.qrserver.com/v1/create-qr-code/?size=210x210&data=$){encodeURIComponent(codigoPixFinal)}`;
 
       const segundosExp = Number(dadosPix.expira_em_segundos || 15 * 60);
       const expiraEmMs = Date.now() + segundosExp * 1000;
