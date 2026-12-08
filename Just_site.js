@@ -1,5 +1,6 @@
 const BOT_BASE_URL = "https://just-vda-bot.onrender.com";
 const CACHE_STORAGE_KEY = "just_vda_estado_cache_v5";
+const PEDIDO_PENDENTE_STORAGE_KEY = "just_vda_pedido_pix_ativo_v1";
 
 const CATEGORIAS_MAP = {
   2: { singular: "Dupla", plural: "Duplas", artigo: "A DUPLA", prep: "da dupla", sua: "SUA DUPLA", min: "dupla", mod: "2v2" },
@@ -75,6 +76,32 @@ function carregarCacheLocalEstado() {
       }
     }
   } catch (e) {}
+}
+
+function salvarPedidoPendenteSessao(dadosPedido) {
+  try {
+    if (!dadosPedido) {
+      sessionStorage.removeItem(PEDIDO_PENDENTE_STORAGE_KEY);
+      return;
+    }
+    sessionStorage.setItem(PEDIDO_PENDENTE_STORAGE_KEY, JSON.stringify(dadosPedido));
+  } catch (e) {}
+}
+
+function carregarPedidoPendenteSessao() {
+  try {
+    const raw = sessionStorage.getItem(PEDIDO_PENDENTE_STORAGE_KEY);
+    if (!raw) return null;
+    const obj = JSON.parse(raw);
+    if (!obj || !obj.pedido_id) return null;
+    if (obj.expira_em_ms && Date.now() >= Number(obj.expira_em_ms)) {
+      sessionStorage.removeItem(PEDIDO_PENDENTE_STORAGE_KEY);
+      return null;
+    }
+    return obj;
+  } catch (e) {
+    return null;
+  }
 }
 
 function formatarReaisJS(valor) {
@@ -1035,7 +1062,7 @@ function renderizarEventosRolando() {
           const valPremFmt = Number(c.valor_premiacao || 0) > 0 ? formatarReaisJS(c.valor_premiacao) : "A definir";
           return `
             <div class="info-panel ${st.panelClass}">
-              <h3>🏆 Copa Just VDA (${cat.plural} • ${cat.mod})</h3>
+              <h3>🏆 Copa Just VDA (${cat.plural} •${cat.mod})</h3>
               <p>📌 <strong>Status:</strong> ${st.agendaStatus}</p>
               <p>🏐 <strong>Dia do campeonato:</strong> ${escaparHtml(c.dia_campeonato) || "Em breve"}</p>
               <p>💰 <strong>Premiação:</strong> ${valPremFmt}</p>
@@ -1223,8 +1250,7 @@ function renderizarPaginaRanking() {
   container.innerHTML = `
     <div class="podium-three-grid">
       ${montarCardPodio(top2, 2)}
-      ${montarCardPodio(top1, 1)}
-      ${montarCardPodio(top3, 3)}
+      ${montarCardPodio(top1, 1)}${montarCardPodio(top3, 3)}
     </div>
 
     <div class="ranking-table-wrapper">
@@ -1301,7 +1327,7 @@ function renderizarDuplas() {
   }
 
   if (dirEl) {
-    dirEl.innerHTML = `<strong>${confirmadas}</strong> ${confirmadas === 1 ? cat.singular.toLowerCase() + " confirmada" : cat.plural.toLowerCase() + " confirmadas"}`;
+    dirEl.innerHTML = `<strong>${confirmadas}</strong>${confirmadas === 1 ? cat.singular.toLowerCase() + " confirmada" : cat.plural.toLowerCase() + " confirmadas"}`;
   }
 
   const termoBusca = (buscaInput?.value || "").trim().toLowerCase();
@@ -1397,7 +1423,7 @@ if (logoInput) {
 }
 
 // ============================================================================
-// TIMER REGRESSIVO DE 15 MINUTOS + POLLING DO PIX (COMPATÍVEL COM CELULAR)
+// TIMER REGRESSIVO DE 15 MINUTOS + POLLING DO PIX (PERSISTENTE NO CELULAR)
 // ============================================================================
 function pararTimerRegressivoPix() {
   if (intervaloTimerPix) {
@@ -1425,7 +1451,11 @@ function iniciarTimerRegressivoPix(segundosTotais = 15 * 60) {
       return;
     }
 
-    segundosRestantesPix -= 1;
+    if (inscricaoAtual && inscricaoAtual.expira_em_ms) {
+      segundosRestantesPix = Math.max(0, Math.floor((Number(inscricaoAtual.expira_em_ms) - Date.now()) / 1000));
+    } else {
+      segundosRestantesPix -= 1;
+    }
     atualizarTextoCountdownPix();
 
     if (segundosRestantesPix <= 0) {
@@ -1454,11 +1484,17 @@ function concluirEFecharModalPorPagamento(dadosConfirmados) {
   pagamentoConfirmadoAtual = true;
   pararPollingPagamento();
   pararTimerRegressivoPix();
+  salvarPedidoPendenteSessao(null);
 
-  document.getElementById("modalPix").classList.add("hidden");
-  document.getElementById("formInscricao").reset();
+  const modalPixEl = document.getElementById("modalPix");
+  if (modalPixEl) modalPixEl.classList.add("hidden");
+
+  const formEl = document.getElementById("formInscricao");
+  if (formEl) formEl.reset();
+
   logoBase64 = null;
-  document.getElementById("logoPreview").innerHTML = "🖼️";
+  const logoPrevEl = document.getElementById("logoPreview");
+  if (logoPrevEl) logoPrevEl.innerHTML = "🖼️";
 
   const nomeEq = inscricaoAtual?.nome_dupla || "sua equipe";
   const numEq = String(dadosConfirmados.numero_equipe || 1).padStart(2, "0");
@@ -1476,14 +1512,17 @@ function concluirEFecharModalPorPagamento(dadosConfirmados) {
 }
 
 async function checarStatusPedidoAtualUmaVez() {
-  if (!modalPixEstaAberto() || !inscricaoAtual?.pedido_id) return;
+  const pedidoObj = inscricaoAtual || carregarPedidoPendenteSessao();
+  if (!pedidoObj || !pedidoObj.pedido_id || pagamentoConfirmadoAtual) return;
+
   try {
-    const resp = await fetch(`${BOT_BASE_URL}/api/verificar-pagamento/${encodeURIComponent(inscricaoAtual.pedido_id)}?t=${Date.now()}`, {
+    const resp = await fetch(`${BOT_BASE_URL}/api/verificar-pagamento/${encodeURIComponent(pedidoObj.pedido_id)}?t=${Date.now()}`, {
       cache: "no-store"
     });
     if (!resp.ok) return;
     const data = await resp.json();
     if (data.pago) {
+      if (!inscricaoAtual) inscricaoAtual = pedidoObj;
       concluirEFecharModalPorPagamento(data);
     }
   } catch (e) {}
@@ -1492,12 +1531,48 @@ async function checarStatusPedidoAtualUmaVez() {
 function iniciarPollingPagamentoPix(pedidoId) {
   pararPollingPagamento();
   intervaloPollingPagamento = setInterval(async () => {
-    if (!modalPixEstaAberto()) {
+    if (!inscricaoAtual || pagamentoConfirmadoAtual) {
       pararPollingPagamento();
       return;
     }
     await checarStatusPedidoAtualUmaVez();
   }, 3000);
+}
+
+function restaurarModalPixSePendenteNaSessao() {
+  const salvo = carregarPedidoPendenteSessao();
+  if (!salvo || pagamentoConfirmadoAtual) return;
+
+  inscricaoAtual = salvo;
+  const modalPixEl = document.getElementById("modalPix");
+  if (modalPixEl) {
+    const badgeEl = document.getElementById("modalPixBadge");
+    const tituloEl = document.getElementById("modalDuplaTitulo");
+    const inputCopia = document.getElementById("pixCopiaCola");
+    const imgQr = document.getElementById("qrCodeImg");
+
+    if (badgeEl && salvo.valor_total_formatado) {
+      badgeEl.textContent = `❖ PAGAMENTO PIX • ${salvo.valor_total_formatado}`;
+    }
+    if (tituloEl && salvo.titulo_modal) {
+      tituloEl.textContent = salvo.titulo_modal;
+    }
+    if (inputCopia && salvo.pix_copia_e_cola) {
+      inputCopia.value = salvo.pix_copia_e_cola;
+    }
+    if (imgQr && salvo.qr_img_src) {
+      imgQr.src = salvo.qr_img_src;
+    }
+    modalPixEl.classList.remove("hidden");
+  }
+
+  const segRest = salvo.expira_em_ms
+    ? Math.max(1, Math.floor((Number(salvo.expira_em_ms) - Date.now()) / 1000))
+    : 15 * 60;
+
+  iniciarTimerRegressivoPix(segRest);
+  iniciarPollingPagamentoPix(salvo.pedido_id);
+  checarStatusPedidoAtualUmaVez();
 }
 
 // ============================================================================
@@ -1585,6 +1660,10 @@ if (formInscricao) {
         ? `data:image/png;base64,${dadosPix.qr_code_base64}`
         : `https://api.qrserver.com/v1/create-qr-code/?size=210x210&data=${encodeURIComponent(codigoPixFinal)}`;
 
+      const segundosExp = Number(dadosPix.expira_em_segundos || 15 * 60);
+      const expiraEmMs = Date.now() + segundosExp * 1000;
+      const tituloModalStr = `${cat.singular}:${nomeEquipe}`;
+
       if (dadosPix.vagas_ocupadas !== undefined) {
         camp.vagas_ocupadas = Number(dadosPix.vagas_ocupadas);
         atualizarFormularioInscricaoDinamico();
@@ -1593,16 +1672,22 @@ if (formInscricao) {
       pagamentoConfirmadoAtual = false;
       inscricaoAtual = {
         ...payloadBase,
-        pedido_id: pedidoId
+        pedido_id: pedidoId,
+        expira_em_ms: expiraEmMs,
+        valor_total_formatado: valorTotalFmt,
+        titulo_modal: tituloModalStr,
+        pix_copia_e_cola: codigoPixFinal,
+        qr_img_src: qrImgSrc
       };
+      salvarPedidoPendenteSessao(inscricaoAtual);
 
       document.getElementById("modalPixBadge").textContent = `❖ PAGAMENTO PIX • ${valorTotalFmt}`;
-      document.getElementById("modalDuplaTitulo").textContent = `${cat.singular}: ${nomeEquipe}`;
+      document.getElementById("modalDuplaTitulo").textContent = tituloModalStr;
       document.getElementById("pixCopiaCola").value = codigoPixFinal;
       document.getElementById("qrCodeImg").src = qrImgSrc;
       document.getElementById("modalPix").classList.remove("hidden");
 
-      iniciarTimerRegressivoPix(Number(dadosPix.expira_em_segundos || 15 * 60));
+      iniciarTimerRegressivoPix(segundosExp);
       iniciarPollingPagamentoPix(pedidoId);
     } catch (err) {
       alert("⚠️ Erro de conexão com o servidor. Tente novamente em alguns segundos.");
@@ -1643,6 +1728,7 @@ function dispararLiberacaoDeVagaNoFechamento(pid) {
 async function liberarReservaAtualSeNaoConcluida() {
   pararPollingPagamento();
   pararTimerRegressivoPix();
+  salvarPedidoPendenteSessao(null);
   if (!inscricaoAtual || pagamentoConfirmadoAtual) return;
   const pid = inscricaoAtual.pedido_id;
   inscricaoAtual = null;
@@ -1688,10 +1774,12 @@ if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", () => {
     inicializarNavegacao();
     atualizarInterfaceCompleta();
+    restaurarModalPixSePendenteNaSessao();
   });
 } else {
   inicializarNavegacao();
   atualizarInterfaceCompleta();
+  restaurarModalPixSePendenteNaSessao();
 }
 
 sincronizarComBot();
@@ -1702,4 +1790,8 @@ document.addEventListener("visibilitychange", async () => {
     await checarStatusPedidoAtualUmaVez();
     sincronizarComBot();
   }
+});
+
+window.addEventListener("focus", async () => {
+  await checarStatusPedidoAtualUmaVez();
 });
