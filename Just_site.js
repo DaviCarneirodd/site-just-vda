@@ -822,7 +822,42 @@ function selecionarEventoAoVivo(evId) {
 
 window.selecionarEventoAoVivo = selecionarEventoAoVivo;
 
-function renderizarAoVivo() {
+let assinaturaAoVivoAnterior = "";
+let ultimaHoraAtualizacaoAoVivo = "";
+
+function renderizarCardPartidaArvore(p, isFinal = false) {
+  const eq1 = p.eq1 || { nome_dupla: "A definir", numero_equipe: 0 };
+  const eq2 = p.eq2 || { nome_dupla: "BYE (Avança)", numero_equipe: 0 };
+  const fin = p.status === "finalizada";
+  const v1 = fin && Number(p.vencedor) === Number(eq1.numero_equipe);
+  const v2 = fin && eq2.numero_equipe && Number(p.vencedor) === Number(eq2.numero_equipe);
+  const badgeStatus = p.wo ? "W.O." : (fin ? "FIM" : "AO VIVO");
+
+  return `
+    <div class="tree-match-card ${isFinal ? "is-grand-final" : ""} ${fin ? "is-finished" : "is-live"}">
+      <div class="tmc-head">
+        <span>${isFinal ? "🏆 GRANDE FINAL" : `CHAVE ${escaparHtml(p.chave)} • MD3`}</span>
+        <span class="tmc-status-tag ${fin ? "fin" : "live"}">${badgeStatus}</span>
+      </div>
+      <div class="tmc-team ${v1 ? "winner" : (fin ? "loser" : "")}">
+        <div class="tmc-team-info">
+          <div class="rk-mini-logo">${renderizarLogoHtml(eq1.logo, eq1.nome_dupla)}</div>
+          <span class="tmc-name">${escaparHtml(eq1.nome_dupla)}</span>
+        </div>
+        <span class="tmc-score">${p.placar1 ?? 0}</span>
+      </div>
+      <div class="tmc-team ${v2 ? "winner" : (fin ? "loser" : "")}">
+        <div class="tmc-team-info">
+          <div class="rk-mini-logo">${renderizarLogoHtml(eq2.logo, eq2.nome_dupla)}</div>
+          <span class="tmc-name">${escaparHtml(eq2.nome_dupla)}</span>
+        </div>
+        <span class="tmc-score">${p.placar2 ?? 0}</span>
+      </div>
+    </div>
+  `;
+}
+
+function renderizarAoVivo(forcar = false) {
   const seletorBox = document.getElementById("aoVivoEventosSeletorBox");
   const stripEl = document.getElementById("aoVivoEventsStrip");
   const container = document.getElementById("aoVivoConteudoPrincipal");
@@ -846,6 +881,25 @@ function renderizarAoVivo() {
 
   let selecionado = eventos.find((e) => e.id === eventoAoVivoSelecionadoId) || eventos[0];
   eventoAoVivoSelecionadoId = selecionado.id;
+
+  // Só re-renderiza se houve alteração real nos confrontos ou se o usuário trocou de evento
+  const assinaturaAtual = JSON.stringify({
+    id: selecionado.id,
+    status: selecionado.status_evento,
+    campeao: selecionado.campeao_oficial,
+    partidas: selecionado.partidas
+  });
+
+  if (!forcar && assinaturaAtual === assinaturaAoVivoAnterior && container.innerHTML.trim() !== "") {
+    return;
+  }
+
+  assinaturaAoVivoAnterior = assinaturaAtual;
+  ultimaHoraAtualizacaoAoVivo = new Date().toLocaleTimeString("pt-BR", {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit"
+  });
 
   if (stripEl) {
     stripEl.innerHTML = eventos
@@ -898,71 +952,77 @@ function renderizarAoVivo() {
     return;
   }
 
-  const rodadasMap = {};
-  partidas.forEach((p) => {
+  // Separa as partidas em Chave A (esquerda), Grande Final (centro) e Chave B (direita)
+  const finalPartidas = partidas.filter((p) => p.chave === "FINAL" || p.fase_nome === "Grande Final");
+  const partidasSemFinal = partidas.filter((p) => !finalPartidas.includes(p));
+
+  const rodadasA = {};
+  const rodadasB = {};
+
+  partidasSemFinal.forEach((p) => {
     const r = Number(p.rodada || 1);
-    if (!rodadasMap[r]) rodadasMap[r] = [];
-    rodadasMap[r].push(p);
+    if (p.chave === "B") {
+      if (!rodadasB[r]) rodadasB[r] = [];
+      rodadasB[r].push(p);
+    } else {
+      if (!rodadasA[r]) rodadasA[r] = [];
+      rodadasA[r].push(p);
+    }
   });
 
-  const colunasHtml = Object.keys(rodadasMap)
+  const colsA = Object.keys(rodadasA)
     .sort((a, b) => Number(a) - Number(b))
     .map((rKey) => {
-      const listaP = rodadasMap[rKey];
-      const tituloFase = listaP[0]?.fase_nome || `Rodada ${rKey}`;
-
-      const cardsPartidas = listaP
-        .map((p) => {
-          const eq1 = p.eq1 || { nome_dupla: "A definir", numero_equipe: 0 };
-          const eq2 = p.eq2 || { nome_dupla: "BYE (Avança direto)", numero_equipe: 0 };
-          const fin = p.status === "finalizada";
-          const v1 = fin && Number(p.vencedor) === Number(eq1.numero_equipe);
-          const v2 = fin && eq2.numero_equipe && Number(p.vencedor) === Number(eq2.numero_equipe);
-
-          return `
-            <div class="match-box-card">
-              <div class="match-box-head">
-                <span>CHAVE ${escaparHtml(p.chave)} • MD3</span>
-                <span>${fin ? "FIM" : "AO VIVO"}</span>
-              </div>
-              <div class="match-team-row ${v1 ? "winner" : (fin ? "loser" : "")}">
-                <div class="match-team-left">
-                  <div class="rk-mini-logo">${renderizarLogoHtml(eq1.logo, eq1.nome_dupla)}</div>
-                  <strong>${escaparHtml(eq1.nome_dupla)}</strong>
-                </div>
-                <span class="match-score-num">${p.placar1 ?? 0}</span>
-              </div>
-              <div class="match-team-row ${v2 ? "winner" : (fin ? "loser" : "")}">
-                <div class="match-team-left">
-                  <div class="rk-mini-logo">${renderizarLogoHtml(eq2.logo, eq2.nome_dupla)}</div>
-                  <strong>${escaparHtml(eq2.nome_dupla)}</strong>
-                </div>
-                <span class="match-score-num">${p.placar2 ?? 0}</span>
-              </div>
-            </div>
-          `;
-        })
-        .join("");
-
+      const lista = rodadasA[rKey];
+      const faseNome = lista[0]?.fase_nome || `Rodada ${rKey}`;
       return `
-        <div class="bracket-round-col">
-          <div class="bracket-round-title">• ${escaparHtml(tituloFase)}</div>
-          ${cardsPartidas}
+        <div class="tree-round-col side-left">
+          <div class="tree-round-label">CHAVE A • ${escaparHtml(faseNome)}</div>
+          <div class="tree-matches-stack">
+            ${lista.map((p) => renderizarCardPartidaArvore(p, false)).join("")}
+          </div>
         </div>
       `;
     })
     .join("");
 
-  const agoraHora = new Date().toLocaleTimeString("pt-BR", {
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit"
-  });
+  const colsB = Object.keys(rodadasB)
+    .sort((a, b) => Number(b) - Number(a))
+    .map((rKey) => {
+      const lista = rodadasB[rKey];
+      const faseNome = lista[0]?.fase_nome || `Rodada ${rKey}`;
+      return `
+        <div class="tree-round-col side-right">
+          <div class="tree-round-label">CHAVE B • ${escaparHtml(faseNome)}</div>
+          <div class="tree-matches-stack">
+            ${lista.map((p) => renderizarCardPartidaArvore(p, false)).join("")}
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+
+  const colFinal = finalPartidas.length > 0
+    ? `
+      <div class="tree-round-col center-final">
+        <div class="tree-round-label c-gold">🏆 GRANDE FINAL</div>
+        <div class="tree-matches-stack">
+          ${finalPartidas.map((p) => renderizarCardPartidaArvore(p, true)).join("")}
+        </div>
+      </div>
+    `
+    : "";
 
   html += `
-    <div class="bracket-rounds-grid">${colunasHtml}</div>
+    <div class="bilateral-bracket-scroll">
+      <div class="bilateral-bracket-tree">
+        ${colsA}
+        ${colFinal}
+        ${colsB}
+      </div>
+    </div>
     <div class="ao-vivo-last-update">
-      <span class="status-dot-green"></span> Última atualização desta aba às <strong>${agoraHora}</strong>
+      <span class="status-dot-green"></span> Atualizado em <strong>${ultimaHoraAtualizacaoAoVivo}</strong> (atualiza automaticamente quando um confronto muda)
     </div>
   `;
   container.innerHTML = html;
