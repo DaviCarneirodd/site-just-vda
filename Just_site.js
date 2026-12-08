@@ -817,7 +817,7 @@ async function sincronizarComBot() {
 // ============================================================================
 function selecionarEventoAoVivo(evId) {
   eventoAoVivoSelecionadoId = evId;
-  renderizarAoVivo();
+  renderizarAoVivo(true);
 }
 
 window.selecionarEventoAoVivo = selecionarEventoAoVivo;
