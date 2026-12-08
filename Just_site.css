@@ -79,6 +79,7 @@ body {
   font-weight: 900;
   font-size: 1.4rem;
   flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .brand-logo-box {
@@ -116,6 +117,7 @@ body {
   display: flex;
   align-items: center;
   gap: 6px;
+  white-space: nowrap;
 }
 
 .nav-item:hover, .nav-item.active {
@@ -157,7 +159,6 @@ body {
   flex-shrink: 0;
 }
 
-/* BOTÃO ENTRAR NO DISCORD EM AZUL OFICIAL DO DISCORD */
 .btn-discord-nav {
   background: var(--discord-blue);
   color: #ffffff;
@@ -173,6 +174,7 @@ body {
   gap: 8px;
   box-shadow: 0 4px 16px rgba(88, 101, 242, 0.45);
   transition: 0.2s;
+  white-space: nowrap;
 }
 
 .nav-right-actions .btn-discord-nav {
@@ -185,7 +187,6 @@ body {
   filter: brightness(1.1);
 }
 
-/* BOTÃO 3 PONTINHOS MOBILE */
 .mobile-dots-btn {
   display: none;
   width: 42px;
@@ -210,7 +211,6 @@ body {
   color: var(--green);
 }
 
-/* MENU FLUTUANTE MOBILE */
 .mobile-dropdown {
   display: none;
   position: absolute;
@@ -420,6 +420,7 @@ body {
   font-weight: 800;
   padding: 5px 10px;
   border-radius: 6px;
+  white-space: nowrap;
 }
 
 .p-red { background: var(--red); color: #fff; }
@@ -478,6 +479,7 @@ body {
   box-shadow: 0 6px 22px rgba(225, 29, 29, 0.4);
   transition: 0.2s;
   display: inline-block;
+  white-space: nowrap;
 }
 
 .btn-vibrant-red:hover {
@@ -499,6 +501,7 @@ body {
   box-shadow: 0 6px 22px rgba(22, 198, 56, 0.35);
   transition: 0.2s;
   display: inline-block;
+  white-space: nowrap;
 }
 
 .btn-vibrant-green:hover:not(:disabled) {
@@ -526,6 +529,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  white-space: nowrap;
 }
 
 .btn-ghost-dark:hover {
@@ -730,6 +734,7 @@ body {
   padding: 6px 12px;
   border-radius: 6px;
   margin-bottom: 14px;
+  white-space: nowrap;
 }
 
 .badge-green { background: rgba(22, 198, 56, 0.18); color: var(--green); }
@@ -766,13 +771,19 @@ body {
 .event-meta-row {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 10px;
   color: var(--muted);
+}
+
+.event-meta-row span {
+  white-space: nowrap;
 }
 
 .event-meta-row strong {
   color: #ffffff;
   text-align: right;
+  white-space: nowrap;
 }
 
 .bg-yellow-btn {
@@ -832,7 +843,7 @@ body {
 }
 
 /* =========================================================
-   ABA CAMPEONATO COMPLETA (HERO + AGENDA + 4 PASSOS + DOTS + FAQ)
+   ABA CAMPEONATO COMPLETA
 ========================================================= */
 .camp-hero-split {
   display: grid;
@@ -923,6 +934,7 @@ body {
   font-family: 'Montserrat', sans-serif;
   font-weight: 900;
   font-size: 1.25rem;
+  white-space: nowrap;
 }
 
 .csw-three-cols small {
@@ -1193,6 +1205,7 @@ body {
   font-size: 0.86rem;
   font-weight: 700;
   color: #e5e7eb;
+  white-space: nowrap;
 }
 
 .status-dot-green {
@@ -1355,16 +1368,7 @@ body {
   font-weight: 900;
   padding: 3px 10px;
   border-radius: 6px;
-}
-
-.arc-chave-pill {
-  background: rgba(22, 198, 56, 0.16);
-  color: var(--green);
-  border: 1px solid rgba(22, 198, 56, 0.35);
-  font-size: 0.7rem;
-  font-weight: 800;
-  padding: 3px 9px;
-  border-radius: 6px;
+  white-space: nowrap;
 }
 
 .arc-team-name {
@@ -1393,6 +1397,7 @@ body {
   font-size: 0.86rem;
   font-weight: 700;
   color: #f3f4f6;
+  white-space: nowrap;
 }
 
 .arc-amp {
@@ -1625,6 +1630,7 @@ body {
   border-radius: 10px;
   cursor: pointer;
   transition: 0.2s;
+  white-space: nowrap;
 }
 
 .rm-tab:hover {
@@ -1800,7 +1806,7 @@ body {
 }
 
 /* =========================================================
-   SEÇÃO AO VIVO: SELETOR DE EVENTOS + CAMPEÃO + CHAVEAMENTO
+   SEÇÃO AO VIVO: SELETOR DE EVENTOS + CAMPEÃO + ÁRVORE BILATERAL
 ========================================================= */
 .ao-vivo-small-label {
   font-family: 'Montserrat', sans-serif;
@@ -1826,6 +1832,7 @@ body {
   min-width: 240px;
   cursor: pointer;
   transition: 0.2s;
+  flex-shrink: 0;
 }
 
 .av-event-pill-card.active {
@@ -1838,147 +1845,249 @@ body {
   font-family: 'Montserrat', sans-serif;
   font-size: 1.02rem;
   margin: 4px 0;
+  white-space: nowrap;
 }
 
 .av-event-pill-card small {
   color: var(--muted);
   font-size: 0.8rem;
+  white-space: nowrap;
 }
 
-.champion-hero-banner {
-  background: linear-gradient(135deg, #facc15 0%, #eab308 100%);
-  color: #050708;
+.champion-gold-slate-banner {
+  background: linear-gradient(145deg, #cbb36a 0%, #6b7280 50%, #a8924f 100%);
+  border: 2px solid rgba(250, 204, 21, 0.7);
   border-radius: 22px;
-  padding: 38px 24px;
+  padding: 36px 24px;
   text-align: center;
-  margin-bottom: 34px;
-  box-shadow: 0 20px 50px rgba(250, 204, 21, 0.28);
+  margin-bottom: 36px;
+  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  position: relative;
+  overflow: hidden;
+  animation: fadeSlideMatch 0.4s ease-out;
 }
 
-.champion-hero-banner .ch-kicker {
+.cgs-trophy {
+  font-size: 2.4rem;
+  line-height: 1;
+  margin-bottom: 8px;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+}
+
+.cgs-kicker {
   font-family: 'Montserrat', sans-serif;
   font-weight: 900;
-  font-size: 0.82rem;
-  letter-spacing: 1.5px;
-  margin-bottom: 12px;
+  font-size: 0.76rem;
+  letter-spacing: 2px;
+  color: #111827;
+  margin-bottom: 14px;
 }
 
-.champion-hero-banner .ch-logo {
+.cgs-logo-frame {
   width: 78px;
   height: 78px;
   border-radius: 18px;
-  background: #050708;
-  color: #ffffff;
-  margin: 0 auto 12px;
+  background: #111827;
+  border: 3px solid #111827;
+  margin: 0 auto 14px;
   display: grid;
   place-items: center;
   overflow: hidden;
   font-family: 'Montserrat', sans-serif;
   font-weight: 900;
   font-size: 1.5rem;
-  border: 3px solid #050708;
+  color: #facc15;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
 }
 
-.champion-hero-banner .ch-logo img {
+.cgs-logo-frame img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.champion-hero-banner h2 {
+.cgs-team-name {
   font-family: 'Montserrat', sans-serif;
   font-weight: 900;
-  font-size: clamp(1.9rem, 4vw, 2.8rem);
+  font-size: clamp(1.85rem, 3.8vw, 2.75rem);
+  color: #0b0f17;
   text-transform: uppercase;
-  line-height: 1.1;
+  line-height: 1.08;
+  letter-spacing: -0.5px;
 }
 
-.champion-hero-banner p {
+.cgs-players-line {
+  margin-top: 8px;
+  font-size: 0.92rem;
   font-weight: 700;
-  font-size: 0.96rem;
-  margin-top: 6px;
+  color: #1f2937;
 }
 
-.bracket-rounds-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 22px;
+.bilateral-bracket-scroll {
+  width: 100%;
+  overflow-x: auto;
+  padding: 14px 6px 24px;
 }
 
-.bracket-round-col {
+.bilateral-bracket-tree {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 34px;
+  min-width: max-content;
+  margin: 0 auto;
+}
+
+.tree-round-col {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  width: 275px;
+  flex-shrink: 0;
+  position: relative;
 }
 
-.bracket-round-title {
+.tree-round-label {
   font-family: 'Montserrat', sans-serif;
+  font-size: 0.78rem;
   font-weight: 900;
-  font-size: 0.92rem;
-  color: var(--green);
-  letter-spacing: 1px;
+  letter-spacing: 0.9px;
   text-transform: uppercase;
-  margin-bottom: 4px;
+  color: var(--green);
+  text-align: center;
+  margin-bottom: 16px;
+  white-space: nowrap;
 }
 
-.match-box-card {
+.tree-matches-stack {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  gap: 20px;
+  position: relative;
+}
+
+.tree-match-card {
   background: var(--bg-card);
-  border: 1px solid var(--border-light);
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
   border-radius: 14px;
   overflow: hidden;
+  position: relative;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+  animation: fadeSlideMatch 0.35s ease-out;
 }
 
-.match-box-head {
-  background: rgba(255, 255, 255, 0.03);
-  padding: 6px 14px;
-  font-size: 0.72rem;
+.tree-round-col.side-left .tree-match-card::after {
+  content: "";
+  position: absolute;
+  right: -18px;
+  top: 50%;
+  width: 18px;
+  height: 2px;
+  background: rgba(22, 198, 56, 0.45);
+}
+
+.tree-round-col.side-right .tree-match-card::before {
+  content: "";
+  position: absolute;
+  left: -18px;
+  top: 50%;
+  width: 18px;
+  height: 2px;
+  background: rgba(22, 198, 56, 0.45);
+}
+
+@keyframes fadeSlideMatch {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.tree-match-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--green);
+  box-shadow: 0 12px 30px rgba(22, 198, 56, 0.2);
+}
+
+.tree-match-card.is-grand-final {
+  border: 2px solid var(--gold);
+  box-shadow: 0 16px 40px rgba(250, 204, 21, 0.24);
+}
+
+.tmc-head {
+  background: rgba(255, 255, 255, 0.04);
+  padding: 7px 13px;
+  font-size: 0.7rem;
   font-weight: 800;
   color: var(--muted);
   display: flex;
   justify-content: space-between;
+  align-items: center;
+  white-space: nowrap;
 }
 
-.match-team-row {
+.tmc-status-tag.live {
+  color: var(--red);
+}
+
+.tmc-status-tag.fin {
+  color: var(--green);
+}
+
+.tmc-team {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 11px 14px;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  padding: 10px 13px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  gap: 10px;
 }
 
-.match-team-row.winner {
-  background: rgba(22, 198, 56, 0.1);
+.tmc-team.winner {
+  background: rgba(22, 198, 56, 0.14);
 }
 
-.match-team-row.loser {
-  opacity: 0.55;
+.tmc-team.loser {
+  opacity: 0.48;
 }
 
-.match-team-left {
+.tmc-team-info {
   display: flex;
   align-items: center;
   gap: 10px;
   min-width: 0;
+  flex: 1;
 }
 
-.match-score-num {
+.tmc-name {
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tmc-score {
   font-family: 'Montserrat', sans-serif;
   font-weight: 900;
   font-size: 1.05rem;
   color: #ffffff;
+  flex-shrink: 0;
 }
 
-.match-team-row.winner .match-score-num {
+.tmc-team.winner .tmc-score {
   color: var(--green);
 }
 
 .ao-vivo-last-update {
-  margin-top: 22px;
+  margin-top: 16px;
   font-size: 0.84rem;
   color: var(--muted);
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 /* BANNER FINAL ARENA */
@@ -2183,12 +2292,14 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 10px;
 }
 
 .vagas-resumo-label {
   font-size: 0.88rem;
   font-weight: 700;
   color: var(--muted);
+  white-space: nowrap;
 }
 
 .vagas-resumo-count {
@@ -2196,6 +2307,7 @@ body {
   font-weight: 900;
   font-size: 1.25rem;
   color: var(--red);
+  white-space: nowrap;
 }
 
 /* FORMULÁRIO INSCREVER-SE */
@@ -2343,6 +2455,7 @@ input:-webkit-autofill:active {
   place-items: center;
   overflow: hidden;
   font-size: 1.5rem;
+  flex-shrink: 0;
 }
 
 .logo-box img {
@@ -2449,6 +2562,7 @@ input:-webkit-autofill:active {
   font-weight: 800;
   padding: 5px 12px;
   border-radius: 999px;
+  white-space: nowrap;
 }
 
 .resumo-players-list {
@@ -2463,10 +2577,16 @@ input:-webkit-autofill:active {
   align-items: center;
   color: var(--muted);
   font-size: 0.98rem;
+  gap: 10px;
+}
+
+.sum-row span {
+  white-space: nowrap;
 }
 
 .sum-row strong {
   color: #fff;
+  white-space: nowrap;
 }
 
 .sum-line {
@@ -2482,10 +2602,15 @@ input:-webkit-autofill:active {
   gap: 12px;
 }
 
+.sum-total span {
+  white-space: nowrap;
+}
+
 .sum-total strong {
   font-family: 'Montserrat', sans-serif;
   font-size: 1.9rem;
   font-weight: 900;
+  white-space: nowrap;
 }
 
 .sum-steps {
@@ -2544,6 +2669,7 @@ input:-webkit-autofill:active {
   font-weight: 900;
   font-size: 1.08rem;
   color: var(--gold);
+  white-space: nowrap;
 }
 
 .modal-box-success {
@@ -2643,6 +2769,7 @@ input:-webkit-autofill:active {
   border-radius: 10px;
   font-weight: 700;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .pix-auto-wait-box {
@@ -2749,12 +2876,21 @@ input:-webkit-autofill:active {
     gap: 20px;
   }
 
-  .black-reserved-box {
-    min-height: 240px;
+  /* No celular, o RESUMO aparece PRIMEIRO acima do formulário de inscrição */
+  .inscricao-grid .summary-aside {
+    order: -1;
+  }
+
+  .inscricao-grid .form-column {
+    order: 1;
   }
 
   .sticky-summary {
     position: static;
+  }
+
+  .black-reserved-box {
+    min-height: 240px;
   }
 
   .reg-sidebar {
@@ -2790,9 +2926,42 @@ input:-webkit-autofill:active {
   }
 }
 
+/* Adaptação vertical limpa da Árvore Mata-Mata no Celular (sem corte lateral) */
+@media (max-width: 768px) {
+  .bilateral-bracket-scroll {
+    overflow-x: visible;
+    padding: 8px 0 18px;
+  }
+
+  .bilateral-bracket-tree {
+    flex-direction: column;
+    min-width: 100%;
+    width: 100%;
+    gap: 24px;
+  }
+
+  .tree-round-col {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .tree-round-col.side-left .tree-match-card::after,
+  .tree-round-col.side-right .tree-match-card::before {
+    display: none;
+  }
+
+  .tree-matches-stack {
+    gap: 12px;
+  }
+}
+
 @media (max-width: 620px) {
   .container {
     padding: 0 16px;
+  }
+
+  .form-card {
+    padding: 20px 18px;
   }
 
   .teams-four-grid {
@@ -2813,137 +2982,5 @@ input:-webkit-autofill:active {
     padding: 28px 20px;
     text-align: center;
     justify-content: center;
-  }
-
-  /* =========================================================
-   ÁRVORE MATA-MATA BILATERAL ANIMADA E RESPONSIVA (AO VIVO)
-  ========================================================= */
-  .bilateral-bracket-scroll {
-    width: 100%;
-    overflow-x: auto;
-    padding: 12px 4px 20px;
-  }
-
-  .bilateral-bracket-tree {
-    display: flex;
-    align-items: stretch;
-    justify-content: center;
-    gap: 28px;
-    min-width: max-content;
-    margin: 0 auto;
-  }
-
-  .tree-round-col {
-    display: flex;
-    flex-direction: column;
-    min-width: 265px;
-    max-width: 290px;
-  }
-
-  .tree-round-label {
-    font-family: 'Montserrat', sans-serif;
-    font-size: 0.78rem;
-    font-weight: 900;
-    letter-spacing: 0.8px;
-    text-transform: uppercase;
-    color: var(--green);
-    text-align: center;
-    margin-bottom: 14px;
-  }
-
-  .tree-matches-stack {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-around;
-    gap: 18px;
-    position: relative;
-  }
-
-  .tree-match-card {
-    background: var(--bg-card);
-    border: 1.5px solid var(--border-light);
-    border-radius: 14px;
-    overflow: hidden;
-    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
-    animation: fadeSlideMatch 0.3s ease-out;
-  }
-
-  @keyframes fadeSlideMatch {
-    from { opacity: 0; transform: translateY(6px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  .tree-match-card:hover {
-    transform: translateY(-2px);
-    border-color: var(--green);
-    box-shadow: 0 10px 26px rgba(22, 198, 56, 0.16);
-  }
-
-  .tree-match-card.is-grand-final {
-    border: 2px solid var(--gold);
-    box-shadow: 0 14px 36px rgba(250, 204, 21, 0.22);
-  }
-
-  .tmc-head {
-    background: rgba(255, 255, 255, 0.03);
-    padding: 6px 12px;
-    font-size: 0.7rem;
-    font-weight: 800;
-    color: var(--muted);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .tmc-status-tag.live {
-    color: var(--red);
-  }
-
-  .tmc-status-tag.fin {
-    color: var(--green);
-  }
-
-  .tmc-team {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px 12px;
-    border-top: 1px solid rgba(255, 255, 255, 0.05);
-    gap: 10px;
-  }
-
-  .tmc-team.winner {
-    background: rgba(22, 198, 56, 0.12);
-  }
-
-  .tmc-team.loser {
-    opacity: 0.5;
-  }
-
-  .tmc-team-info {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    min-width: 0;
-  }
-
-  .tmc-name {
-    font-weight: 700;
-    font-size: 0.9rem;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .tmc-score {
-    font-family: 'Montserrat', sans-serif;
-    font-weight: 900;
-    font-size: 1rem;
-    color: #ffffff;
-  }
-
-  .tmc-team.winner .tmc-score {
-    color: var(--green);
   }
 }
