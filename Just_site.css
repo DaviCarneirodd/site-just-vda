@@ -2814,4 +2814,136 @@ input:-webkit-autofill:active {
     text-align: center;
     justify-content: center;
   }
+
+  /* =========================================================
+   ÁRVORE MATA-MATA BILATERAL ANIMADA E RESPONSIVA (AO VIVO)
+  ========================================================= */
+  .bilateral-bracket-scroll {
+    width: 100%;
+    overflow-x: auto;
+    padding: 12px 4px 20px;
+  }
+
+  .bilateral-bracket-tree {
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    gap: 28px;
+    min-width: max-content;
+    margin: 0 auto;
+  }
+
+  .tree-round-col {
+    display: flex;
+    flex-direction: column;
+    min-width: 265px;
+    max-width: 290px;
+  }
+
+  .tree-round-label {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 900;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--green);
+    text-align: center;
+    margin-bottom: 14px;
+  }
+
+  .tree-matches-stack {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    gap: 18px;
+    position: relative;
+  }
+
+  .tree-match-card {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border-light);
+    border-radius: 14px;
+    overflow: hidden;
+    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    animation: fadeSlideMatch 0.3s ease-out;
+  }
+
+  @keyframes fadeSlideMatch {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .tree-match-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--green);
+    box-shadow: 0 10px 26px rgba(22, 198, 56, 0.16);
+  }
+
+  .tree-match-card.is-grand-final {
+    border: 2px solid var(--gold);
+    box-shadow: 0 14px 36px rgba(250, 204, 21, 0.22);
+  }
+
+  .tmc-head {
+    background: rgba(255, 255, 255, 0.03);
+    padding: 6px 12px;
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .tmc-status-tag.live {
+    color: var(--red);
+  }
+
+  .tmc-status-tag.fin {
+    color: var(--green);
+  }
+
+  .tmc-team {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    gap: 10px;
+  }
+
+  .tmc-team.winner {
+    background: rgba(22, 198, 56, 0.12);
+  }
+
+  .tmc-team.loser {
+    opacity: 0.5;
+  }
+
+  .tmc-team-info {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+
+  .tmc-name {
+    font-weight: 700;
+    font-size: 0.9rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tmc-score {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 1rem;
+    color: #ffffff;
+  }
+
+  .tmc-team.winner .tmc-score {
+    color: var(--green);
+  }
 }
