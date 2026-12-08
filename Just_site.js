@@ -34,6 +34,9 @@ let somClipeAtivo = false;
 let categoriaRankingHome = "2";
 let categoriaRankingPage = "2";
 
+let assinaturaAoVivoAnterior = "";
+let ultimaHoraAtualizacaoAoVivo = "";
+
 let estadoSite = {
   membros_total: 4,
   online_agora: 1,
@@ -322,7 +325,7 @@ function navegarPara(secaoId, atualizarHash = true) {
 
   if (limpa === "duplas") renderizarDuplas();
   if (limpa === "ranking") renderizarPaginaRanking();
-  if (limpa === "aovivo") renderizarAoVivo();
+  if (limpa === "aovivo") renderizarAoVivo(true);
   if (limpa === "campeonato") atualizarAbaCampeonato();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -498,7 +501,6 @@ function atualizarAbaCampeonato() {
   setTxt("campWidgetVagasOcup", String(ocup));
   setTxt("campWidgetVagasTot", ` / ${tot} ${cat.plural.toLowerCase()}`);
 
-  // Esquerda = Premiação / Meio = Valor por Jogador / Direita = MD3
   setTxt("campWidgetPremiacao", valPremFmt);
   setTxt("campWidgetPremiacaoSub", `premiação para ${cat.min} campeã`);
   setTxt("campWidgetValor", valPessoaFmt);
@@ -578,7 +580,7 @@ function atualizarInterfaceCompleta() {
   }
   const secAoVivo = document.getElementById("sec-aovivo");
   if (secAoVivo && secAoVivo.classList.contains("active")) {
-    renderizarAoVivo();
+    renderizarAoVivo(false);
   }
 }
 
@@ -754,7 +756,7 @@ function atualizarFormularioInscricaoDinamico() {
 }
 
 // ============================================================================
-// SINCRONIZAÇÃO EM TEMPO REAL (SÓ SUBSTITUI QUANDO CHEGAM DADOS NOVOS)
+// SINCRONIZAÇÃO EM TEMPO REAL
 // ============================================================================
 async function sincronizarComBot() {
   try {
@@ -813,7 +815,7 @@ async function sincronizarComBot() {
 }
 
 // ============================================================================
-// ABA AO VIVO (CARROSSEL DE EVENTOS + BANNER CAMPEÃO + CHAVEAMENTO MATA-MATA)
+// ABA AO VIVO (ÁRVORE BILATERAL RESPONSIVA + BANNER CAMPEÃO + ATUALIZAÇÃO SOB DEMANDA)
 // ============================================================================
 function selecionarEventoAoVivo(evId) {
   eventoAoVivoSelecionadoId = evId;
@@ -821,9 +823,6 @@ function selecionarEventoAoVivo(evId) {
 }
 
 window.selecionarEventoAoVivo = selecionarEventoAoVivo;
-
-let assinaturaAoVivoAnterior = "";
-let ultimaHoraAtualizacaoAoVivo = "";
 
 function renderizarCardPartidaArvore(p, isFinal = false) {
   const eq1 = p.eq1 || { nome_dupla: "A definir", numero_equipe: 0 };
@@ -842,14 +841,14 @@ function renderizarCardPartidaArvore(p, isFinal = false) {
       <div class="tmc-team ${v1 ? "winner" : (fin ? "loser" : "")}">
         <div class="tmc-team-info">
           <div class="rk-mini-logo">${renderizarLogoHtml(eq1.logo, eq1.nome_dupla)}</div>
-          <span class="tmc-name">${escaparHtml(eq1.nome_dupla)}</span>
+          <span class="tmc-name" title="${escaparHtml(eq1.nome_dupla)}">${escaparHtml(eq1.nome_dupla)}</span>
         </div>
         <span class="tmc-score">${p.placar1 ?? 0}</span>
       </div>
       <div class="tmc-team ${v2 ? "winner" : (fin ? "loser" : "")}">
         <div class="tmc-team-info">
           <div class="rk-mini-logo">${renderizarLogoHtml(eq2.logo, eq2.nome_dupla)}</div>
-          <span class="tmc-name">${escaparHtml(eq2.nome_dupla)}</span>
+          <span class="tmc-name" title="${escaparHtml(eq2.nome_dupla)}">${escaparHtml(eq2.nome_dupla)}</span>
         </div>
         <span class="tmc-score">${p.placar2 ?? 0}</span>
       </div>
@@ -882,7 +881,6 @@ function renderizarAoVivo(forcar = false) {
   let selecionado = eventos.find((e) => e.id === eventoAoVivoSelecionadoId) || eventos[0];
   eventoAoVivoSelecionadoId = selecionado.id;
 
-  // Só re-renderiza se houve alteração real nos confrontos ou se o usuário trocou de evento
   const assinaturaAtual = JSON.stringify({
     id: selecionado.id,
     status: selecionado.status_evento,
@@ -929,11 +927,12 @@ function renderizarAoVivo(forcar = false) {
     const campObj = selecionado.campeao_oficial;
     const jogsCamp = (campObj.jogadores || []).map((j) => escaparHtml(j.nick)).join(" & ") || "-";
     html += `
-      <div class="champion-hero-banner">
-        <div class="ch-kicker">🏆 GRANDE CAMPEÃO • ${escaparHtml(selecionado.titulo.toUpperCase())}</div>
-        <div class="ch-logo">${renderizarLogoHtml(campObj.logo, campObj.nome_dupla)}</div>
-        <h2>${escaparHtml(campObj.nome_dupla)}</h2>
-        <p>${jogsCamp}</p>
+      <div class="champion-gold-slate-banner">
+        <div class="cgs-trophy">🏆</div>
+        <div class="cgs-kicker">CAMPEÕES • ${escaparHtml(selecionado.titulo.toUpperCase())}</div>
+        <div class="cgs-logo-frame">${renderizarLogoHtml(campObj.logo, campObj.nome_dupla)}</div>
+        <h2 class="cgs-team-name">${escaparHtml(campObj.nome_dupla)}</h2>
+        <p class="cgs-players-line">${jogsCamp} • Dia ${escaparHtml(selecionado.dia_campeonato)}</p>
       </div>
     `;
   }
@@ -952,62 +951,61 @@ function renderizarAoVivo(forcar = false) {
     return;
   }
 
-  // Separa as partidas em Chave A (esquerda), Grande Final (centro) e Chave B (direita)
-  const finalPartidas = partidas.filter((p) => p.chave === "FINAL" || p.fase_nome === "Grande Final");
-  const partidasSemFinal = partidas.filter((p) => !finalPartidas.includes(p));
-
-  const rodadasA = {};
-  const rodadasB = {};
-
-  partidasSemFinal.forEach((p) => {
+  const porRodada = {};
+  partidas.forEach((p) => {
     const r = Number(p.rodada || 1);
-    if (p.chave === "B") {
-      if (!rodadasB[r]) rodadasB[r] = [];
-      rodadasB[r].push(p);
-    } else {
-      if (!rodadasA[r]) rodadasA[r] = [];
-      rodadasA[r].push(p);
-    }
+    if (!porRodada[r]) porRodada[r] = [];
+    porRodada[r].push(p);
   });
 
-  const colsA = Object.keys(rodadasA)
-    .sort((a, b) => Number(a) - Number(b))
-    .map((rKey) => {
-      const lista = rodadasA[rKey];
-      const faseNome = lista[0]?.fase_nome || `Rodada ${rKey}`;
-      return `
+  const rodadasOrdenadas = Object.keys(porRodada).map(Number).sort((a, b) => a - b);
+  const colsA = [];
+  const colsB = [];
+  let partidaFinalUnica = null;
+
+  rodadasOrdenadas.forEach((rNum) => {
+    const lista = porRodada[rNum];
+    const ehFinal = (lista.length === 1 && (lista[0].chave === "FINAL" || lista[0].fase_nome === "Grande Final" || (rNum === rodadasOrdenadas[rodadasOrdenadas.length - 1] && partidas.length >= 3)));
+
+    if (ehFinal) {
+      partidaFinalUnica = lista[0];
+      return;
+    }
+
+    const faseNome = lista[0]?.fase_nome || `Rodada ${rNum}`;
+    if (lista.length >= 2) {
+      const meio = Math.ceil(lista.length / 2);
+      const ladoA = lista.slice(0, meio);
+      const ladoB = lista.slice(meio);
+
+      colsA.push(`
         <div class="tree-round-col side-left">
           <div class="tree-round-label">CHAVE A • ${escaparHtml(faseNome)}</div>
           <div class="tree-matches-stack">
-            ${lista.map((p) => renderizarCardPartidaArvore(p, false)).join("")}
+            ${ladoA.map((p) => renderizarCardPartidaArvore(p, false)).join("")}
           </div>
         </div>
-      `;
-    })
-    .join("");
+      `);
 
-  const colsB = Object.keys(rodadasB)
-    .sort((a, b) => Number(b) - Number(a))
-    .map((rKey) => {
-      const lista = rodadasB[rKey];
-      const faseNome = lista[0]?.fase_nome || `Rodada ${rKey}`;
-      return `
+      colsB.unshift(`
         <div class="tree-round-col side-right">
           <div class="tree-round-label">CHAVE B • ${escaparHtml(faseNome)}</div>
           <div class="tree-matches-stack">
-            ${lista.map((p) => renderizarCardPartidaArvore(p, false)).join("")}
+            ${ladoB.map((p) => renderizarCardPartidaArvore(p, false)).join("")}
           </div>
         </div>
-      `;
-    })
-    .join("");
+      `);
+    } else {
+      partidaFinalUnica = lista[0];
+    }
+  });
 
-  const colFinal = finalPartidas.length > 0
+  const colFinalHtml = partidaFinalUnica
     ? `
       <div class="tree-round-col center-final">
         <div class="tree-round-label c-gold">🏆 GRANDE FINAL</div>
         <div class="tree-matches-stack">
-          ${finalPartidas.map((p) => renderizarCardPartidaArvore(p, true)).join("")}
+          ${renderizarCardPartidaArvore(partidaFinalUnica, true)}
         </div>
       </div>
     `
@@ -1016,13 +1014,13 @@ function renderizarAoVivo(forcar = false) {
   html += `
     <div class="bilateral-bracket-scroll">
       <div class="bilateral-bracket-tree">
-        ${colsA}
-        ${colFinal}
-        ${colsB}
+        ${colsA.join("")}
+        ${colFinalHtml}
+        ${colsB.join("")}
       </div>
     </div>
     <div class="ao-vivo-last-update">
-      <span class="status-dot-green"></span> Atualizado em <strong>${ultimaHoraAtualizacaoAoVivo}</strong> (atualiza automaticamente quando um confronto muda)
+      <span class="status-dot-green"></span> Atualizado em <strong>${ultimaHoraAtualizacaoAoVivo}</strong> (atualiza quando um confronto muda)
     </div>
   `;
   container.innerHTML = html;
@@ -1122,7 +1120,7 @@ function renderizarEventosRolando() {
           const valPremFmt = Number(c.valor_premiacao || 0) > 0 ? formatarReaisJS(c.valor_premiacao) : "A definir";
           return `
             <div class="info-panel ${st.panelClass}">
-              <h3>🏆 Copa Just VDA (${cat.plural} •${cat.mod})</h3>
+              <h3>🏆 Copa Just VDA (${cat.plural} • ${cat.mod})</h3>
               <p>📌 <strong>Status:</strong> ${st.agendaStatus}</p>
               <p>🏐 <strong>Dia do campeonato:</strong> ${escaparHtml(c.dia_campeonato) || "Em breve"}</p>
               <p>💰 <strong>Premiação:</strong> ${valPremFmt}</p>
@@ -1310,7 +1308,8 @@ function renderizarPaginaRanking() {
   container.innerHTML = `
     <div class="podium-three-grid">
       ${montarCardPodio(top2, 2)}
-      ${montarCardPodio(top1, 1)}${montarCardPodio(top3, 3)}
+      ${montarCardPodio(top1, 1)}
+      ${montarCardPodio(top3, 3)}
     </div>
 
     <div class="ranking-table-wrapper">
@@ -1387,7 +1386,7 @@ function renderizarDuplas() {
   }
 
   if (dirEl) {
-    dirEl.innerHTML = `<strong>${confirmadas}</strong>${confirmadas === 1 ? cat.singular.toLowerCase() + " confirmada" : cat.plural.toLowerCase() + " confirmadas"}`;
+    dirEl.innerHTML = `<strong>${confirmadas}</strong> ${confirmadas === 1 ? cat.singular.toLowerCase() + " confirmada" : cat.plural.toLowerCase() + " confirmadas"}`;
   }
 
   const termoBusca = (buscaInput?.value || "").trim().toLowerCase();
@@ -1722,7 +1721,7 @@ if (formInscricao) {
 
       const segundosExp = Number(dadosPix.expira_em_segundos || 15 * 60);
       const expiraEmMs = Date.now() + segundosExp * 1000;
-      const tituloModalStr = `${cat.singular}:${nomeEquipe}`;
+      const tituloModalStr = `${cat.singular}: ${nomeEquipe}`;
 
       if (dadosPix.vagas_ocupadas !== undefined) {
         camp.vagas_ocupadas = Number(dadosPix.vagas_ocupadas);
