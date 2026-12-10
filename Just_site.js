@@ -1,4 +1,4 @@
-const BOT_BASE_URL = "[https://just-vda-bot.onrender.com](https://just-vda-bot.onrender.com)";
+const BOT_BASE_URL = "https://just-vda-bot.onrender.com";
 const CACHE_STORAGE_KEY = "just_vda_estado_cache_v5";
 const PEDIDO_PENDENTE_STORAGE_KEY = "just_vda_pedido_pix_ativo_v1";
 
@@ -39,7 +39,7 @@ let assinaturaAoVivoAnterior = "";
 let estadoSite = {
   membros_total: 4,
   online_agora: 1,
-  convite_url: "[https://discord.gg/aR6Rff5yGM](https://discord.gg/aR6Rff5yGM)",
+  convite_url: "https://discord.gg/aR6Rff5yGM",
   clipes_videos: [],
   clipes_musicas: [],
   tem_campeonato_hoje: false,
@@ -1024,7 +1024,7 @@ function renderizarAoVivo(forcar = false) {
 }
 
 // ============================================================================
-// RENDERIZAÇÃO DE "O QUE TÁ ROLANDO" E "AGENDA"
+// RENDERIZAÇÃO DE "O QUE TÁ ROLANDO" E "AGENDA" (ESTILIZADA E ANIMADA)
 // ============================================================================
 function renderizarEventosRolando() {
   const container = document.getElementById("rolandoCardsContainer");
@@ -1110,18 +1110,50 @@ function renderizarEventosRolando() {
     let agendaHtml = "";
     if (camps.length > 0) {
       agendaHtml += camps
-        .map((c) => {
+        .map((c, idx) => {
           const tam = [2, 3, 4, 5].includes(Number(c.tamanho_equipe)) ? Number(c.tamanho_equipe) : 2;
           const cat = CATEGORIAS_MAP[tam];
           const st = classificarStatusCampeonato(c);
+          const ocup = Number(c.vagas_ocupadas ?? 0);
+          const tot = Math.max(1, Number(c.vagas_totais ?? 32));
+          const pct = Math.min(100, Math.round((ocup / tot) * 100));
           const valPremFmt = Number(c.valor_premiacao || 0) > 0 ? formatarReaisJS(c.valor_premiacao) : "A definir";
+          const valPessoaFmt = formatarReaisJS(c.valor_por_pessoa);
+          const valTotalFmt = formatarReaisJS(c.valor_total_equipe);
+          const clickAttr = st.acessivel ? `onclick="abrirCampeonatoNaInscricao('${c.id}')"` : "";
+
           return `
-            <div class="info-panel ${st.panelClass}">
-              <h3>🏆 Copa Just VDA (${cat.plural} • ${cat.mod})</h3>
-              <p>📌 <strong>Status:</strong> ${st.agendaStatus}</p>
-              <p>🏐 <strong>Dia do campeonato:</strong> ${escaparHtml(c.dia_campeonato) || "Em breve"}</p>
-              <p>💰 <strong>Premiação:</strong> ${valPremFmt}</p>
-              <p>👥 <strong>Vagas:</strong> ${c.vagas_ocupadas}/${c.vagas_totais}</p>
+            <div class="agenda-arena-card ${st.cardClass}" style="animation-delay: ${idx * 0.08}s;" ${clickAttr}>
+              <div class="aac-top-row">
+                <span class="event-badge ${st.badgeClass}" style="margin-bottom: 0;">${st.badgeText}</span>
+                <span class="aac-date-pill">📅 DIA ${escaparHtml(c.dia_campeonato) || "EM BREVE"}</span>
+              </div>
+
+              <h3 class="aac-title">COPA JUST VDA • ${cat.plural.toUpperCase()} <span class="c-green">(${cat.mod})</span></h3>
+              <p class="aac-desc">Mata-Mata MD3 com salas privadas, painel de resultados e premiação oficial.</p>
+
+              <div class="aac-progress-box">
+                <div class="aac-progress-head">
+                  <span>Vagas preenchidas</span>
+                  <strong>${ocup} / ${tot} ${cat.plural.toLowerCase()} (${pct}%)</strong>
+                </div>
+                <div class="teams-progress-track">
+                  <div class="teams-progress-fill" style="width: ${pct}%;"></div>
+                </div>
+              </div>
+
+              <div class="aac-metrics-grid">
+                <div class="aac-metric">
+                  <small>🏆 Premiação</small>
+                  <strong class="c-gold">${valPremFmt}</strong>
+                </div>
+                <div class="aac-metric">
+                  <small>💵 Inscrição</small>
+                  <strong>${valPessoaFmt}/jog (${valTotalFmt})</strong>
+                </div>
+              </div>
+
+              <span class="${st.btnClass}">${st.btnText}</span>
             </div>
           `;
         })
@@ -1130,12 +1162,24 @@ function renderizarEventosRolando() {
     if (listaExtras.length > 0) {
       agendaHtml += listaExtras
         .map(
-          (ev) => `
-          <div class="info-panel panel-gold">
-            <h3>🏆 ${escaparHtml(ev.titulo)}</h3>
-            <p>📅 <strong>Data:</strong> ${escaparHtml(ev.data || ev.destaque || "Em breve")}</p>
-            <p>📍 <strong>Local/Formato:</strong> ${escaparHtml(ev.local || "Discord Just VDA")}</p>
-            <p>💰 <strong>Premiação:</strong> ${escaparHtml(ev.premio || "A definir")}</p>
+          (ev, idx) => `
+          <div class="agenda-arena-card card-accent-yellow" style="animation-delay: ${(camps.length + idx) * 0.08}s;">
+            <div class="aac-top-row">
+              <span class="event-badge badge-blue" style="margin-bottom: 0;">EVENTO EXTRA</span>
+              <span class="aac-date-pill">📅 ${escaparHtml(ev.data || ev.destaque || "EM BREVE")}</span>
+            </div>
+            <h3 class="aac-title">${escaparHtml(ev.titulo)}</h3>
+            <p class="aac-desc">📍 ${escaparHtml(ev.local || "Discord Just VDA")}</p>
+            <div class="aac-metrics-grid">
+              <div class="aac-metric">
+                <small>💰 Premiação</small>
+                <strong class="c-gold">${escaparHtml(ev.premio || "A definir")}</strong>
+              </div>
+              <div class="aac-metric">
+                <small>🎮 Formato</small>
+                <strong>Especial</strong>
+              </div>
+            </div>
           </div>
         `
         )
@@ -1714,7 +1758,7 @@ if (formInscricao) {
       const codigoPixFinal = dadosPix.pix_copia_e_cola;
       const qrImgSrc = dadosPix.qr_code_base64
         ? `data:image/png;base64,${dadosPix.qr_code_base64}`
-        : `[https://api.qrserver.com/v1/create-qr-code/?size=210x210&data=$](https://api.qrserver.com/v1/create-qr-code/?size=210x210&data=$){encodeURIComponent(codigoPixFinal)}`;
+        : `https://api.qrserver.com/v1/create-qr-code/?size=210x210&data=${encodeURIComponent(codigoPixFinal)}`;
 
       const segundosExp = Number(dadosPix.expira_em_segundos || 15 * 60);
       const expiraEmMs = Date.now() + segundosExp * 1000;
